@@ -1,0 +1,66 @@
+# AIMS Quantum Sciences Course - Instructor Requirements
+# Installation: pip install -r requirements-instructor.txt
+
+# Core Quantum Computing Frameworks
+qiskit==2.3.3                    # Main Qiskit SDK for quantum computing (required)
+qiskit-aer>=0.13.0               # High-performance quantum circuit simulator
+qiskit-ibm-runtime>=0.20.0       # IBM Quantum Runtime for hardware access
+qiskit-machine-learning>=0.8.0   # Quantum machine learning algorithms
+qiskit-algorithms>=0.2.0         # Quantum algorithms (VQE, QAOA, etc.)
+qiskit-experiments>=0.5.0        # Quantum experiments framework
+
+# PennyLane (Primary QML Framework)
+pennylane>=0.35.0                # Differentiable quantum programming
+pennylane-qiskit>=0.35.0         # Qiskit plugin for PennyLane
+pennylane-lightning>=0.35.0      # High-performance C++ simulator for PennyLane
+
+# Machine Learning Libraries
+numpy>=1.24.0                    # Numerical computing
+scipy>=1.10.0                    # Scientific computing
+scikit-learn>=1.3.0              # Machine learning
+pandas>=2.0.0                    # Data manipulation
+matplotlib>=3.7.0                # Data visualization
+seaborn>=0.12.0                  # Statistical data visualization
+
+# Deep Learning Frameworks
+torch>=2.0.0                     # PyTorch for neural networks
+torchvision>=0.15.0              # Computer vision with PyTorch
+tensorflow>=2.13.0               # TensorFlow for neural networks
+
+# Jupyter & Development Tools
+jupyter>=1.0.0                   # Jupyter notebooks
+jupyterlab>=4.0.0                # JupyterLab interface
+ipywidgets>=8.0.0                # Interactive Jupyter widgets
+nbgrader>=0.9.0                  # Grading system for Jupyter notebooks
+
+# Data Science & Visualization
+plotly>=5.15.0                   # Interactive data visualization
+bokeh>=3.3.0                     # Interactive web visualization
+holoviews>=1.18.0                # Data visualization library
+panel>=1.2.0                     # Web applications from Python
+
+# Scientific Computing
+sympy>=1.12.0                    # Symbolic mathematics
+numba>=0.58.0                    # JIT compilation for Python
+cython>=3.0.0                    # C extensions for Python
+
+# Development & Testing
+pytest>=7.4.0                    # Testing framework
+pytest-cov>=4.1.0                # Coverage reporting
+black>=23.0.0                    # Code formatting
+flake8>=6.0.0                    # Code linting
+mypy>=1.5.0                      # Static type checking
+
+# Cloud & Hardware Access
+qiskit-ibm-provider>=0.7.0       # IBM Quantum provider
+amazon-braket-sdk>=1.25.0        # Amazon Braket quantum computing
+cirq-google>=0.15.0              # Google Cirq framework
+
+# Advanced Features
+dask>=2023.5.0                   # Parallel computing
+joblib>=1.3.0                    # Lightweight pipelining
+h5py>=3.9.0                      # HDF5 for data storage
+tables>=3.8.0                    # Hierarchical data format
+pydot>=2.0.0                     # Graph visualization
+graphviz>=0.20.0                 # Graph visualization
+pygraphviz>=1.11.0               # Graph visualization

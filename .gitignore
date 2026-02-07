@@ -1,0 +1,18 @@
+# Exclude legacy folders
+Old/
+
+# Exclude large datasets/papers
+arXiv-2204.04198v4/
+arXiv-2204.04198v4.tar.gz
+
+# Python & Jupyter cache
+__pycache__/
+*.ipynb_checkpoints/
+.ipynb_checkpoints/
+*.pyc
+
+# Environment (optional safety)
+env/
+venv/
+.env
+AGENTS.md

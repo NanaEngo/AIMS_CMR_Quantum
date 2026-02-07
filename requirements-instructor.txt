@@ -1,0 +1,10 @@
+# Instructor requirements for AIMS QML 2026
+# Usage: pip install -r requirements-instructor.txt
+
+nbgrader>=0.9.0
+jupyter>=1.0.0
+notebook>=7.0.0
+
+# Optional but recommended for grading
+pandas>=2.0.0
+matplotlib>=3.8.0
