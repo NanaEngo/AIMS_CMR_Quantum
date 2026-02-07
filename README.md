@@ -4,8 +4,6 @@
 **Academic Year**: 2025-2026  
 **Course Code**: QML-PHY-2025  
 
-![AIMS Logo](https://upload.wikimedia.org/wikipedia/commons/thumb/6/62/AIMS_Network_Logo.jpg/320px-AIMS_Network_Logo.jpg)
-
 ## 📌 Course Overview
 
 This repository contains the official teaching materials, practical labs, and resources for the **Quantum Machine Learning (QML)** module of the AIMS Quantum Sciences Master's programme. 
