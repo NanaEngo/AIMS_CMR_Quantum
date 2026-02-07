@@ -112,4 +112,4 @@ This course uses **nbgrader** for automated assignment collection and grading.
 
 ---
 
-&copy; 2026 AIMS Cameroon. All rights reserved.
+&copy; 2026 Nana Engo. All rights reserved.

@@ -16,3 +16,4 @@ env/
 venv/
 .env
 AGENTS.md
+.fuse_hidden*
