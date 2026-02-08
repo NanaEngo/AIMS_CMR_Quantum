@@ -1,6 +1,6 @@
-# Week 2: Quantum Machine Learning (QML)
+# Week 2: Machine Learning in Physical Sciences (QML)
 
-Welcome to Week 2 of the AIMS Quantum Sciences Master's course! This module focuses on the practical implementation of Quantum Machine Learning algorithms using **PennyLane**.
+Welcome to Week 2 of the AIMS Quantum Sciences Master's course! This module focuses on the practical implementation of **Quantum Machine Learning (QML)** algorithms using **PennyLane**.
 
 ## 📂 Laboratory Notebooks
 
@@ -9,31 +9,34 @@ This week consists of 5 intensive laboratory sessions:
 ### [Lab 21: Quantum Data Encoding](./Lab21_Quantum_Data_Encoding.ipynb)
 - **Topic**: Mapping classical data into quantum states.
 - **Key Concepts**: Basis Encoding, Angle Encoding, Amplitude Encoding.
-- **Goal**: Understand the "Input Problem" and how to prepare states.
+- **Goal**: Understand the "Input Problem" and how to prepare states for QML.
 
-### [Lab 22: Quantum Neural Networks](./Lab22_Quantum_Neural_Networks.ipynb)
+### [Lab 22: Quantum Neural Networks (QNN)](./Lab22_Quantum_Neural_Networks.ipynb)
 - **Topic**: Building and training Variational Quantum Circuits (VQC).
-- **Key Concepts**: Ansatz, Rotation layers, Entangling layers, Measurement.
-- **Goal**: Build your first QNN classifier.
+- **Key Concepts**: Ansatz Design, Rotation Layers, Entangling Layers, Measurement.
+- **Goal**: Build and train your first Quantum Classifier.
 
 ### [Lab 23: Quantum Gradients & Training](./Lab23_Quantum_Gradients.ipynb)
 - **Topic**: Optimizing quantum circuits.
 - **Key Concepts**: Parameter-Shift Rule, Barren Plateaus, Quantum Natural Gradient (QNG).
-- **Goal**: Learn how to train deep quantum circuits effectively.
+- **Goal**: Learn how to train deep quantum circuits effectively and avoid vanishing gradients.
 
-### [Lab 24: Quantum Kernels](./Lab24_Quantum_Kernels_for_Molecules.ipynb)
-- **Topic**: Kernel-based learning for non-linear data.
-- **Key Concepts**: Quantum Kernel Estimation, Support Vector Machines (QSVM).
-- **Goal**: Apply QML to a "Molecular" dataset using kernel methods.
+### [Lab 24: Quantum Kernels for Molecules](./Lab24_Quantum_Kernels_for_Molecules.ipynb)
+- **Topic**: Kernel-based learning for non-linear physical data.
+- **Key Concepts**: Quantum Kernel Estimation, Support Vector Machines (QSVM), Kernel-Target Alignment (KTA).
+- **Goal**: Use QML to classify molecular properties (e.g., QM9 dataset) with high accuracy.
 
 ### [Lab 25: Critical Reflection & Frontiers](./Lab25_Critical_Reflection_QML.ipynb)
 - **Topic**: Advanced primitives and realistic outlook.
-- **Key Concepts**: Quantum Fourier Transform (QFT), Geometric QML, NISQ constraints.
-- **Goal**: Evaluate the hype vs. reality of Quantum AI.
+- **Key Concepts**: 
+    - **Quantum Phase Estimation (QPE)**: Estimating molecular ground state energies ($H=-Z$).
+    - **Geometric QML**: Equivariant Graph Embeddings for symmetry-preserving learning (Ising Model).
+    - **Frontiers**: The Hype vs. Reality of Quantum AI (Data Loading, NISQ, Quantum Data).
+- **Goal**: Critically evaluate QML algorithms and prepare for the Capstone Project.
 
 ## 🛠️ Setup & Requirements
 
-These notebooks rely on **PennyLane**. To install the necessary dependencies:
+These notebooks rely on **PennyLane** and standard scientific Python libraries. To install the necessary dependencies:
 
 ```bash
 pip install pennylane matplotlib scikit-learn
@@ -41,11 +44,12 @@ pip install pennylane matplotlib scikit-learn
 
 ## 📚 Pedagogical Approach
 
-Each notebook follows a structured approach:
-1.  **Theory**: Mathematical background.
-2.  **Implementation**: Step-by-step coding.
-3.  **Visualization**: Plots to understand results.
-4.  **Analysis**: Critical interpretation of outputs.
-5.  **Active Learning**: Quizzes to test your understanding.
+Each notebook follows a structured **"Explanation → Implementation → Analysis"** pattern:
+
+1.  **Theory**: Mathematical background (e.g., Matrix representation, Hamiltonian physics).
+2.  **Implementation**: Step-by-step coding with PennyLane.
+3.  **Visualization**: Plots to understand results (e.g., Decision boundaries, Loss curves).
+4.  **Analysis**: Critical interpretation of outputs (e.g., "Why did the gradient vanish?").
+5.  **Active Learning**: Quizzes (min. 5 per lab) and reflection prompts to test understanding.
 
 Happy Coding! 🚀
