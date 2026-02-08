@@ -1,5 +1,6 @@
 # Exclude legacy folders
 Old/
+.qodo/
 
 # Exclude large datasets/papers
 arXiv-2204.04198v4/
