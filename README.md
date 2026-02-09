@@ -40,9 +40,9 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 
 ### [Week 3: Advanced Topics & Capstone](./Week3/)
 *"Integration and execution"*
-- **Lab 31**: Materials Discovery Pipeline (Active Learning)
-- **Lab 32-34**: Capstone Project (Design, Implementation, Evaluation)
-- **Lab 35**: Group Presentations & Oral Defense
+- **Lab 31**: Physics-Informed Classical Machine Learning (Ising, PINNs)
+- **Lab 32**: Neural Quantum States (NQS & Variational Monte Carlo)
+- **Lab 33**: Capstone Project Framework & Advanced QML (QCNN)
 
 ---
 
