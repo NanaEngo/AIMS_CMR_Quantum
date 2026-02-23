@@ -1,10 +1,10 @@
-# Week 0: Foundation Setup (Analysis Phase)
+# Week 0: Foundation setup (Analysis phase)
 
 Welcome to Week 0 of the AIMS Quantum Sciences Master's course! 
 
 Due to the **"PennyLane-First, Strategic Qiskit"** course philosophy, this week focuses entirely on Qiskit to establish a baseline for quantum physics fundamentals and to provide awareness of hardware access, before we transition to differentiable quantum programming (PennyLane) in Week 1.
 
-## 📂 Laboratory Notebooks (Context Shards)
+## 📂 Laboratory Notebooks (Context shards)
 
 This week consists of self-paced materials and introductory labs:
 
@@ -18,7 +18,7 @@ This week consists of self-paced materials and introductory labs:
 - **Key Concepts**: Tensor products, CNOT gates, Bell states, Entanglement.
 - **Goal**: Understand the language of multi-qubit quantum physics and state evolution.
 
-## 🛠️ Setup & Dependencies
+## 🛠️ Setup & dependencies
 
 These notebooks rely on the course's designated environments and depend on Qiskit libraries. Please see [INSTALLATION.md](INSTALLATION.md) for full instructions, but generally:
 
@@ -30,7 +30,7 @@ pip install -r requirements-student.txt
 pip install -r requirements-instructor.txt
 ```
 
-## 📚 Learning Objectives (Weekly Context)
+## 📚 Learning objectives (Weekly Context)
 
 By the end of this week, students will have pre-loaded the necessary pedagogical context to:
 1. Initialize, manipulate, and measure single and multi-qubit systems in Qiskit.

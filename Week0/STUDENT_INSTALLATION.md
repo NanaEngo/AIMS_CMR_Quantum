@@ -1,8 +1,8 @@
 # AIMS Quantum Sciences Course - Student Installation Guide
 
-This guide provides instructions for installing the required packages for the AIMS Quantum Sciences course, following the **BMAD (Breakthrough Method of Agile AI Driven Development)** guidelines.
+This guide provides instructions for installing the required packages for the AIMS Quantum Sciences course.
 
-## Quick Start
+## Quick start
 Run this command to install the standard course environment from the included requirements file:
 ```bash
 pip install -r student_requirements.txt
@@ -12,9 +12,9 @@ pip install -r student_requirements.txt
 
 ---
 
-## Step-by-Step Installation Method
+## Step-by-step installation method
 
-### 1. Create a Dedicated Virtual Environment
+### 1. Create a dedicated virtual environment
 It is heavily recommended to create a Python environment dedicated exclusively to this course to prevent package conflicts. We strongly recommend using [miniforge](https://github.com/conda-forge/miniforge).
 
 ```bash
@@ -34,12 +34,12 @@ Always ensure your package manager is up to date before installing heavily-compi
 pip install --upgrade pip
 ```
 
-### 3. Install Requirements
+### 3. Install requirements
 ```bash
 pip install -r student_requirements.txt
 ```
 
-### 4. Verification Command (BMAD Protocol)
+### 4. Verification command
 To ensure that the dependencies logic and paths resolved properly, always run this pre-validation quality gate:
 ```bash
 python -c "import pennylane; import qiskit; print('✓ Dependencies installed successfully')"
@@ -47,14 +47,14 @@ python -c "import pennylane; import qiskit; print('✓ Dependencies installed su
 
 ---
 
-## Troubleshooting (Systematic Problem Resolution)
+## Troubleshooting
 
-If you encounter an issue not resolved by this guide, please debug systematically according to our BMAD methodology:
+Following the systematic problem resolution method:
 
-### Environment and Dependencies
+### Environment and dependencies
 **Issue**: Import errors or missing packages (e.g. `ModuleNotFoundError: No module named 'pennylane'`)
 
-**BMAD Resolution Workflow:**
+**Resolution workflow:**
 ```bash
 # Step 1: Context Verification
 python -c "import sys; print(sys.version)"
@@ -67,17 +67,17 @@ pip install -r student_requirements.txt --upgrade
 python -c "import pennylane; import qiskit; print('✓ Environment validated')"
 ```
 
-**Prevention Strategy:**
+**Prevention strategy:**
 - Double-check that you have actually activated your virtual environment before launching jupyter lab.
 - Ensure your terminal path contains the `student_requirements.txt` file when running the `pip install` command.
 
-### JupyterLab Extension Issues
+### JupyterLab extension issues
 If interactive plots fail to render, you might need to install widgets manually:
 ```bash
 jupyter labextension install @jupyter-widgets/jupyterlab-manager
 ```
 
-### Additional Resources
+### Additional resources
 - [Qiskit Documentation](https://qiskit.org/documentation/)
 - [PennyLane Documentation](https://pennylane.ai/)
 - [Jupyter Documentation](https://jupyter.org/documentation)
