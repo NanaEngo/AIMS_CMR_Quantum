@@ -10,7 +10,7 @@
 **Tutorial support**: 6-8 hours of tutor-led practical exercises  
 **Target audience**: AIMS Quantum Science Stream students (7 students)  
 **Prerequisites**: Basic Python programming, linear algebra, introductory quantum physics  
-**Location**: AIMS Cameroon Lecture Hall (4 chalkboards: L1-R1-L2-R2 configuration)
+**Location**: AIMS Cameroon Lecture Hall 
 
 ---
 
@@ -108,7 +108,9 @@ By course end, students will:
 - Be able to choose the right tool for their research/project needs
 - Have implemented algorithms in both frameworks for comparison
 
-**Pre-course action**: Complete PennyLane Codebook Module 1 (2-3 hours) at https://pennylane.ai/codebook
+**Pre-course action**: 
+- Complete **Week 0: Foundation setup** (Lab 01 & Lab 02) focusing on Qiskit 1-Qubit and 2-Qubit Operations.
+- Complete PennyLane Codebook Module 1 (2-3 hours) at https://pennylane.ai/codebook
 
 ---
 
@@ -130,15 +132,6 @@ This course follows the AIMS innovative student-centered pedagogical model:
 - **Tutorial support**: 2 hours/week of supplementary tutor-led sessions
 - **Student workload**: 6-8 hours per assignment outside class time
 
-#### Classroom management (AIMS guidelines)
-- **Punctuality**: Students arrive 5 minutes before lecture start
-- **Active participation**: Students expected to ask/answer questions (cultural encouragement needed)
-- **Device policy**: No laptops/cell phones during lectures unless instructed
-- **Board usage**: Sequence L1 → R1 → L2 → R2 (avoid bottom boards due to visibility)
-- **Acoustics**: Lecturer must speak loudly (classroom acoustics not optimal)
-- **Internet**: Download videos beforehand (connection sometimes unstable)
-- **Breaks**: 5-10 minute break at middle of each 2-hour session
-
 ### Active learning techniques
 1. **Think-Pair-Share**: For conceptual questions
 2. **Live coding**: Students suggest next steps during demonstrations
@@ -146,22 +139,27 @@ This course follows the AIMS innovative student-centered pedagogical model:
 4. **Gallery walk**: Project presentations with peer feedback
 5. **Exit tickets**: End-of-session quick assessments
 
-### Addressing cultural considerations
-1. **Question asking**: Students may be hesitant due to cultural background
-   - **Strategy**: Cold-call students, create safe environment, praise questions
-   - **Implementation**: Start with easier questions, build confidence
-
-2. **Collaboration vs. copying**: Balance between teamwork and individual understanding
-   - **Strategy**: Allow idea sharing, forbid solution sharing
-   - **Implementation**: Oral examinations to verify understanding
-
-3. **Heterogeneous background**: Students have varying preparation levels
-   - **Strategy**: Differentiated exercises (not assignments)
-   - **Implementation**: Extra problems for advanced students, refresher tutorials for others
-
 ---
 
 ## Weekly breakdown
+
+### 📅 Week 0: Foundation setup (February 23, 2026)
+**Theme**: "Establishing the quantum baseline"
+**Focus**: Self-paced introduction to fundamental quantum operations before the official start.
+**Framework distribution**: 100% Qiskit
+
+| Session | Date | Day | Time | Topic | Framework | Type | Deliverable |
+|---------|------|-----|------|-------|-----------|------|-------------|
+| 0 | Feb 23 | Mon | Self-paced | Qiskit 1-Qubit & 2-Qubit Operations | Qiskit | Lab | **Lab 01, 02** |
+
+**Pedagogical rationale**: Establish a necessary baseline for quantum physics fundamentals (single-qubit operations, multi-qubit entanglement) and provide early awareness of hardware access, directly supporting the transition to differentiable quantum programming later in Week 1.
+
+**Week 0 learning outcomes**:
+- Initialize, manipulate, and measure single and multi-qubit systems in Qiskit (Lab 01, Lab 02).
+- Visualize quantum data structures (statevectors, Bloch spheres).
+- Comprehend the physical intuition behind quantum entanglement and multi-qubit operators.
+
+---
 
 ### 📅 Week 1: Quantum framework foundation (February 24-28, 2026)
 **Theme**: "Learning to walk before running - PennyLane-first approach"
@@ -248,6 +246,15 @@ This course follows the AIMS innovative student-centered pedagogical model:
 ---
 
 ## Detailed Session plans
+
+---
+
+### Phase 0: Foundation setup (Week 0)
+*(Labs 01-02: Self-paced)*
+
+#### Session 0: Lab 01 & Lab 02 - Qiskit Foundations
+- **Focus**: Essential 1-qubit quantum physics, Bloch sphere visualization, Pauli gates; Multi-qubit physics, tensor products, CNOT gates, Bell states.
+- **Key concept**: Qubits, Entanglement, and fundamental quantum mechanics.
 
 ---
 
@@ -340,6 +347,15 @@ This course follows the AIMS innovative student-centered pedagogical model:
 
 ---
 
+### Pedagogical guidelines (BMAD Approach)
+All notebooks and assignments follow the **BMAD** principles (Brief, Meaningful, Actionable, Direct) and explicit pedagogical rules:
+1. **Pre-code explanations**: Emphasize text-based properties of quantum gates before code cells.
+2. **Post-code interpretations**: Discuss obtained results immediately.
+3. **Quizzes**: A minimum of 5 interactive quizzes per notebook (Concept Check, Application, Critical Thinking).
+4. **Formatting**: Consistent use of `nbgrader` metadata and tags.
+
+---
+
 ## Assessment details
 
 ### Assessment framework (AIMS Standard)
@@ -365,6 +381,8 @@ This course follows the AIMS innovative student-centered pedagogical model:
 
 | Lab # | Topic | Framework | Difficulty | Session |
 |-------|-------|-----------|------------|---------|
+| **01** | Qiskit 1-Qubit | Qiskit | Beginner | 0 |
+| **02** | Qiskit 2-Qubit | Qiskit | Beginner | 0 |
 | **11** | Qiskit Setup | Qiskit | Beginner | 1 |
 | **12** | Simulators | Qiskit | Beginner | 2 |
 | **13** | PennyLane Basics | PennyLane | Beginner | 3 |
@@ -381,7 +399,7 @@ This course follows the AIMS innovative student-centered pedagogical model:
 | **34** | Evaluation | Choice | Advanced | 14 |
 | **35** | Presentations | Choice | Advanced | 15 |
 
-**Total Labs**: 15 (Streamlined from 36)
+**Total Labs**: 17 (Streamlined from 36)
 **Rationale**: Deeper focus per lab rather than many small labs.
 
 ### Contact information
@@ -398,11 +416,11 @@ This course follows the AIMS innovative student-centered pedagogical model:
 - **Institution**: African Institute for Mathematical Sciences (AIMS), Limbe, Cameroon
 - **Academic year**: 2025-2026
 
-### Automated Assessment (nbgrader)
+### Automated assessment (nbgrader)
 
 **Note**: To streamline grading for the large number of practical labs, we utilize `nbgrader`. This allows "anyone" (tutors, TAs) to grade assignments consistently.
 
-#### 1. Installation & Setup
+#### 1. Installation & setup
 For instructors/tutors:
 ```bash
 pip install nbgrader
@@ -411,22 +429,22 @@ jupyter nbextension enable --sys-prefix --py nbgrader
 jupyter serverextension enable --sys-prefix --py nbgrader
 ```
 
-#### 2. Workflow for Tutors
-1.  **Generate Assignment**: Create the "Source" version with solutions.
+#### 2. Workflow for tutors
+1.  **Generate assignment**: Create the "Source" version with solutions.
 2.  **Release**: Use `nbgrader generate_assignment` to create the student version (solutions hidden).
 3.  **Collect**: Gather student submissions (via LMS or email).
 4.  **Autograde**: Run `nbgrader autograde` to execute tests.
-5.  **Manual Feedback**: Use the Formgrader interface for manual comments.
+5.  **Manual feedback**: Use the Formgrader interface for manual comments.
 6.  **Export**: Generate CSV of grades.
 
-#### 3. Student Guidelines
+#### 3. Student guidelines
 - Do **not** change the file name or cell metadata.
 - Write your solution between `### BEGIN SOLUTION` and `### END SOLUTION` tags (if visible) or in the designated cells.
 - Run all cells to verify your code passes the visible `assert` tests before submitting.
 
-### Document Control
+### Document control
 
 **Course author**: S. G. Nana Engo  
 **Academic Director**: Daniel Duviol Tcheutia  
 **Institution**: AIMS Cameroon, Quantum Science Stream  
-**Version**: **V260207** (February 7, 2026) - Updated Lab structure and added nbgrader reference.
+**Version**: **V260224** (February 24, 2026) - Updated Lab structure, added BMAD reference, and integrated Week 0.
