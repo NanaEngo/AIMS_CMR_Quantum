@@ -1,6 +1,6 @@
 # Week 0: Foundation Setup (Analysis Phase)
 
-Welcome to Week 0 of the AIMS Quantum Sciences Master's course! This preparatory week acts as the Foundation Setup (Analysis Phase in our BMAD workflow). 
+Welcome to Week 0 of the AIMS Quantum Sciences Master's course! 
 
 Due to the **"PennyLane-First, Strategic Qiskit"** course philosophy, this week focuses entirely on Qiskit to establish a baseline for quantum mechanics fundamentals and to provide awareness of hardware access, before we transition to differentiable quantum programming (PennyLane) in Week 1.
 
