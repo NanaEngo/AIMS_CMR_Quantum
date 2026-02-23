@@ -2,21 +2,21 @@
 
 Welcome to Week 0 of the AIMS Quantum Sciences Master's course! 
 
-Due to the **"PennyLane-First, Strategic Qiskit"** course philosophy, this week focuses entirely on Qiskit to establish a baseline for quantum mechanics fundamentals and to provide awareness of hardware access, before we transition to differentiable quantum programming (PennyLane) in Week 1.
+Due to the **"PennyLane-First, Strategic Qiskit"** course philosophy, this week focuses entirely on Qiskit to establish a baseline for quantum physics fundamentals and to provide awareness of hardware access, before we transition to differentiable quantum programming (PennyLane) in Week 1.
 
 ## 📂 Laboratory Notebooks (Context Shards)
 
 This week consists of self-paced materials and introductory labs:
 
 ### [Lab 01: Qiskit 1-Qubit Operations](Lab01_Qiskit_1-Qubit.ipynb)
-- **Topic**: Essential 1-qubit quantum mechanics using Qiskit.
+- **Topic**: Essential 1-qubit quantum physics using Qiskit.
 - **Key Concepts**: Qubits, Bloch sphere visualization, Pauli gates, Measurement.
 - **Goal**: Master the single-qubit foundations required for quantum simulation.
 
 ### [Lab 02: Qiskit 2-Qubit Operations](Lab02-Qiskit_2-Qubit.ipynb)
-- **Topic**: Multi-qubit mechanics and entanglement.
+- **Topic**: Multi-qubit physics and entanglement.
 - **Key Concepts**: Tensor products, CNOT gates, Bell states, Entanglement.
-- **Goal**: Understand the language of multi-qubit quantum mechanics and state evolution.
+- **Goal**: Understand the language of multi-qubit quantum physics and state evolution.
 
 ## 🛠️ Setup & Dependencies
 

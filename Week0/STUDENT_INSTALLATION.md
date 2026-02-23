@@ -15,7 +15,7 @@ pip install -r student_requirements.txt
 ## Step-by-Step Installation Method
 
 ### 1. Create a Dedicated Virtual Environment
-It is heavily recommended to create a Python environment dedicated exclusively to this course to prevent package conflicts. We strongly recommend using [miniconda](https://repo.anaconda.com/miniconda).
+It is heavily recommended to create a Python environment dedicated exclusively to this course to prevent package conflicts. We strongly recommend using [miniforge](https://github.com/conda-forge/miniforge).
 
 ```bash
 # Create virtual environment
