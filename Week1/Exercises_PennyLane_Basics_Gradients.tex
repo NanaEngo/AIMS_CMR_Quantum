@@ -1,0 +1,379 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+% Colored boxes for tips and hints
+\newtcolorbox{tipbox}{colback=blue!5, colframe=blue!60, title=\textbf{Tip for Beginners}, fonttitle=\bfseries}
+\newtcolorbox{hintbox}{colback=green!5, colframe=green!60, title=\textbf{Hint}, fonttitle=\bfseries}
+\newtcolorbox{labbox}{colback=orange!5, colframe=orange!60, title=\textbf{Lab Reference}, fonttitle=\bfseries}
+
+\title{\textbf{PennyLane Quantum Machine Learning}\\[0.4em]
+\large Exercises: Basics and Gradients\\[0.2em]
+\normalsize AIMS Quantum Machine Learning 2026}
+\author{}
+\date{February 27, 2026}
+
+\begin{document}
+
+\maketitle
+
+%-------------------------------------------------------
+\section*{Background}
+%-------------------------------------------------------
+
+In Quantum Machine Learning (QML), we use quantum circuits as ``models.''
+Just like neural networks have \emph{weights}, quantum circuits have
+\textbf{trainable parameters} (angles of rotation gates like
+$\mathtt{RX}$, $\mathtt{RY}$, $\mathtt{RZ}$).
+
+The four key steps in a QML pipeline are:
+
+\begin{enumerate}
+  \item \textbf{Encoding}: Classical data $x$ is embedded into a quantum
+        state, e.g.\ $\ket{\psi(x)} = \mathtt{RY}(x)\ket{0}$.
+  \item \textbf{Variational \textit{ansatz}}: A parameterised circuit with
+        weights $\theta$. These are optimised to minimise a cost function.
+  \item \textbf{Measurement}: An observable (e.g.\ $\langle Z \rangle$)
+        gives a real-valued prediction $y \in [-1,1]$.
+  \item \textbf{Gradient}: The \textit{parameter-shift rule} gives the
+        exact derivative of any QNode output with respect to $\theta$.
+\end{enumerate}
+
+\begin{tipbox}
+\textbf{PennyLane in a nutshell.} A \texttt{QNode} is the central object in PennyLane.
+It wraps a quantum circuit function and a device, and makes the circuit
+\emph{differentiable}, i.e.\ you can call \texttt{qml.grad()} on it just like
+\texttt{torch.autograd} in PyTorch.
+\begin{lstlisting}
+import pennylane as qml
+from pennylane import numpy as np   # always use PennyLane's numpy!
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def my_circuit(params):
+    qml.RY(params[0], wires=0)
+    return qml.expval(qml.PauliZ(0))
+\end{lstlisting}
+\end{tipbox}
+
+\begin{labbox}
+These exercises are based on \textbf{Lab 12} (\emph{PennyLane Basics}) and
+\textbf{Lab 13} (\emph{PennyLane Gradients \& Optimisation}) of the AIMS QML
+course. Make sure you have run those notebooks before attempting these problems.
+All code must use the \textbf{PennyLane} framework (\texttt{import pennylane as qml}).
+\end{labbox}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Marking Scheme Summary}
+%-------------------------------------------------------
+
+Each exercise is worth \textbf{5 points}, for a total of \textbf{35 points}.
+
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
+Exercise 1 & Baseline Z-classifier & 5 \\ \hline
+Exercise 2 & Basis transformation (X-measurement) & 5 \\ \hline
+Exercise 3 & Entanglement swap & 5 \\ \hline
+Exercise 4 & Phase sensitivity (RX and PauliY) & 5 \\ \hline
+Exercise 5 & Global observables (Correlated) & 5 \\ \hline
+Exercise 6 & Manual parameter-shift rule & 5 \\ \hline
+Exercise 7 & One step of gradient descent & 5 \\ \hline
+\textbf{Total} & & \textbf{35} \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Core problem (Based on Lab 12 and Lab 13)}
+%-------------------------------------------------------
+
+You are building a \textbf{2-qubit variational classifier}.
+The primary setup for all exercises is a \texttt{default.qubit} device with
+\texttt{wires=2}:
+
+\begin{lstlisting}
+dev = qml.device("default.qubit", wires=2)
+\end{lstlisting}
+
+Each exercise modifies one or two aspects of the baseline circuit below. Read
+the description carefully and implement the requested changes.
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 1 -- Baseline Z-classifier [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 3 \& 4)}: Build and evaluate a
+standard 2-qubit QNode. \textit{(Implementation: 2 pts, Question: 3 pts)}
+
+\begin{itemize}
+  \item \textbf{Input}: A feature vector $x = [x_1, x_2]$.
+  \item \textbf{Weights}: A weight vector $\theta = [\theta_1, \theta_2]$.
+  \item \textbf{Circuit steps}:
+  \begin{enumerate}
+    \item Encode features: apply $\mathtt{RY}(x_1)$ to wire 0,
+          $\mathtt{RY}(x_2)$ to wire 1.
+    \item Entangle: apply $\mathtt{CNOT}(\text{control}=0,\;\text{target}=1)$.
+    \item Variational layer: apply $\mathtt{RY}(\theta_1)$ to wire 0,
+          $\mathtt{RY}(\theta_2)$ to wire 1.
+    \item \textbf{Return} \texttt{qml.expval(qml.PauliZ(0))}.
+  \end{enumerate}
+\end{itemize}
+
+\begin{hintbox}
+Start your function skeleton like this:
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_z(x, theta):
+    # Step 1: Encode features
+    qml.RY(x[0], wires=0)
+    qml.RY(x[1], wires=1)
+    # Step 2: Entangle
+    qml.CNOT(wires=[0, 1])
+    # Step 3: Variational layer
+    qml.RY(theta[0], wires=0)
+    qml.RY(theta[1], wires=1)
+    # Step 4: Measure
+    return qml.expval(qml.PauliZ(0))
+\end{lstlisting}
+Test with \texttt{x = np.zeros(2)} and \texttt{theta = np.zeros(2)}.
+Expected output: \textbf{1.0} (the state is $\ket{00}$, which is a $+1$
+eigenstate of $Z$).
+\end{hintbox}
+
+\textbf{Question}: What output do you get for $x=[0,0]$, $\theta=[0,0]$?
+Why is the CNOT gate irrelevant in this case?
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 2 -- Basis transformation [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 2)}: Understand how the choice of
+measurement basis changes the output. \textit{(Implementation: 1.5 pts, Analysis: 3.5 pts)}
+
+Use the \emph{same} circuit as Exercise 1, but replace the return statement so
+that you measure $\mathtt{PauliX}$ instead of $\mathtt{PauliZ}$ on wire 0:
+
+\begin{lstlisting}
+return qml.expval(qml.PauliX(0))
+\end{lstlisting}
+
+\begin{tipbox}
+$Z$ eigenstates are $\ket{0}$ ($+1$) and $\ket{1}$ ($-1$).\\
+$X$ eigenstates are $\ket{+}=\tfrac{1}{\sqrt{2}}(\ket{0}+\ket{1})$ ($+1$) and
+$\ket{-}=\tfrac{1}{\sqrt{2}}(\ket{0}-\ket{1})$ ($-1$).\\
+After only $\mathtt{RY}$ rotations, the state stays in the $X$-$Z$ plane of
+the Bloch sphere, so $\langle X \rangle = \sin(\text{angle})$.
+\end{tipbox}
+
+\textbf{Question}: For $x=[0,0]$, $\theta=[0,0]$, what is $\langle X \rangle$?
+How does the answer change if $\theta_1 = \pi/2$?
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 3 -- Entanglement swap [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 3)}: Study how entanglement
+direction affects information flow in the circuit. \textit{(Implementation: 1 pt, Questions: 4 pts)}
+
+Modify the baseline circuit from Exercise~1 so that the $\mathtt{CNOT}$ gate
+uses \textbf{wire 1 as control} and \textbf{wire 0 as target}:
+
+\begin{lstlisting}
+qml.CNOT(wires=[1, 0])   # instead of [0, 1]
+\end{lstlisting}
+
+\textbf{Questions}:
+\begin{enumerate}
+  \item Run the circuit with $x=[0.5, 0]$, $\theta=[0,0]$.
+        Does the CNOT change the output compared to Exercise~1?
+  \item Now try $x=[0, 0.5]$, $\theta=[0,0]$.
+        Does the swapped CNOT make a difference now? Why?
+\end{enumerate}
+
+\begin{hintbox}
+The CNOT flips the \emph{target} qubit only when the \emph{control} qubit is
+in state $\ket{1}$.  Think about which qubit encodes the non-zero feature.
+\end{hintbox}
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 4 -- Phase sensitivity [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 2)}: Explore gates and observables
+that involve complex phases. \textit{(Implementation: 2 pts, Prediction: 3 pts)}
+
+Replace \emph{all} $\mathtt{RY}$ gates (encoding and variational) with
+$\mathtt{RX}$ gates, and change the measurement to $\mathtt{PauliY}$:
+
+\begin{lstlisting}
+qml.RX(x[0], wires=0); qml.RX(x[1], wires=1)
+qml.CNOT(wires=[0, 1])
+qml.RX(theta[0], wires=0); qml.RX(theta[1], wires=1)
+return qml.expval(qml.PauliY(0))
+\end{lstlisting}
+
+\begin{tipbox}
+$\mathtt{RY}(\theta)\ket{0} = \cos(\theta/2)\ket{0} + \sin(\theta/2)\ket{1}$:
+real amplitudes only.\\
+$\mathtt{RX}(\theta)\ket{0} = \cos(\theta/2)\ket{0} - i\sin(\theta/2)\ket{1}$:
+introduces an imaginary amplitude ($i$).\\
+$\mathtt{PauliY}$ detects this imaginary part, so $\langle Y\rangle \ne 0$
+when $\mathtt{RX}$ is applied.
+\end{tipbox}
+
+\textbf{Question}: For $x=[0.3, 0]$, $\theta=[0, 0]$, predict the sign of
+$\langle Y \rangle$ and verify by running the circuit.
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 5 -- Global observables [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 3)}: Measure a \emph{two-qubit}
+observable using tensor products. \textit{(Implementation: 1.5 pts, Questions: 3.5 pts)}
+
+Use the baseline circuit from Exercise~1, but change the return statement to:
+
+\begin{lstlisting}
+return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1))
+\end{lstlisting}
+
+\begin{tipbox}
+The operator $Z_0 \otimes Z_1$ has eigenvalue $+1$ when both qubits have the
+same measurement outcome ($\ket{00}$ or $\ket{11}$) and $-1$ when they
+differ ($\ket{01}$ or $\ket{10}$).  It therefore measures \emph{correlation}.
+\end{tipbox}
+
+\textbf{Questions}:
+\begin{enumerate}
+  \item For $x=[0,0]$, $\theta=[0,0]$, what is $\langle Z_0 Z_1 \rangle$?
+  \item Now set $x=[0,0]$, $\theta=[\pi, 0]$ (flip wire 0).
+        Predict and verify $\langle Z_0 Z_1 \rangle$.
+\end{enumerate}
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 6 -- Manual parameter-shift rule [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 12 -- Part 5 \& Lab 13 -- Section 1)}:
+Compute gradients \emph{by hand} using the parameter-shift rule, then
+cross-check with \texttt{qml.grad}. \textit{(Task: 2 pts, Verification/Analysis: 3 pts)}
+
+For any gate of the form $e^{-i\theta G}$ (with generator $G$ having
+eigenvalues $\pm\tfrac{1}{2}$), the exact gradient is:
+\[
+  \frac{\partial f}{\partial \theta} = \frac{f\!\left(\theta + \tfrac{\pi}{2}\right)
+  - f\!\left(\theta - \tfrac{\pi}{2}\right)}{2}.
+\]
+
+\textbf{Task}: Using your QNode from Exercise~1 with $x=[0.5, 0.3]$, compute
+the gradient with respect to $\theta_1$ at $\theta = [0.5, 0.2]$:
+
+\begin{enumerate}
+  \item Evaluate $A = f\!\left(\theta_1 + \pi/2,\, \theta_2\right)$ by running the circuit.
+  \item Evaluate $B = f\!\left(\theta_1 - \pi/2,\, \theta_2\right)$ by running the circuit.
+  \item Compute $\partial f/\partial \theta_1 = (A - B)/2$.
+\end{enumerate}
+
+\begin{lstlisting}
+shift = np.pi / 2
+theta = np.array([0.5, 0.2], requires_grad=True)
+
+theta_plus  = theta.copy(); theta_plus[0]  += shift
+theta_minus = theta.copy(); theta_minus[0] -= shift
+
+A = classifier_z(x, theta_plus)
+B = classifier_z(x, theta_minus)
+grad_manual = (A - B) / 2
+
+# Automatic verification
+grad_auto = qml.grad(classifier_z, argnum=1)(x, theta)
+print(f"Manual  : {grad_manual:.6f}")
+print(f"Automatic: {grad_auto[0]:.6f}")
+\end{lstlisting}
+
+\textbf{Question}: Do the two values agree? What is the maximum allowed
+discrepancy due to numerical precision?
+
+\vspace{0.5em}
+%-------------------------------------------------------
+\subsection*{Exercise 7 -- One step of gradient descent [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 13 -- Section 2 \& 3)}: Simulate one
+iteration of gradient-based optimisation. \textit{(Implementation: 3 pts, Analysis: 2 pts)}
+
+Given:
+\begin{itemize}
+  \item Current weights: $\theta_{\text{old}} = [1.0,\; 1.0]$.
+  \item Computed gradient: $\nabla_\theta C = [-0.4,\; 0.1]$.
+  \item Learning rate: $\eta = 0.1$.
+\end{itemize}
+
+\textbf{Update rule}:
+\[
+  \theta_{\text{new}} = \theta_{\text{old}} - \eta \cdot \nabla_\theta C.
+\]
+
+\begin{enumerate}
+  \item Compute $\theta_{\text{new}}$ by hand.
+  \item Verify in code using PennyLane's built-in optimiser:
+\begin{lstlisting}
+opt = qml.GradientDescentOptimizer(stepsize=0.1)
+theta_new = opt.step(cost_fn, theta_old)
+\end{lstlisting}
+  \item Run the circuit with $\theta_{\text{new}}$ and compare the cost
+        $C(\theta_{\text{new}})$ to $C(\theta_{\text{old}})$.
+\end{enumerate}
+
+\begin{tipbox}
+A negative gradient entry means the cost \emph{decreases} when that parameter
+increases. So subtracting a negative gradient \emph{increases} the parameter,
+which lowers the cost -- this is how gradient descent finds minima.
+\end{tipbox}
+
+\textbf{Question}: Does the cost decrease after one step? If not, what might
+you change (think about the learning rate)?
+
+\vspace{1em}
+\hrule\vspace{0.5em}
+
+{\small\textit{All exercises are to be implemented using the
+\textbf{PennyLane} framework (\texttt{import pennylane as qml}).
+They are based on \textbf{Lab 12} (PennyLane Basics) and \textbf{Lab 13}
+(PennyLane Gradients \& Optimisation) of the AIMS QML 2026 course.}}
+
+\end{document}

@@ -1,0 +1,526 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{solbox}[1]{colback=purple!5, colframe=purple!60,
+  title=\textbf{Solution -- #1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{ansbox}{colback=green!5, colframe=green!60,
+  title=\textbf{Answer}, fonttitle=\bfseries, breakable}
+\newtcolorbox{derivbox}{colback=blue!5, colframe=blue!60,
+  title=\textbf{Mathematical derivation}, fonttitle=\bfseries, breakable}
+
+\title{\textbf{PennyLane Quantum Machine Learning}\\[0.4em]
+\large Solutions: Basics and Gradients\\[0.2em]
+\normalsize AIMS Quantum Machine Learning 2026}
+\author{}
+\date{February 27, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=red!5, colframe=red!70, title=\textbf{For Instructors Only}]
+This document contains full solutions to the 7 exercises from
+\textit{Exercises\_PennyLane\_Basics\_Gradients}.
+Each solution includes a mathematical derivation and complete, runnable
+PennyLane code. Exercises are based on \textbf{Lab 12} and \textbf{Lab 13}.
+\end{tcolorbox}
+
+\vspace{1em}
+
+%========================================================
+\section*{Marking Scheme Summary}
+%========================================================
+
+Each exercise is worth \textbf{5 points}, for a total of \textbf{35 points}.
+
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
+Exercise 1 & Baseline Z-classifier & 5 \\ \hline
+Exercise 2 & Basis transformation (X-measurement) & 5 \\ \hline
+Exercise 3 & Entanglement swap & 5 \\ \hline
+Exercise 4 & Phase sensitivity (RX and PauliY) & 5 \\ \hline
+Exercise 5 & Global observables (Correlated) & 5 \\ \hline
+Exercise 6 & Manual parameter-shift rule & 5 \\ \hline
+Exercise 7 & One step of gradient descent & 5 \\ \hline
+\textbf{Total} & & \textbf{35} \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Preliminary: Common Setup}
+%========================================================
+
+All solutions share the following preamble:
+
+\begin{lstlisting}
+import pennylane as qml
+from pennylane import numpy as np
+
+dev = qml.device("default.qubit", wires=2)
+\end{lstlisting}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 1 -- Baseline Z-classifier [5 points]}
+\textit{(Implementation: 2 pts, Question: 3 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 1}
+
+\textbf{Complete PennyLane code}:
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_z(x, theta):
+    # Encoding layer
+    qml.RY(x[0], wires=0)
+    qml.RY(x[1], wires=1)
+    # Entanglement
+    qml.CNOT(wires=[0, 1])
+    # Variational layer
+    qml.RY(theta[0], wires=0)
+    qml.RY(theta[1], wires=1)
+    return qml.expval(qml.PauliZ(0))
+
+# Test
+x     = np.array([0.0, 0.0])
+theta = np.array([0.0, 0.0])
+print(classifier_z(x, theta))   # Expected: 1.0
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+\textbf{Why is the output exactly 1.0?}
+
+With $x = [0,0]$ and $\theta = [0,0]$, no rotation is applied.
+The initial state is $\ket{00}$.
+
+\begin{itemize}
+  \item $\mathtt{RY}(0)\ket{0} = \ket{0}$ (identity rotation).
+  \item $\mathtt{CNOT}$ on $\ket{00}$: control qubit is $\ket{0}$, target
+        is \emph{not flipped}. State remains $\ket{00}$.
+  \item $\mathtt{RY}(0)\ket{0} = \ket{0}$ again.
+\end{itemize}
+
+Final state: $\ket{00}$. Measuring $\mathtt{Z}$ on wire 0:
+\[
+  \langle \mathtt{Z}_0 \rangle = \bra{00} \mathtt{Z}_0 \ket{00} = \bra{0} \mathtt{Z} \ket{0} = +1.
+\]
+
+\end{derivbox}
+
+\begin{ansbox}
+Output: $\langle \mathtt{Z}_0 \rangle = \mathbf{+1.0}$. The \mathtt{CNOT} is irrelevant because
+the control qubit (wire 0) is in $\ket{0}$, so it never fires.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 2 -- Basis transformation [5 points]}
+\textit{(Implementation: 1.5 pts, Analysis: 3.5 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 2}
+
+Only the return line changes:
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_x(x, theta):
+    qml.RY(x[0], wires=0)
+    qml.RY(x[1], wires=1)
+    qml.CNOT(wires=[0, 1])
+    qml.RY(theta[0], wires=0)
+    qml.RY(theta[1], wires=1)
+    return qml.expval(qml.PauliX(0))   # <-- changed
+
+x     = np.array([0.0, 0.0])
+theta = np.array([0.0, 0.0])
+print(classifier_x(x, theta))          # Expected: 0.0
+
+theta2 = np.array([np.pi/2, 0.0])
+print(classifier_x(x, theta2))         # Expected: 1.0
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+For $x=[0,0]$, $\theta=[0,0]$: state is $\ket{0}$ on wire 0.
+
+The $\mathtt{X}$ eigenstates are $\ket{\pm} = \tfrac{1}{\sqrt{2}}(\ket{0} \pm \ket{1})$.
+Decomposing:
+\[
+\ket{0} = \tfrac{1}{\sqrt{2}}\ket{+} + \tfrac{1}{\sqrt{2}}\ket{-}.
+\]
+So $\langle \mathtt{X} \rangle = \bra{0} \mathtt{X} \ket{0} = 0$.
+
+For $\theta_1 = \pi/2$: $\mathtt{RY}(\pi/2)\ket{0} = \frac{\ket{0}+\ket{1}}{\sqrt{2}} = \ket{+}$,
+which is a $+1$ eigenstate of $\mathtt{X}$:
+\[
+  \langle \mathtt{X} \rangle = +1.
+\]
+
+In general, after $\mathtt{RY}(\theta_1)$:
+\[
+  \langle \mathtt{X} \rangle = \sin(\theta_1).
+\]
+
+\end{derivbox}
+
+\begin{ansbox}
+$\theta=[0,0]$: $\langle \mathtt{X} \rangle = 0$.
+$\theta=[\pi/2, 0]$: $\langle \mathtt{X} \rangle = 1$.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 3 -- Entanglement swap [5 points]}
+\textit{(Implementation: 1 pt, Questions: 4 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 3}
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_swap(x, theta):
+    qml.RY(x[0], wires=0)
+    qml.RY(x[1], wires=1)
+    qml.CNOT(wires=[1, 0])   # <-- swapped control/target
+    qml.RY(theta[0], wires=0)
+    qml.RY(theta[1], wires=1)
+    return qml.expval(qml.PauliZ(0))
+
+# Sub-question 1
+x1 = np.array([0.5, 0.0]); theta0 = np.zeros(2)
+print("Q1:", classifier_z(x1, theta0),      # original
+      classifier_swap(x1, theta0))           # swapped
+
+# Sub-question 2
+x2 = np.array([0.0, 0.5])
+print("Q2:", classifier_z(x2, theta0),
+      classifier_swap(x2, theta0))
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+\textbf{Sub-question 1} ($x=[0.5, 0]$, $\theta=[0,0]$):
+
+After encoding: wire 0 is $\mathtt{RY}(0.5)\ket{0}$, wire 1 stays $\ket{0}$
+(its feature is 0).
+
+In the \emph{original} circuit: \mathtt{CNOT} control = wire 0, target = wire 1.
+The state of wire 0 is a superposition; wire 1 does get affected, but
+we only measure wire 0, which is unchanged by the \mathtt{CNOT} acting as control.
+$\Rightarrow$ \emph{no difference}.
+
+In the \emph{swapped} circuit: \mathtt{CNOT} control = wire 1 = $\ket{0}$, so it does
+not fire. Wire 0 is unchanged.
+$\Rightarrow$ \emph{same output} as original.
+
+\textbf{Sub-question 2} ($x=[0, 0.5]$, $\theta=[0,0]$):
+
+Wire 1 is now $\mathtt{RY}(0.5)\ket{0}$ (superposition), wire 0 is $\ket{0}$.
+
+\emph{Original}: control = wire 0 = $\ket{0}$, \mathtt{CNOT} does not fire.
+Wire 0 stays $\ket{0}$. $\langle \mathtt{Z}_0 \rangle = +1$.
+
+\emph{Swapped}: control = wire 1 (superposition). The \mathtt{CNOT} entangles the
+qubits, and wire 0 (target) gets flipped with probability $\sin^2(0.25)$.
+$\langle \mathtt{Z}_0 \rangle = \cos(0.5) \neq 1$.
+
+\end{derivbox}
+
+\begin{ansbox}
+Q1: Both circuits give the same result -- the \mathtt{CNOT} direction is irrelevant when
+only wire 0 carries the feature. \\
+Q2: Results differ. In the swapped circuit, wire 1's superposition drives the
+\mathtt{CNOT} and entangles back into wire 0.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 4 -- Phase sensitivity [5 points]}
+\textit{(Implementation: 2 pts, Prediction: 3 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 4}
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_rx_y(x, theta):
+    qml.RX(x[0], wires=0)
+    qml.RX(x[1], wires=1)
+    qml.CNOT(wires=[0, 1])
+    qml.RX(theta[0], wires=0)
+    qml.RX(theta[1], wires=1)
+    return qml.expval(qml.PauliY(0))
+
+x     = np.array([0.3, 0.0])
+theta = np.zeros(2)
+result = classifier_rx_y(x, theta)
+print(f"Result: {result:.4f}")    # Expected: -sin(0.3) ~ -0.2955
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+After $\mathtt{RX}(x_1)$ on wire 0:
+\[
+  \mathtt{RX}(x_1)\ket{0}
+  = \cos\!\tfrac{x_1}{2}\ket{0} - i\sin\!\tfrac{x_1}{2}\ket{1}.
+\]
+
+Wire 1 is in $\ket{0}$ (feature $x_2 = 0$), so \mathtt{CNOT} does not fire.
+With $\theta = [0,0]$, no further rotation. The state of wire 0 is:
+\[
+  \ket{\psi} = \cos\!\tfrac{x_1}{2}\ket{0} - i\sin\!\tfrac{x_1}{2}\ket{1}.
+\]
+
+Computing $\langle \mathtt{Y} \rangle$:
+\[
+  \langle \mathtt{Y} \rangle = \bra{\psi} Y \ket{\psi},
+  \quad \mathtt{Y} = \\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}.
+\]
+\[
+  \mathtt{Y}\ket{\psi} = \mathtt{Y}\!\left(\cos\!\tfrac{x_1}{2}\ket{0}
+  - i\sin\!\tfrac{x_1}{2}\ket{1}\right)
+  = -\sin\!\tfrac{x_1}{2} \ket{0} - i\cos\!\tfrac{x_1}{2}\ket{1}.
+\]
+\[
+  \langle \mathtt{Y} \rangle
+  = \cos\!\tfrac{x_1}{2}\cdot(-\sin\!\tfrac{x_1}{2})
+  + (-i\sin\!\tfrac{x_1}{2})\cdot(-i\cos\!\tfrac{x_1}{2})^*
+  = -\sin(x_1).
+\]
+
+For $x_1 = 0.3$: $\langle \mathtt{Y} \rangle = -\sin(0.3) \approx -0.2955$.
+
+\end{derivbox}
+
+\begin{ansbox}
+$\langle \mathtt{Y} \rangle = -\sin(x_1) \approx -0.2955$. The sign is \textbf{negative}.
+This arises from the $-i$ imaginary amplitude introduced by $\mathtt{RX}$.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 5 -- Global observables [5 points]}
+\textit{(Implementation: 1.5 pts, Questions: 3.5 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 5}
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def classifier_zz(x, theta):
+    qml.RY(x[0], wires=0)
+    qml.RY(x[1], wires=1)
+    qml.CNOT(wires=[0, 1])
+    qml.RY(theta[0], wires=0)
+    qml.RY(theta[1], wires=1)
+    return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1))
+
+# Sub-question 1: x=[0,0], theta=[0,0]
+print(classifier_zz(np.zeros(2), np.zeros(2)))    # Expected: +1.0
+
+# Sub-question 2: x=[0,0], theta=[pi, 0]
+print(classifier_zz(np.zeros(2), np.array([np.pi, 0.0])))  # Expected: -1.0
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+\textbf{Sub-question 1}: State is $\ket{00}$.
+\[
+  \langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = \bra{00} \mathtt{Z}_0 \mathtt{Z}_1 \ket{00}
+  = (+1)(+1) = +1.
+\]
+
+\textbf{Sub-question 2}: $\theta_1 = \pi$ applies $\mathtt{RY}(\pi)$
+to wire 0, which maps $\ket{0} \to \ket{1}$.  State becomes $\ket{10}$.
+\[
+  \langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = \bra{10} \mathtt{Z}_0 \mathtt{Z}_1 \ket{10}
+  = (-1)(+1) = -1.
+\]
+
+\end{derivbox}
+
+\begin{ansbox}
+Q1: $\langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = +1$ (both qubits in $\ket{0}$, same). \\
+Q2: $\langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = -1$ (qubits anti-correlated: $\ket{10}$).
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 6 -- Manual parameter-shift rule [5 points]}
+\textit{(Task: 2 pts, Verification/Analysis: 3 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 6}
+
+\begin{lstlisting}
+x     = np.array([0.5, 0.3])
+theta = np.array([0.5, 0.2], requires_grad=True)
+shift = np.pi / 2.0
+
+# Manual parameter-shift for theta[0]
+theta_plus  = theta.copy(); theta_plus[0]  += shift
+theta_minus = theta.copy(); theta_minus[0] -= shift
+
+A = classifier_z(x, theta_plus)
+B = classifier_z(x, theta_minus)
+grad_manual = float((A - B) / 2)
+
+# Automatic gradient: argnum=1 means differentiate w.r.t. theta
+grad_auto = qml.grad(classifier_z, argnum=1)(x, theta)
+
+print(f"Manual gradient   : {grad_manual:.8f}")
+print(f"Automatic gradient: {float(grad_auto[0]):.8f}")
+print(f"Discrepancy       : {abs(grad_manual - float(grad_auto[0])):.2e}")
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+The parameter-shift rule for a gate $e^{-i\theta G}$ (with $G$
+having eigenvalues $\pm\tfrac{1}{2}$) states:
+\[
+  \frac{\partial f}{\partial \theta}
+  = \frac{f\!\left(\theta + \tfrac{\pi}{2}\right)
+         - f\!\left(\theta - \tfrac{\pi}{2}\right)}{2}.
+\]
+
+For the $\mathtt{RY}(\theta_1)$ gate on wire 0, the cost function
+(with both wires and \mathtt{CNOT}) can still be differentiated this way because
+$\mathtt{RY}$ has the required eigenvalue structure.
+
+The formula is \emph{exact} (not an approximation), so the only
+discrepancy with the automatic gradient is floating-point rounding,
+typically $< 10^{-14}$.
+
+\end{derivbox}
+
+\begin{ansbox}
+The two values agree to machine precision ($\sim 10^{-14}$). The
+parameter-shift rule is \emph{exact}, not an approximation.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 7 -- One step of gradient descent [5 points]}
+\textit{(Implementation: 3 pts, Analysis: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 7}
+
+\textbf{Manual calculation}:
+
+\begin{align*}
+\theta_{\text{old}} &= [1.0,\; 1.0], \quad
+\nabla_\theta C = [-0.4,\; 0.1], \quad \eta = 0.1. \\[4pt]
+\theta_{\text{new}} &= \theta_{\text{old}} - \eta \cdot \nabla_\theta C \\
+&= [1.0,\; 1.0] - 0.1 \cdot [-0.4,\; 0.1] \\
+&= [1.0 - (-0.04),\; 1.0 - 0.01] \\
+&= [\mathbf{1.04},\; \mathbf{0.99}].
+\end{align*}
+
+\textbf{PennyLane code verification}:
+
+\begin{lstlisting}
+x = np.array([0.5, 0.3])   # example feature
+
+def cost_fn(theta):
+    return classifier_z(x, theta)
+
+opt       = qml.GradientDescentOptimizer(stepsize=0.1)
+theta_old = np.array([1.0, 1.0], requires_grad=True)
+theta_new = opt.step(cost_fn, theta_old)
+
+print(f"theta_old = {theta_old}")
+print(f"theta_new = {theta_new}")
+print(f"C(old) = {float(cost_fn(theta_old)):.6f}")
+print(f"C(new) = {float(cost_fn(theta_new)):.6f}")
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+\textbf{Why does the cost decrease?}
+
+Gradient descent moves in the direction \emph{opposite} to the gradient.
+Since $\nabla_\theta C$ points in the direction of steepest ascent, subtracting
+it moves towards a local minimum.
+
+For component 0: $\nabla_{\theta_1} C = -0.4 < 0$, meaning the cost
+\emph{decreases} as $\theta_1$ increases.  We increase $\theta_1$ from
+$1.0$ to $1.04$, so the cost goes down.
+
+For component 1: $\nabla_{\theta_2} C = 0.1 > 0$, meaning the cost
+\emph{increases} as $\theta_2$ increases.  We decrease $\theta_2$ from
+$1.0$ to $0.99$, so the cost also goes down on this axis.
+
+Both components move in the downhill direction, so the total cost decreases
+(assuming the step size $\eta$ is small enough to stay in the linear regime).
+
+\end{derivbox}
+
+\begin{ansbox}
+$\theta_{\text{new}} = [1.04,\; 0.99]$.
+The cost \emph{decreases} after one step.
+If $\eta$ is too large the step can overshoot; try reducing $\eta$ if the cost
+increases unexpectedly.
+\end{ansbox}
+
+\vspace{1em}
+\hrule\vspace{0.5em}
+
+{\small\textit{All solutions use the \textbf{PennyLane} framework
+(\texttt{import pennylane as qml}) and are based on
+\textbf{Lab 12} (PennyLane Basics) and
+\textbf{Lab 13} (PennyLane Gradients \& Optimisation)
+of the AIMS QML 2026 course.}}
+
+\end{document}
