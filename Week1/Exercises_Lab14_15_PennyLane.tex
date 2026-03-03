@@ -47,9 +47,9 @@ In modern Quantum Machine Learning (QML), quantum circuits are often integrated 
 \textbf{1. Data encoding.} To process classical data on a quantum computer, we must map classical values (e.g., real numbers) to quantum states.
 
 \textbf{Angle encoding} is a common technique where classical features act as rotation angles. 
-For a feature vector $x = (x_1, x_2, \ldots, x_n)$, we apply rotations:
+For a feature vector $x = (x_{n-1}, \ldots, x_1, x_0)$, we apply rotations:
 \begin{equation}
-  \ket{\psi(x)} = \bigotimes_{i=1}^n \mathtt{RX}(x_i)\ket{0}.
+  \ket{\psi(x)} = \mathtt{RX}(x_{n-1}) \otimes \cdots \otimes \mathtt{RX}(x_1) \otimes \mathtt{RX}(x_0)\ket{0}
 \end{equation}
 Notice we use $\mathtt{RX}$ here instead of $\mathtt{RY}$ (often seen in Lab 14). This embeds data into the amplitudes with a complex phase.
 
@@ -59,10 +59,16 @@ VQE aims to find the ground state energy $E_0$ of a given Hamiltonian $\mathtt{H
   E_0 \leq \min_{\theta} \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)},
 \end{equation}
 where $\ket{\psi(\theta)}$ is prepared by a parameterized quantum circuit (the \textit{ansatz}). We optimize $\theta$ using classical gradient descent to minimize the expectation value. PennyLane allows constructing Hamiltonians easily using operator arithmetic (e.g. \texttt{qml.PauliX(0) @ qml.PauliX(1)}).
+
+\textbf{3. Convention.} The representation in quantum circuit is:
+\begin{align}
+& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
+&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product} .
+\end{align}
 \end{tipbox}
 
 \vspace{0.5em}
-\begin{tcolorbox}[colback=blue!5, colframe=blue!60, title=\textbf{Data Encoding Strategies Comparison}, fonttitle=\bfseries]
+\begin{tcolorbox}[colback=blue!5, colframe=blue!60, title=\textbf{Data encoding strategies comparison}, fonttitle=\bfseries]
 There are several ways to encode classical data into quantum states:
 
 \vspace{0.5em}
@@ -71,8 +77,8 @@ There are several ways to encode classical data into quantum states:
 \hline
 \textbf{Encoding Type} & \textbf{How it Works} & \textbf{Pros} & \textbf{Cons} & \textbf{Best Use Case} \\ \hline
 \textbf{Angle encoding} & Map data to rotation angles: $\mathtt{RY}(x_i)$ & Simple, differentiable & Limited capacity & Continuous data, small inputs \\ \hline
-\textbf{Amplitude encoding} & Encode data in state amplitudes: $\ket{\psi} = \sum x_i\ket{i}$ & Exponentially compact & Hard to prepare, not differentiable & Large datasets, quantum speedup \\ \hline
-\textbf{Basis encoding} & Binary data $\rightarrow$ computational basis: $x=5 \rightarrow \ket{101}$ & Exact representation & Only for discrete data & Binary classification \\ \hline
+\textbf{Amplitude encoding} & Encode data in state amplitudes: $\ket{\psi} = \sum_i x_i\ket{i}$ & Exponentially compact & Hard to prepare, not differentiable & Large datasets, quantum speedup \\ \hline
+\textbf{Basis encoding} & Binary data $\rightarrow$ computational basis: $x=5 = 101_2 \rightarrow \ket{101}$ & Exact representation & Only for discrete data & Binary classification \\ \hline
 \textbf{IQP encoding} & Diagonal unitaries with feature map & Rich feature space & Complex, many gates & Kernel methods \\ \hline
 \end{tabular}
 }
@@ -96,12 +102,12 @@ Each exercise is worth \textbf{5 points}, for a total of \textbf{35 points}.
 \begin{tabular}{|l|l|c|}
 \hline
 \textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
-Exercise 1 & Angle Encoding with RX gates (3 qubits) & 5 \\ \hline
-Exercise 2 & A simple Variational Layer & 5 \\ \hline
+Exercise 1 & Angle encoding with RX gates (3 qubits) & 5 \\ \hline
+Exercise 2 & A simple variational layer & 5 \\ \hline
 Exercise 3 & Entanglement capability & 5 \\ \hline
-Exercise 4 & Measuring the Quantum Layer & 5 \\ \hline
+Exercise 4 & Measuring the quantum layer & 5 \\ \hline
 Exercise 5 & Constructing a PennyLane Hamiltonian & 5 \\ \hline
-Exercise 6 & VQE Ansatz preparation & 5 \\ \hline
+Exercise 6 & VQE \textit{ansatz} preparation & 5 \\ \hline
 Exercise 7 & VQE optimization step & 5 \\ \hline
 \textbf{Total} & & \textbf{35} \\ \hline
 \end{tabular}
@@ -211,7 +217,7 @@ dev_vqe = qml.device("default.qubit", wires=2)
 
 \textbf{Task}: Construct the following 2-qubit Hamiltonian using PennyLane:
 \begin{equation}
-  \mathtt{H} = 2.5 \cdot \mathtt{I} - 1.5 \cdot \mathtt{Z}_0 + 0.5 \cdot (\mathtt{X}_0 \otimes \mathtt{X}_1) - 0.8 \cdot \mathtt{Z}_1
+  \mathtt{H} = 2.5 \cdot \mathtt{I} - 1.5 \cdot \mathtt{Z}_0 + 0.5 \cdot (\mathtt{X}_1 \otimes \mathtt{X}_0) - 0.8 \cdot \mathtt{Z}_1
 \end{equation}
 
 Store this in a variable called \texttt{custom\_hamiltonian}.
