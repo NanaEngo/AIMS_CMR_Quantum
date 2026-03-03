@@ -1,4 +1,4 @@
-\documentclass[12pt]{article}
+\documentclass[11pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2cm]{geometry}
 \usepackage{amsmath, amsfonts, amssymb, physics}
@@ -152,9 +152,11 @@ dev = qml.device("default.qubit", wires=3)
 \textbf{Learning objective}: Introduce entanglement to allow the model to learn feature correlations.
 
 \textbf{Task}: Write a function \texttt{entangling\_layer()} that applies a ring of $\mathtt{CZ}$ (Controlled-Z) gates:
-1. $\mathtt{CZ}$ between wire 0 (control) and wire 1 (target).
-2. $\mathtt{CZ}$ between wire 1 (control) and wire 2 (target).
-3. $\mathtt{CZ}$ between wire 2 (control) and wire 0 (target).
+\begin{enumerate}
+    \item $\mathtt{CZ}$ between wire 0 (control) and wire 1 (target).
+    \item $\mathtt{CZ}$ between wire 1 (control) and wire 2 (target).
+    \item $\mathtt{CZ}$ between wire 2 (control) and wire 0 (target).
+\end{enumerate}
 
 \textbf{Question}: Unlike CNOT, the CZ gate is symmetric (it doesn't matter which qubit is the control and which is the target). True or False?
 
@@ -167,10 +169,12 @@ dev = qml.device("default.qubit", wires=3)
 
 \textbf{Task}: Combine your previous functions into a single QNode \texttt{hybrid\_layer(x, theta)} that:
 
-1. Encodes data using \texttt{angle\_encoding\_rx(x)};
-2. Entangles qubits using \texttt{entangling\_layer()};
-3. Applies trainable parameters using \texttt{variational\_layer\_ry(theta)};
-4. Returns the expectation value of $\mathtt{PauliY}$ on wire 1.
+\begin{enumerate}
+    \item Encodes data using \texttt{angle\_encoding\_rx(x)};
+    \item Entangles qubits using \texttt{entangling\_layer()};
+    \item Applies trainable parameters using \texttt{variational\_layer\_ry(theta)};
+    \item Returns the expectation value of $\mathtt{PauliY}$ on wire 1.
+\end{enumerate}
 
 \begin{hintbox}
 \vspace{-0.5em}
@@ -223,11 +227,13 @@ Store this in a variable called \texttt{custom\_hamiltonian}.
 
 \textbf{Task}: Create a QNode \texttt{vqe\_cost(params)} that:
 
-1. Takes an array \texttt{params} of 4 variables.
-2. Applies $\mathtt{RX}(params[0])$ on wire 0 and $\mathtt{RX}(params[1])$ on wire 1.
-3. Applies a $\mathtt{CNOT}$ gate tightly coupling wire 0 to 1 (wire 0 is control).
-4. Applies $\mathtt{RZ}(params[2])$ on wire 0 and $\mathtt{RZ}(params[3])$ on wire 1.
-5. Returns the expectation value of \texttt{custom\_hamiltonian}.
+\begin{enumerate}
+    \item Takes an array \texttt{params} of 4 variables.
+    \item Applies $\mathtt{RX}(params[0])$ on wire 0 and $\mathtt{RX}(params[1])$ on wire 1.
+    \item Applies a $\mathtt{CNOT}$ gate tightly coupling wire 0 to 1 (wire 0 is control).
+    \item Applies $\mathtt{RZ}(params[2])$ on wire 0 and $\mathtt{RZ}(params[3])$ on wire 1.
+    \item Returns the expectation value of \texttt{custom\_hamiltonian}.
+\end{enumerate}
 
 \textbf{Question}: If \texttt{params = [0, 0, 0, 0]}, what is the expected value of the Hamiltonian?
 
@@ -240,9 +246,11 @@ Store this in a variable called \texttt{custom\_hamiltonian}.
 
 \textbf{Task}: 
 
-1. Initialize your parameters to \texttt{params = np.array([0.5, 0.5, 0.5, 0.5], requires\_grad=True)}.
-2. Instantiate the \texttt{qml.GradientDescentOptimizer} with a \texttt{stepsize} of 0.2.
-3. Perform exactly \textbf{two} optimization steps using the \texttt{step\_and\_cost} method.
+\begin{enumerate}
+    \item Initialize your parameters to \texttt{params = np.array([0.5, 0.5, 0.5, 0.5], requires\_grad=True)}.
+    \item Instantiate the \texttt{qml.GradientDescentOptimizer} with a \texttt{stepsize} of 0.2.
+    \item Perform exactly \textbf{two} optimization steps using the \texttt{step\_and\_cost} method.
+\end{enumerate}
 
 \begin{hintbox}
 Keep track of the cost at each step to ensure it is decreasing!
