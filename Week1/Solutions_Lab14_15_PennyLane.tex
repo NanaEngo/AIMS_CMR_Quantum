@@ -40,17 +40,16 @@
 
 \maketitle
 
-\begin{tcolorbox}[colback=red!5, colframe=red!70, title=\textbf{For Instructors Only}]
-This document contains full solutions to the 7 exercises from
-\textit{Exercises\_Lab14\_15\_PennyLane}.
-Each solution includes a mathematical/conceptual explanation and complete, runnable
-PennyLane code. Exercises are based on \textbf{Lab 14} and \textbf{Lab 15}.
+\begin{tcolorbox}[colback=red!5, colframe=red!70, title=\textbf{For Instructors only}]
+This document contains full solutions to the 7 exercises from \textit{Exercises\_Lab14\_15\_PennyLane}.
+
+Each solution includes a mathematical/conceptual explanation and complete, runnable PennyLane code. Exercises are based on \textbf{Lab 14} and \textbf{Lab 15}.
 \end{tcolorbox}
 
 \vspace{1em}
 
 %========================================================
-\section*{Marking Scheme Summary}
+\section*{Marking scheme summary}
 %========================================================
 
 Each exercise is worth \textbf{5 points}, for a total of \textbf{35 points}.
@@ -120,7 +119,7 @@ For $\theta = \pi$:
 
 Applying this to all 3 qubits gives us:
 \begin{equation}
-(-i\ket{1}) \otimes (-i\ket{1}) \otimes (-i\ket{1}) = i \ket{111}
+\mathtt{RX}(\pi)\ket{0}_2 \otimes \mathtt{RX}(\pi)\ket{0}_1 \otimes \mathtt{RX}(\pi)\ket{0}_0 = (-i\ket{1}) \otimes (-i\ket{1}) \otimes (-i\ket{1}) = (-i)^3 \ket{111} = i\ket{111}
 \end{equation}
 
 \end{derivbox}
@@ -217,7 +216,7 @@ When $x=[0,0,0]$, the initial angle encoding $\mathtt{RX}(0)$ does nothing. The 
 The entangling layer ($\mathtt{CZ}$ gates) has no effect because there are no $\ket{1}$ states to trigger the phase shifts.
 Finally, the variational layer applies $\mathtt{RY}(\theta_i)$. Since only $\theta_1 = \pi/2$ (wire 1), while others are $0$, the state becomes:
 \begin{equation}
-\ket{0} \otimes \mathtt{RY}(\pi/2)\ket{0} \otimes \ket{0} = \ket{0} \otimes \frac{\ket{0} + \ket{1}}{\sqrt{2}} \otimes \ket{0}
+\ket{0}_2 \otimes \mathtt{RY}(\pi/2)\ket{0}_1 \otimes \ket{0}_0 = \ket{0} \otimes \frac{\ket{0} + \ket{1}}{\sqrt{2}} \otimes \ket{0}
 \end{equation}
 Measuring $\mathtt{PauliY}$ on wire 1: The state $\frac{\ket{0} + \ket{1}}{\sqrt{2}}$ is purely real. Since PauliY incorporates complex components in its measurement, the expectation value resulting from a purely real state will be 0.
 \end{derivbox}
@@ -239,7 +238,7 @@ Output: \textbf{0.0}. $\mathtt{RY}(\pi/2)$ transforms wire 1 into the equal supe
 custom_hamiltonian = (
     2.5 * qml.Identity(0) -
     1.5 * qml.PauliZ(0) +
-    0.5 * (qml.PauliX(0) @ qml.PauliX(1)) -
+    0.5 * (qml.PauliX(1) @ qml.PauliX(0)) -
     0.8 * qml.PauliZ(1)
 )
 
@@ -290,7 +289,7 @@ Thus, the final state is $\ket{00}$.
 Taking the expectation value of the Hamiltonian $\mathtt{H}$ on $\ket{00}$:
 - $2.5 \cdot \langle\mathtt{I}\rangle_{\ket{00}} = 2.5 (1) = 2.5$
 - $-1.5 \cdot \langle\mathtt{Z}_0\rangle_{\ket{00}} = -1.5 (1) = -1.5$
-- $+0.5 \cdot \langle\mathtt{X}_0 \mathtt{X}_1\rangle_{\ket{00}} = 0.5 (0) = 0$
+- $+0.5 \cdot \langle\mathtt{X}_1 \mathtt{X}_0\rangle_{\ket{00}} = 0.5 (0) = 0$
 - $-0.8 \cdot \langle\mathtt{Z}_1\rangle_{\ket{00}} = -0.8 (1) = -0.8$
 
 Sum: $2.5 - 1.5 + 0 - 0.8 = 0.2$.
