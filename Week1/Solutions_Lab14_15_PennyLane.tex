@@ -1,0 +1,348 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{tcolorbox}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{solbox}[1]{colback=purple!5, colframe=purple!60,
+  title=\textbf{Solution -- #1}, fonttitle=\bfseries, breakable}
+\newtcolorbox{ansbox}{colback=green!5, colframe=green!60,
+  title=\textbf{Answer}, fonttitle=\bfseries, breakable}
+\newtcolorbox{derivbox}{colback=blue!5, colframe=blue!60,
+  title=\textbf{Mathematical derivation / Explanation}, fonttitle=\bfseries, breakable}
+
+\title{\textbf{PennyLane Quantum Machine Learning}\\[0.4em]
+\large Solutions: Hybrid Models and VQE\\[0.2em]
+\normalsize AIMS Quantum Machine Learning 2026}
+\author{}
+\date{March 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{tcolorbox}[colback=red!5, colframe=red!70, title=\textbf{For Instructors Only}]
+This document contains full solutions to the 7 exercises from
+\textit{Exercises\_Lab14\_15\_PennyLane}.
+Each solution includes a mathematical/conceptual explanation and complete, runnable
+PennyLane code. Exercises are based on \textbf{Lab 14} and \textbf{Lab 15}.
+\end{tcolorbox}
+
+\vspace{1em}
+
+%========================================================
+\section*{Marking Scheme Summary}
+%========================================================
+
+Each exercise is worth \textbf{5 points}, for a total of \textbf{35 points}.
+
+\begin{center}
+\begin{tabular}{|l|l|c|}
+\hline
+\textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
+Exercise 1 & Angle Encoding with RX gates (3 qubits) & 5 \\ \hline
+Exercise 2 & A simple Variational Layer & 5 \\ \hline
+Exercise 3 & Entanglement capability & 5 \\ \hline
+Exercise 4 & Measuring the Quantum Layer & 5 \\ \hline
+Exercise 5 & Constructing a PennyLane Hamiltonian & 5 \\ \hline
+Exercise 6 & VQE Ansatz preparation & 5 \\ \hline
+Exercise 7 & VQE Optimization Step & 5 \\ \hline
+\textbf{Total} & & \textbf{35} \\ \hline
+\end{tabular}
+\end{center}
+
+\vspace{1em}
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Preliminary: Common Setup}
+%========================================================
+
+All solutions share the following preamble:
+
+\begin{lstlisting}
+import pennylane as qml
+from pennylane import numpy as np
+
+dev = qml.device("default.qubit", wires=3)
+dev_vqe = qml.device("default.qubit", wires=2)
+\end{lstlisting}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 1 -- Angle Encoding with RX gates [5 points]}
+\textit{(Implementation: 3 pts, Analysis: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 1}
+
+\begin{lstlisting}
+def angle_encoding_rx(x):
+    # Loop over the 3 features to apply RX on the corresponding wire
+    for i in range(3):
+        qml.RX(x[i], wires=i)
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+If $x = [\pi, \pi, \pi]$, we are applying $\mathtt{RX}(\pi)$ to each initialized $\ket{0}$ qubit.
+The $\mathtt{RX}(\theta)$ gate is:
+\begin{equation}
+\mathtt{RX}(\theta) = \begin{pmatrix} \cos(\theta/2) & -i\sin(\theta/2) \\ -i\sin(\theta/2) & \cos(\theta/2) \end{pmatrix}
+\end{equation}
+
+For $\theta = \pi$:
+\begin{equation}
+\mathtt{RX}(\pi)\ket{0} = -i\ket{1}.
+\end{equation}
+
+Applying this to all 3 qubits gives us:
+\begin{equation}
+(-i\ket{1}) \otimes (-i\ket{1}) \otimes (-i\ket{1}) = i \ket{111}
+\end{equation}
+
+\end{derivbox}
+
+\begin{ansbox}
+The resulting state is $i\ket{111}$. Ignoring the global phase, the state corresponds perfectly to the computational basis state $\ket{111}$.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 2 -- A Simple Variational Layer [5 points]}
+\textit{(Implementation: 3 pts, Question: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 2}
+
+\begin{lstlisting}
+def variational_layer_ry(theta):
+    # Loop over the 3 weights to apply RY on the corresponding wire
+    for i in range(3):
+        qml.RY(theta[i], wires=i)
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+Using the same rotation axis for consecutive operations without anything in between just adds up the rotation angles. Example: $\mathtt{RX}(x) \mathtt{RX}(\theta) = \mathtt{RX}(x + \theta)$. This doesn't increase the representational power or expressivity of the circuit; it merely shifts the input by a bias $\theta$. By changing the rotation axis (e.g. from $\mathtt{RX}$ to $\mathtt{RY}$), the circuit can explore a larger space on the Bloch sphere (creating rotations across different axes).
+
+\end{derivbox}
+
+\begin{ansbox}
+Using different rotation axes increases the expressivity of the quantum layer. Using the same axis (e.g. RX then RX) just adds the angles ($\mathtt{RX}(x + \theta)$), which acts as a simple linear shift rather than opening up new degrees of freedom in the Hilbert space.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 3 -- Entanglement Capability [5 points]}
+\textit{(Implementation: 3 pts, Question: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 3}
+
+\begin{lstlisting}
+def entangling_layer():
+    # 3 CZ gates in a ring
+    qml.CZ(wires=[0, 1])
+    qml.CZ(wires=[1, 2])
+    qml.CZ(wires=[2, 0])
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+
+The Controlled-Z ($\mathtt{CZ}$) gate applies a Pauli-Z to the target qubit if the control is $\ket{1}$.
+Since the Pauli-Z gate itself only adds a phase of -1 to the $\ket{1}$ state, the $\mathtt{CZ}$ essentially applies a phase of -1 ONLY if both qubits are in the $\ket{1}$ state ($\ket{11} \rightarrow -\ket{11}$, others remain unchanged). Because this operation depends on the product of the state of both qubits in exactly the same way (both must be 1), it is completely symmetric.
+
+\end{derivbox}
+
+\begin{ansbox}
+\textbf{True}. The $\mathtt{CZ}$ gate is symmetric. It applies a $-1$ phase to the $\ket{11}$ state and leaves $\ket{00}, \ket{01}$, and $\ket{10}$ unaltered, regardless of which is arbitrarily designated as control or target.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 4 -- Measuring the Quantum Layer [5 points]}
+\textit{(Implementation: 3 pts, Evaluation: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 4}
+
+\begin{lstlisting}
+@qml.qnode(dev)
+def hybrid_layer(x, theta):
+    angle_encoding_rx(x)
+    entangling_layer()
+    variational_layer_ry(theta)
+    return qml.expval(qml.PauliY(1))
+
+# Executing the QNode
+x = np.array([0.0, 0.0, 0.0])
+theta = np.array([0.0, np.pi/2, 0.0])
+print(hybrid_layer(x, theta)) # Expected: 0.0
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+When $x=[0,0,0]$, the initial angle encoding $\mathtt{RX}(0)$ does nothing. The state is $\ket{000}$. 
+The entangling layer ($\mathtt{CZ}$ gates) has no effect because there are no $\ket{1}$ states to trigger the phase shifts.
+Finally, the variational layer applies $\mathtt{RY}(\theta_i)$. Since only $\theta_1 = \pi/2$ (wire 1), while others are $0$, the state becomes:
+\begin{equation}
+\ket{0} \otimes \mathtt{RY}(\pi/2)\ket{0} \otimes \ket{0} = \ket{0} \otimes \frac{\ket{0} + \ket{1}}{\sqrt{2}} \otimes \ket{0}
+\end{equation}
+Measuring $\mathtt{PauliY}$ on wire 1: The state $\frac{\ket{0} + \ket{1}}{\sqrt{2}}$ is purely real. Since PauliY incorporates complex components in its measurement, the expectation value resulting from a purely real state will be 0.
+\end{derivbox}
+
+\begin{ansbox}
+Output: \textbf{0.0}. $\mathtt{RY}(\pi/2)$ transforms wire 1 into the equal superposition state $\ket{+}$. The expectation value of PauliY on the state $\ket{+}$ is exactly zero.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 5 -- Constructing a PennyLane Hamiltonian [5 points]}
+\textit{(Implementation: 3 pts, Question: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 5}
+
+\begin{lstlisting}
+custom_hamiltonian = (
+    2.5 * qml.Identity(0) -
+    1.5 * qml.PauliZ(0) +
+    0.5 * (qml.PauliX(0) @ qml.PauliX(1)) -
+    0.8 * qml.PauliZ(1)
+)
+
+print(custom_hamiltonian)
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+The Hamiltonian operates on a 2-qubit system. Since each qubit exists in a 2-dimensional vector space ($\mathbb{C}^2$), a system of 2 qubits exists in a tensor product space of dimension $2^2 = 4$. Therefore, any operator or Hamiltonian defined on this system must be represented by a $4 \times 4$ matrix.
+\end{derivbox}
+
+\begin{ansbox}
+The matrix dimension of a 2-qubit Hamiltonian is \textbf{4x4} (i.e. $2^N \times 2^N$ where $N=2$).
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 6 -- VQE Ansatz Preparation [5 points]}
+\textit{(Implementation: 3 pts, Evaluation: 2 pts)}
+%========================================================
+
+\begin{solbox}{Exercise 6}
+
+\begin{lstlisting}
+@qml.qnode(dev_vqe)
+def vqe_cost(params):
+    qml.RX(params[0], wires=0)
+    qml.RX(params[1], wires=1)
+    
+    qml.CNOT(wires=[0, 1])
+    
+    qml.RZ(params[2], wires=0)
+    qml.RZ(params[3], wires=1)
+    
+    return qml.expval(custom_hamiltonian)
+    
+print(vqe_cost(np.array([0.0, 0.0, 0.0, 0.0]))) # Expected: 0.2
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{derivbox}
+If \texttt{params = [0, 0, 0, 0]}, the $\mathtt{RX}$ and $\mathtt{RZ}$ layers effectively perform identity operations. The $\mathtt{CNOT}$ gate also has no effect because the control wire (wire 0) is in state $\ket{0}$.
+Thus, the final state is $\ket{00}$.
+
+Taking the expectation value of the Hamiltonian $\mathtt{H}$ on $\ket{00}$:
+- $2.5 \cdot \langle\mathtt{I}\rangle_{\ket{00}} = 2.5 (1) = 2.5$
+- $-1.5 \cdot \langle\mathtt{Z}_0\rangle_{\ket{00}} = -1.5 (1) = -1.5$
+- $+0.5 \cdot \langle\mathtt{X}_0 \mathtt{X}_1\rangle_{\ket{00}} = 0.5 (0) = 0$
+- $-0.8 \cdot \langle\mathtt{Z}_1\rangle_{\ket{00}} = -0.8 (1) = -0.8$
+
+Sum: $2.5 - 1.5 + 0 - 0.8 = 0.2$.
+\end{derivbox}
+
+\begin{ansbox}
+The expected value is \textbf{0.2}.
+\end{ansbox}
+
+\hrule\vspace{1em}
+
+%========================================================
+\section*{Exercise 7 -- VQE Optimization Step [5 points]}
+\textit{(Implementation: 4 pts, Verification: 1 pt)}
+%========================================================
+
+\begin{solbox}{Exercise 7}
+
+\begin{lstlisting}
+params = np.array([0.5, 0.5, 0.5, 0.5], requires_grad=True)
+opt = qml.GradientDescentOptimizer(stepsize=0.2)
+
+# Initial Cost
+initial_cost = vqe_cost(params)
+print(f"Initial Cost: {initial_cost:.4f}")
+
+# Step 1
+params, cost_1 = opt.step_and_cost(vqe_cost, params)
+print(f"Cost after step 1: {cost_1:.4f}")
+
+# Step 2
+params, cost_2 = opt.step_and_cost(vqe_cost, params)
+print(f"Cost after step 2: {cost_2:.4f}")
+
+# Cost 3 (this is the cost evaluation for params generated after Step 2)
+eval_cost2 = vqe_cost(params)
+print(f"Evaluating params produced at step 2: {eval_cost2:.4f}")
+\end{lstlisting}
+
+\end{solbox}
+
+\begin{ansbox}
+Your initialized values will yield a specific sequence (e.g., initially around $0.8118$, then decreasing). By explicitly checking at the end, you should see that the cost indeed successfully decreased along the gradient path compared to the initial configuration.
+\end{ansbox}
+
+\vspace{1em}
+\hrule\vspace{0.5em}
+
+{\small\textit{All solutions use the \textbf{PennyLane} framework
+(\texttt{import pennylane as qml}) and are based on
+\textbf{Lab 14} (Hybrid Models) and
+\textbf{Lab 15} (Framework Comparison)
+of the AIMS QML 2026 course.}}
+
+\end{document}
