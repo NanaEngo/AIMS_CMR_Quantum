@@ -1,7 +1,7 @@
 \documentclass[12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2cm]{geometry}
-\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{amsmath, amsfonts, amssymb, physics, enumitem}
 \usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
 \tcbuselibrary{skins, breakable}
 
@@ -23,11 +23,11 @@
 \newtcolorbox{solbox}{colback=green!5, colframe=green!60, title=\textbf{Solution Key}, fonttitle=\bfseries}
 
 \title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
-\large Hybrid Models and Data Encoding - SOLUTIONS\\[0.2em]
-\normalsize Total Marks: 20}
+\large Hybrid models and data encoding - SOLUTIONS\\[0.2em]
+\normalsize Total marks: 20}
 
 \author{}
-\date{March 4, 2026}
+\date{March 5, 2026}
 
 \begin{document}
 
@@ -36,49 +36,49 @@
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 1: Conceptual Foundations [6 Points]}
+\section*{Section 1: Conceptual foundations [6 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 1 -- Encoding Strategies [3 points]}
+\subsection*{Question 1 -- Encoding strategies [3 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{Angle Encoding} $\to$ \textbf{B} (Rotations)
-    \item \textbf{Amplitude Encoding} $\to$ \textbf{C} ($N$ features in $\log N$ qubits)
-    \item \textbf{Basis Encoding} $\to$ \textbf{A} (Computational basis)
+    \item \textbf{Angle encoding} $\to$ \textbf{B} (Rotations)
+    \item \textbf{Amplitude encoding} $\to$ \textbf{C} ($N$ features in $\log N$ qubits)
+    \item \textbf{Basis encoding} $\to$ \textbf{A} (Computational basis)
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 2 -- Hybrid Workflow [3 points]}
+\subsection*{Question 2 -- Hybrid workflow [3 points]}
 \begin{solbox}
 \textbf{Answer: B.} The role of classical pre-processing is primarily to reduce the dimensionality of data so it fits on limited NISQ hardware.
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Section 2: Calculations and Scaling [8 Points]}
+\section*{Section 2: Calculations and scaling [8 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 3 -- Qubit Scaling [4 points]}
+\subsection*{Question 3 -- Qubit scaling [4 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{Angle Encoding}: 1024 qubits (1 per feature). [1.5 pts]
-    \item \textbf{Amplitude Encoding}: $\log_2(1024) = 10$ qubits. [1.5 pts]
+    \item \textbf{Angle encoding}: 1024 qubits (1 per feature). [1.5 pts]
+    \item \textbf{Amplitude encoding}: $\log_2(1024) = 10$ qubits. [1.5 pts]
     \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [1 pt]
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 4 -- State Preparation [4 points]}
+\subsection*{Question 4 -- State preparation [4 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{State vector}: $RY(\pi)|0\rangle = \cos(\pi/2)|0\rangle + \sin(\pi/2)|1\rangle = 0|0\rangle + 1|1\rangle = |1\rangle$. [2 pts]
-    \item \textbf{Bloch Sphere}: The state $|1\rangle$ is on the \textbf{South Pole}. [2 pts]
+    \item \textbf{State vector}: $\mathtt{RY}(\pi)\ket{0} = \cos(\pi/2)\ket{0} + \sin(\pi/2)\ket{1} = 0\ket{0} + 1\ket{1} = \ket{1}$. [2 pts]
+    \item \textbf{Bloch Sphere}: The state $\ket{1}$ is on the \textbf{South Pole}. [2 pts]
 \end{enumerate}
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Section 3: Implementation and VQE [6 Points]}
+\section*{Section 3: Implementation and VQE [6 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 5 -- PennyLane Syntax [3 points]}
+\subsection*{Question 5 -- PennyLane syntax [3 points]}
 \begin{solbox}
 \textbf{Error}: The import \texttt{from jax import numpy as jnp} is used, but standard PennyLane gradients (Autograd) require \texttt{from pennylane import numpy as np}. Using JAX would require specifying the JAX interface in the QNode decorator (\texttt{@qml.qnode(dev, interface="jax")}).
 \end{solbox}

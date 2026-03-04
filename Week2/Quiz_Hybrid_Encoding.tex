@@ -1,7 +1,7 @@
 \documentclass[12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2cm]{geometry}
-\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{amsmath, amsfonts, amssymb, physics, enumitem}
 \usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
 \tcbuselibrary{skins, breakable}
 
@@ -21,17 +21,34 @@
 }
 
 \newtcolorbox{quizbox}{colback=blue!5, colframe=blue!60, title=\textbf{Quiz Instructions}, fonttitle=\bfseries}
+\newtcolorbox{backgroundbox}{colback=gray!5, colframe=gray!60, title=\textbf{Conceptual Background}, fonttitle=\bfseries}
 
 \title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
-\large Hybrid Models and Data Encoding\\[0.2em]
-\normalsize Time: 45 Minutes \qquad Total Marks: 20}
+\large Hybrid models and data encoding\\[0.2em]
+\normalsize Time: 45 minutes \qquad Total marks: 20}
 
 \author{}
-\date{March 4, 2026}
+\date{March 5, 2026}
 
 \begin{document}
 
 \maketitle
+
+\noindent
+\textbf{Instructors \& Tutors:}
+\begin{enumerate}[label=\arabic*., nosep]
+    \item S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm}) \\
+          \textit{Department of Physics, Faculty of Science, University of Yaoundé I}
+    \item Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
+          \textit{Tutor | AIMS-Cameroon}
+    \item Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org}) \\
+          \textit{Tutor | AIMS-Cameroon}
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\noindent
+\textbf{Student Name:} \rule{8cm}{0.4pt}
 
 \begin{quizbox}
 This quiz covers the fundamental concepts of hybrid quantum-classical computing and various data encoding strategies. Answer all questions clearly.
@@ -40,28 +57,33 @@ This quiz covers the fundamental concepts of hybrid quantum-classical computing 
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 1: Conceptual Foundations [6 Points]}
+\section*{Section 1: Conceptual foundations [6 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 1 -- Encoding Strategies [3 points]}
+\begin{backgroundbox}
+\textbf{Data encoding} is the process of mapping classical data $\mathbf{x} \in \mathbb{R}^n$ into a quantum state $\ket{\psi(\mathbf{x})}$. This step is critical because quantum algorithms operate on Hilbert space, which differs fundamentally from classical Euclidean feature space. 
+\textbf{Hybrid workflows} leverage classical neural networks to pre-process complex data (like images) into a compressed representation that current noisy, small-scale quantum devices can handle.
+\end{backgroundbox}
+
+\subsection*{Question 1 -- Encoding strategies [3 points]}
 
 Match the encoding strategy to its defining characteristic:
 \begin{enumerate}
-    \item \textbf{Angle Encoding}
-    \item \textbf{Amplitude Encoding}
-    \item \textbf{Basis Encoding}
+    \item \textbf{Angle encoding}
+    \item \textbf{Amplitude encoding}
+    \item \textbf{Basis encoding}
 \end{enumerate}
 
 \textbf{Characteristics}:
 \begin{enumerate}
-    \item[A.] Maps classical data to the computational basis states (e.g., $5 \to |101\rangle$).
-    \item[B.] Uses classical features as rotation angles (e.g., $RY(x)|0\rangle$).
+    \item[A.] Maps classical data to the computational basis states (e.g., $5 \to \ket{101}$).
+    \item[B.] Uses classical features as rotation angles (e.g., $\mathtt{RY}(x)\ket{0}$).
     \item[C.] Maps $N$ features into the amplitudes of $\log_2(N)$ qubits.
 \end{enumerate}
 
-\subsection*{Question 2 -- Hybrid Workflow [3 points]}
+\subsection*{Question 2 -- Hybrid workflow [3 points]}
 
-In a typical **Hybrid Quantum-Classical architecture**, what is the primary role of the classical pre-processing layer?
+In a typical \textbf{hybrid quantum-classical architecture}, what is the primary role of the classical pre-processing layer?
 \begin{enumerate}
     \item[A.] To replace the quantum computer entirely.
     \item[B.] To reduce the dimensionality of high-dimensional data (e.g., images) before quantum encoding.
@@ -72,32 +94,40 @@ In a typical **Hybrid Quantum-Classical architecture**, what is the primary role
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 2: Calculations and Scaling [8 Points]}
+\section*{Section 2: Calculations and scaling [8 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 3 -- Qubit Scaling [4 points]}
+\begin{backgroundbox}
+Different encoding strategies have different \textbf{resource requirements}. \textit{Spatially efficiency} refers to the number of qubits required, while \textit{temporal efficiency} refers to the depth of the circuit (number of gate operations). Understanding these trade-offs is key to designing hardware-efficient quantum algorithms.
+\end{backgroundbox}
+
+\subsection*{Question 3 -- Qubit scaling [4 points]}
 
 You have a dataset with $N=1024$ features per sample. 
 \begin{enumerate}
-    \item How many qubits are required to encode this using \textbf{Angle Encoding}?
-    \item How many qubits are required to encode this using \textbf{Amplitude Encoding}?
+    \item How many qubits are required to encode this using \textbf{angle encoding}?
+    \item How many qubits are required to encode this using \textbf{amplitude encoding}?
     \item Which method is more "spatially efficient" (uses fewer qubits)?
 \end{enumerate}
 
-\subsection*{Question 4 -- State Preparation [4 points]}
+\subsection*{Question 4 -- State preparation [4 points]}
 
-Consider a single qubit in the initial state $|0\rangle$. We apply a feature $x = \pi$ using **Angle Encoding** with an $RY$ gate: $\ket{\psi(x)} = RY(x)|0\rangle$.
+Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = \pi$ using \textbf{angle encoding} with an $\mathtt{RY}$ gate: $\ket{\psi(x)} = \mathtt{RY}(x)\ket{0}$.
 \begin{enumerate}
-    \item Write down the resulting state vector (use the formula $RY(\theta)|0\rangle = \cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle$).
+    \item Write down the resulting state vector (use the formula $\mathtt{RY}(\theta)\ket{0} = \cos(\theta/2)\ket{0} + \sin(\theta/2)\ket{1}$).
     \item Where does this state land on the Bloch sphere (North Pole, South Pole, or Equator)?
 \end{enumerate}
 
 \newpage
 %-------------------------------------------------------
-\section*{Section 3: Implementation and VQE [6 Points]}
+\section*{Section 3: Implementation and VQE [6 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 5 -- PennyLane Syntax [3 points]}
+\begin{backgroundbox}
+The \textbf{Variational Quantum Eigensolver (VQE)} is a noise-resilient hybrid algorithm for finding the ground state energy of a physical system. It computes the expectation value $\expval{\mathtt{H}}$ on a quantum device and uses a classical optimizer to update the circuit parameters.
+\end{backgroundbox}
+
+\subsection*{Question 5 -- PennyLane syntax [3 points]}
 
 Identify the error in the following PennyLane QNode definition:
 
@@ -122,7 +152,7 @@ def my_circuit(inputs, weights):
 \subsection*{Question 6 -- VQE Hamiltonian [3 points]}
 
 Write the PennyLane code to define the Hamiltonian:
-$$ H = 0.5 \cdot Z_0 + 0.5 \cdot Z_1 - 2.0 \cdot (X_1 \otimes X_0) $$
+$$ \mathtt{H} = 0.5 \cdot \mathtt{Z}_0 + 0.5 \cdot \mathtt{Z}_1 - 2.0 \cdot (\mathtt{X}_1 \otimes \mathtt{X}_0) $$
 
 \vfill
 \hrule
