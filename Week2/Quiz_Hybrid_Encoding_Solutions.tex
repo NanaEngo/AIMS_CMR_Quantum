@@ -86,7 +86,8 @@
     \item \textbf{API}: \texttt{qml.dev} is incorrect; it must be \texttt{qml.device}.
     \item \textbf{Wires}: The device has \texttt{wires=1}, but the circuit accesses wires \texttt{[0, 1]}.
     \item \textbf{Decorator}: \texttt{@qnode} is missing the \texttt{qml.} prefix.
-    \item \textbf{Gates}: \texttt{qml.CNOT} requires 2 wires, not 1.
+    \item \textbf{Gates}: \texttt{qml.CNOT(wires=0)} is invalid; CNOT requires 2 wires (control and target).
+    \item \textbf{Logic \& Order}: The circuit diagram shows \texttt{RY} before \texttt{CNOT}, and \texttt{RY} on \textbf{wire 0}. The code swaps the order and places \texttt{RY} on \textbf{wire 1}.
     \item \textbf{Namespace}: \texttt{expval} and \texttt{PauliZ} are missing the \texttt{qml.} prefix.
 \end{enumerate}
 

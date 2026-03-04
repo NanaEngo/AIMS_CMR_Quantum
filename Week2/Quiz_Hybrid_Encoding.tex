@@ -130,17 +130,21 @@ The \textbf{Variational Quantum Eigensolver (VQE)} is a noise-resilient hybrid a
 
 \subsection*{Question 5 -- PennyLane syntax and debugging [7 points]}
 
-The following figure represents a target quantum circuit. However, the implementation provided below contains **several errors** (syntax, API usage, and logic). 
+\begin{minipage}[t]{0.65\textwidth}
+The figure to the right represents a target quantum circuit. However, the implementation provided below contains \textbf{several errors} (syntax, API usage, and logic). 
 
-\begin{center}
-    \includegraphics[width=0.6\textwidth]{images/quiz_circuit_5.png}
-    \captionof{figure}{The target quantum circuit for the hybrid layer.}
-\end{center}
-
-\begin{enumerate}[label=\alph*.]
+\begin{enumerate}[label=\alph*., itemsep=0pt, topsep=0pt]
     \item Identify at least three (3) errors in the code below.
-    \item Write the **entire correct code** snippet that accurately implements the circuit shown in Figure 1.
+    \item Write the \textbf{entire correct code} snippet that accurately implements the circuit shown in Figure 1.
 \end{enumerate}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.3\textwidth}
+    \centering
+    \vspace{0pt}
+    \includegraphics[width=\textwidth]{images/quiz_circuit_5.png}
+    \captionof{figure}{Target circuit.}
+\end{minipage}
 
 \begin{lstlisting}
 import pennylane as qml
@@ -152,9 +156,10 @@ dev = qml.dev("default.qubit", wires=1)
 def my_circuit(inputs, weights):
     # Encoding
     qml.AngleEmbedding(inputs, wires=[0, 1])
-    # Variational layer
-    qml.RY(weights[0], wires=0)
+    # Variational layer    
     qml.CNOT(wires=0)
+    qml.RY(weights[0], wires=1)
+    
     return expval(PauliZ(0))
 \end{lstlisting}
 
