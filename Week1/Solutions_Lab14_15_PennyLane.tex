@@ -4,6 +4,8 @@
 \usepackage{amsmath, amsfonts, amssymb, physics}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
 \usepackage{listings}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins, breakable}
@@ -102,6 +104,10 @@ def angle_encoding_rx(x):
         qml.RX(x[i], wires=i)
 \end{lstlisting}
 
+\begin{center}
+    \includegraphics[width=0.4\textwidth]{images/bloch_sphere_encoding.png}
+    \captionof{figure}{Classical data $x_i$ mapped to rotation angles on the Bloch sphere.}
+\end{center}
 \end{solbox}
 
 \begin{derivbox}
@@ -209,6 +215,10 @@ theta = np.array([0.0, np.pi/2, 0.0])
 print(hybrid_layer(x, theta)) # Expected: 0.0
 \end{lstlisting}
 
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{images/hybrid_qnn_model.png}
+    \captionof{figure}{Information flow in a hybrid quantum-classical layer.}
+\end{center}
 \end{solbox}
 
 \begin{derivbox}
@@ -297,6 +307,11 @@ Sum: $2.5 - 1.5 + 0 - 0.8 = 0.2$.
 
 \begin{ansbox}
 The expected value is \textbf{0.2}.
+
+\begin{center}
+    \includegraphics[width=0.55\textwidth]{images/VQE_overview.png}
+    \captionof{figure}{VQE conceptual loop: Ansatz state preparation and energy measurement.}
+\end{center}
 \end{ansbox}
 
 \hrule\vspace{1em}

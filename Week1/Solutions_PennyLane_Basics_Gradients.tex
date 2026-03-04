@@ -4,6 +4,8 @@
 \usepackage{amsmath, amsfonts, amssymb, physics}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
 \usepackage{listings}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins, breakable}
@@ -196,6 +198,11 @@ In general, after $\mathtt{RY}(\theta_1)$:
 \[
   \langle \mathtt{X} \rangle = \sin(\theta_1).
 \]
+
+\begin{center}
+    \includegraphics[width=0.45\textwidth]{images/bloch_sphere_encoding.png}
+    \captionof{figure}{$\mathtt{RY}$ rotations visualization on the Bloch sphere.}
+\end{center}
 
 \end{derivbox}
 
@@ -438,6 +445,11 @@ $\mathtt{RY}$ has the required eigenvalue structure.
 The formula is \emph{exact} (not an approximation), so the only
 discrepancy with the automatic gradient is floating-point rounding,
 typically $< 10^{-14}$.
+
+\begin{center}
+    \includegraphics[width=0.55\textwidth]{images/parameter_shift_rule.png}
+    \captionof{figure}{The Parameter-Shift Rule applied to variational parameters.}
+\end{center}
 
 \end{derivbox}
 

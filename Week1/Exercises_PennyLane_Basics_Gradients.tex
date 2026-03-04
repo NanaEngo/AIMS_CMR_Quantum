@@ -4,6 +4,8 @@
 \usepackage{amsmath, amsfonts, amssymb, physics}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
 \usepackage{listings}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins, breakable}
@@ -59,6 +61,11 @@ The four key steps in a QML pipeline are:
   \item \textbf{Gradient}: The \textit{parameter-shift rule} gives the
         exact derivative of any QNode output with respect to $\theta$.
 \end{enumerate}
+
+\begin{center}
+    \includegraphics[width=0.45\textwidth]{images/bloch_sphere_encoding.png}
+    \captionof{figure}{Quantum state visualization on the Bloch sphere.}
+\end{center}
 
 \begin{tipbox}
 \textbf{PennyLane in a nutshell.} A \texttt{QNode} is the central object in PennyLane.
@@ -298,6 +305,11 @@ eigenvalues $\pm\tfrac{1}{2}$), the exact gradient is:
   \frac{\partial f}{\partial \theta} = \frac{f\!\left(\theta + \tfrac{\pi}{2}\right)
   - f\!\left(\theta - \tfrac{\pi}{2}\right)}{2}.
 \]
+
+\begin{center}
+    \includegraphics[width=0.55\textwidth]{images/parameter_shift_rule.png}
+    \captionof{figure}{The Parameter-Shift Rule: Evaluating gradients by shifting parameters.}
+\end{center}
 
 \textbf{Task}: Using your QNode from Exercise~1 with $x=[0.5, 0.3]$, compute
 the gradient with respect to $\theta_1$ at $\theta = [0.5, 0.2]$:

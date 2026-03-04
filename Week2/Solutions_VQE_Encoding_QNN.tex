@@ -4,6 +4,8 @@
 \usepackage{amsmath, amsfonts, amssymb, physics}
 \usepackage{hyperref}
 \usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption}
 \usepackage{listings}
 \usepackage{tcolorbox}
 \tcbuselibrary{skins, breakable}
@@ -76,6 +78,11 @@ At $\theta = 0$, the state is $\ket{00}$.
     \item $\bra{00} \mathtt{Y_1 Y_0} \ket{00} = 0$
 \end{itemize}
 Sum: $-1.2 - 0.5 + 0.5 + 0 + 0 = \mathbf{-1.2}$.
+
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{images/VQE_overview.png}
+    \captionof{figure}{VQE Workflow: The hybrid loop between the quantum device (ansatz execution) and classical optimizer (parameter updates).}
+\end{center}
 \end{solbox}
 
 %-------------------------------------------------------
@@ -129,6 +136,11 @@ def circuit(params, hf_state):
 \textbf{3. Geometry}:
 An \texttt{RY} rotation of $\pi/2$ maps $\ket{0}$ to $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$, which lies on the **equator** of the Bloch sphere.
 
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{images/bloch_sphere_encoding.png}
+    \captionof{figure}{Angle encoding as a rotation on the Bloch sphere.}
+\end{center}
+
 \textbf{4. Discussion}:
 Periodicity means $x$ and $x + 2\pi$ are indistinguishable. Scaling to $[0, \pi]$ ensures a unique mapping of classical values to quantum states (injectivity) on the half-meridian.
 \end{solbox}
@@ -145,7 +157,12 @@ The diagram shows rotation gates followed by alternating CNOT entanglers. This s
 Each \texttt{qml.Rot} gate has 3 parameters. For 3 qubits and 1 layer: $3 \times 3 \times 1 = \mathbf{9}$ parameters.
 
 \textbf{3. Barren Plateau}:
-As depth increases, the gradient vanishes exponentially, making training difficult. This is a key challenge in variational circuits on NISQ hardware.
+As depth increases, the gradient vanishes exponentially, making training difficult.
+
+\begin{center}
+    \includegraphics[width=0.45\textwidth]{images/ansatz_expressivity.png}
+    \captionof{figure}{The "Barren Plateau" optimization landscape.}
+\end{center}
 \end{solbox}
 
 %-------------------------------------------------------
@@ -180,6 +197,11 @@ class HybridNet(nn.Module):
 
 \textbf{3. Gradient Calculation}:
 PennyLane uses the **parameter-shift rule** to calculate exact hardware-compatible gradients by shifting gate parameters by $\pm \pi/2$.
+
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{images/hybrid_qnn_model.png}
+    \captionof{figure}{Hybrid Quantum-Classical Architecture integration.}
+\end{center}
 \end{solbox}
 
 \end{document}
