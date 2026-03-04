@@ -1,0 +1,93 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{solbox}{colback=green!5, colframe=green!60, title=\textbf{Solution Key}, fonttitle=\bfseries}
+
+\title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
+\large Hybrid Models and Data Encoding - SOLUTIONS\\[0.2em]
+\normalsize Total Marks: 20}
+
+\author{}
+\date{March 4, 2026}
+
+\begin{document}
+
+\maketitle
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Section 1: Conceptual Foundations [6 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 1 -- Encoding Strategies [3 points]}
+\begin{solbox}
+\begin{enumerate}
+    \item \textbf{Angle Encoding} $\to$ \textbf{B} (Rotations)
+    \item \textbf{Amplitude Encoding} $\to$ \textbf{C} ($N$ features in $\log N$ qubits)
+    \item \textbf{Basis Encoding} $\to$ \textbf{A} (Computational basis)
+\end{enumerate}
+\end{solbox}
+
+\subsection*{Question 2 -- Hybrid Workflow [3 points]}
+\begin{solbox}
+\textbf{Answer: B.} The role of classical pre-processing is primarily to reduce the dimensionality of data so it fits on limited NISQ hardware.
+\end{solbox}
+
+%-------------------------------------------------------
+\section*{Section 2: Calculations and Scaling [8 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 3 -- Qubit Scaling [4 points]}
+\begin{solbox}
+\begin{enumerate}
+    \item \textbf{Angle Encoding}: 1024 qubits (1 per feature). [1.5 pts]
+    \item \textbf{Amplitude Encoding}: $\log_2(1024) = 10$ qubits. [1.5 pts]
+    \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [1 pt]
+\end{enumerate}
+\end{solbox}
+
+\subsection*{Question 4 -- State Preparation [4 points]}
+\begin{solbox}
+\begin{enumerate}
+    \item \textbf{State vector}: $RY(\pi)|0\rangle = \cos(\pi/2)|0\rangle + \sin(\pi/2)|1\rangle = 0|0\rangle + 1|1\rangle = |1\rangle$. [2 pts]
+    \item \textbf{Bloch Sphere}: The state $|1\rangle$ is on the \textbf{South Pole}. [2 pts]
+\end{enumerate}
+\end{solbox}
+
+%-------------------------------------------------------
+\section*{Section 3: Implementation and VQE [6 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 5 -- PennyLane Syntax [3 points]}
+\begin{solbox}
+\textbf{Error}: The import \texttt{from jax import numpy as jnp} is used, but standard PennyLane gradients (Autograd) require \texttt{from pennylane import numpy as np}. Using JAX would require specifying the JAX interface in the QNode decorator (\texttt{@qml.qnode(dev, interface="jax")}).
+\end{solbox}
+
+\subsection*{Question 6 -- VQE Hamiltonian [3 points]}
+\begin{solbox}
+\begin{lstlisting}
+H = 0.5 * qml.PauliZ(0) + 0.5 * qml.PauliZ(1) - 2.0 * (qml.PauliX(1) @ qml.PauliX(0))
+\end{lstlisting}
+\end{solbox}
+
+\end{document}

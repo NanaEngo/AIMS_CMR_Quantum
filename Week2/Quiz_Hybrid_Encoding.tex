@@ -1,0 +1,133 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{quizbox}{colback=blue!5, colframe=blue!60, title=\textbf{Quiz Instructions}, fonttitle=\bfseries}
+
+\title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
+\large Hybrid Models and Data Encoding\\[0.2em]
+\normalsize Time: 45 Minutes \qquad Total Marks: 20}
+
+\author{}
+\date{March 4, 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{quizbox}
+This quiz covers the fundamental concepts of hybrid quantum-classical computing and various data encoding strategies. Answer all questions clearly.
+\end{quizbox}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Section 1: Conceptual Foundations [6 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 1 -- Encoding Strategies [3 points]}
+
+Match the encoding strategy to its defining characteristic:
+\begin{enumerate}
+    \item \textbf{Angle Encoding}
+    \item \textbf{Amplitude Encoding}
+    \item \textbf{Basis Encoding}
+\end{enumerate}
+
+\textbf{Characteristics}:
+\begin{enumerate}
+    \item[A.] Maps classical data to the computational basis states (e.g., $5 \to |101\rangle$).
+    \item[B.] Uses classical features as rotation angles (e.g., $RY(x)|0\rangle$).
+    \item[C.] Maps $N$ features into the amplitudes of $\log_2(N)$ qubits.
+\end{enumerate}
+
+\subsection*{Question 2 -- Hybrid Workflow [3 points]}
+
+In a typical **Hybrid Quantum-Classical architecture**, what is the primary role of the classical pre-processing layer?
+\begin{enumerate}
+    \item[A.] To replace the quantum computer entirely.
+    \item[B.] To reduce the dimensionality of high-dimensional data (e.g., images) before quantum encoding.
+    \item[C.] To measure the quantum state directly.
+    \item[D.] To calculate the exact wavefunction vector.
+\end{enumerate}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Section 2: Calculations and Scaling [8 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 3 -- Qubit Scaling [4 points]}
+
+You have a dataset with $N=1024$ features per sample. 
+\begin{enumerate}
+    \item How many qubits are required to encode this using \textbf{Angle Encoding}?
+    \item How many qubits are required to encode this using \textbf{Amplitude Encoding}?
+    \item Which method is more "spatially efficient" (uses fewer qubits)?
+\end{enumerate}
+
+\subsection*{Question 4 -- State Preparation [4 points]}
+
+Consider a single qubit in the initial state $|0\rangle$. We apply a feature $x = \pi$ using **Angle Encoding** with an $RY$ gate: $\ket{\psi(x)} = RY(x)|0\rangle$.
+\begin{enumerate}
+    \item Write down the resulting state vector (use the formula $RY(\theta)|0\rangle = \cos(\theta/2)|0\rangle + \sin(\theta/2)|1\rangle$).
+    \item Where does this state land on the Bloch sphere (North Pole, South Pole, or Equator)?
+\end{enumerate}
+
+\newpage
+%-------------------------------------------------------
+\section*{Section 3: Implementation and VQE [6 Points]}
+%-------------------------------------------------------
+
+\subsection*{Question 5 -- PennyLane Syntax [3 points]}
+
+Identify the error in the following PennyLane QNode definition:
+
+\begin{lstlisting}
+import pennylane as qml
+from jax import numpy as jnp
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def my_circuit(inputs, weights):
+    # Encoding
+    qml.AngleEmbedding(inputs, wires=range(2))
+    # Variational
+    qml.RY(weights[0], wires=0)
+    qml.RY(weights[1], wires=1)
+    qml.CNOT(wires=[0, 1])
+    return qml.expval(qml.PauliZ(0))
+\end{lstlisting}
+\textit{Hint: Think about which NumPy version is required for standard PennyLane gradients.}
+
+\subsection*{Question 6 -- VQE Hamiltonian [3 points]}
+
+Write the PennyLane code to define the Hamiltonian:
+$$ H = 0.5 \cdot Z_0 + 0.5 \cdot Z_1 - 2.0 \cdot (X_1 \otimes X_0) $$
+
+\vfill
+\hrule
+\begin{center}
+    \small \textit{End of Quiz. Good luck!}
+\end{center}
+
+\end{document}
