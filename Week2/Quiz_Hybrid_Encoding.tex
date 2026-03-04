@@ -62,6 +62,7 @@ This quiz covers the fundamental concepts of hybrid quantum-classical computing 
 
 \begin{backgroundbox}
 \textbf{Data encoding} is the process of mapping classical data $\mathbf{x} \in \mathbb{R}^n$ into a quantum state $\ket{\psi(\mathbf{x})}$. This step is critical because quantum algorithms operate on Hilbert space, which differs fundamentally from classical Euclidean feature space. 
+
 \textbf{Hybrid workflows} leverage classical neural networks to pre-process complex data (like images) into a compressed representation that current noisy, small-scale quantum devices can handle.
 \end{backgroundbox}
 
@@ -127,27 +128,35 @@ Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = 
 The \textbf{Variational Quantum Eigensolver (VQE)} is a noise-resilient hybrid algorithm for finding the ground state energy of a physical system. It computes the expectation value $\expval{\mathtt{H}}$ on a quantum device and uses a classical optimizer to update the circuit parameters.
 \end{backgroundbox}
 
-\subsection*{Question 5 -- PennyLane syntax [7 points]}
+\subsection*{Question 5 -- PennyLane syntax and debugging [7 points]}
 
-Identify the error in the following PennyLane QNode definition:
+The following figure represents a target quantum circuit. However, the implementation provided below contains **several errors** (syntax, API usage, and logic). 
+
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{images/quiz_circuit_5.png}
+    \captionof{figure}{The target quantum circuit for the hybrid layer.}
+\end{center}
+
+\begin{enumerate}[label=\alph*.]
+    \item Identify at least three (3) errors in the code below.
+    \item Write the **entire correct code** snippet that accurately implements the circuit shown in Figure 1.
+\end{enumerate}
 
 \begin{lstlisting}
 import pennylane as qml
 from jax import numpy as jnp
 
-dev = qml.device("default.qubit", wires=2)
+dev = qml.dev("default.qubit", wires=1)
 
-@qml.qnode(dev)
+@qnode(dev)
 def my_circuit(inputs, weights):
     # Encoding
-    qml.AngleEmbedding(inputs, wires=range(2))
-    # Variational
+    qml.AngleEmbedding(inputs, wires=[0, 1])
+    # Variational layer
     qml.RY(weights[0], wires=0)
-    qml.RY(weights[1], wires=1)
-    qml.CNOT(wires=[0, 1])
-    return qml.expval(qml.PauliZ(0))
+    qml.CNOT(wires=0)
+    return expval(PauliZ(0))
 \end{lstlisting}
-\textit{Hint: Think about which NumPy version is required for standard PennyLane gradients.}
 
 \subsection*{Question 6 -- VQE Hamiltonian [8 points]}
 

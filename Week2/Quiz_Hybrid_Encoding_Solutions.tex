@@ -78,9 +78,32 @@
 \section*{Section 3: Implementation and VQE [15 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 5 -- PennyLane syntax [7 points]}
+\subsection*{Question 5 -- PennyLane syntax and debugging [7 points]}
 \begin{solbox}
-\textbf{Error}: The import \texttt{from jax import numpy as jnp} is used, but standard PennyLane gradients (Autograd) require \texttt{from pennylane import numpy as np}. Using JAX would require specifying the JAX interface in the QNode decorator (\texttt{@qml.qnode(dev, interface="jax")}).
+\textbf{Errors identified}:
+\begin{enumerate}
+    \item \textbf{Import}: \texttt{from jax import numpy} requires careful interface handling. Usually, \texttt{from pennylane import numpy as np} is expected for standard gradients.
+    \item \textbf{API}: \texttt{qml.dev} is incorrect; it must be \texttt{qml.device}.
+    \item \textbf{Wires}: The device has \texttt{wires=1}, but the circuit accesses wires \texttt{[0, 1]}.
+    \item \textbf{Decorator}: \texttt{@qnode} is missing the \texttt{qml.} prefix.
+    \item \textbf{Gates}: \texttt{qml.CNOT} requires 2 wires, not 1.
+    \item \textbf{Namespace}: \texttt{expval} and \texttt{PauliZ} are missing the \texttt{qml.} prefix.
+\end{enumerate}
+
+\textbf{Corrected code}:
+\begin{lstlisting}
+import pennylane as qml
+from pennylane import numpy as np
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def my_circuit(inputs, weights):
+    qml.AngleEmbedding(inputs, wires=[0, 1])
+    qml.RY(weights[0], wires=0)
+    qml.CNOT(wires=[0, 1])
+    return qml.expval(qml.PauliZ(0))
+\end{lstlisting}
 \end{solbox}
 
 \subsection*{Question 6 -- VQE Hamiltonian [8 points]}
