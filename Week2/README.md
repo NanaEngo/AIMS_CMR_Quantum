@@ -27,12 +27,15 @@ This week consists of 5 intensive laboratory sessions:
 - **Goal**: Use QML to classify molecular properties (e.g., QM9 dataset) with high accuracy.
 
 ### [Lab 25: Critical Reflection & Frontiers](./Lab25_Critical_Reflection_QML.ipynb)
-- **Topic**: Advanced primitives and realistic outlook.
-- **Key Concepts**: 
-    - **Quantum Phase Estimation (QPE)**: Estimating molecular ground state energies ($H=-Z$).
-    - **Geometric QML**: Equivariant Graph Embeddings for symmetry-preserving learning (Ising Model).
-    - **Frontiers**: The Hype vs. Reality of Quantum AI (Data Loading, NISQ, Quantum Data).
-- **Goal**: Critically evaluate QML algorithms and prepare for the Capstone Project.
+- **Topic**: Assessing the limits of QML.
+- **Key Concepts**: Barren Plateaus, Data Loading Bottlenecks, and the NISQ reality.
+- **Goal**: Critically evaluate where QML provides a true advantage.
+
+## 📝 Exercises & Solutions
+
+A dedicated exercise set covers the core topics of Week 2:
+- **VQE, Encoding, & QNNs**: Implementation-focused problems with theoretical depth.
+  - [Exercises](./Exercises_VQE_Encoding_QNN.pdf) | [Solutions](./Solutions_VQE_Encoding_QNN.pdf)
 
 ## 🛠️ Setup & Requirements
 

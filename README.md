@@ -25,9 +25,9 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 ### [Week 1: Quantum Framework Foundation](./Week1/)
 *"Learning to walk before running"*
 - **Lab 11**: Qiskit Setup & First Circuits
-- **Lab 12**: Simulators, Noise Models & Error Mitigation
-- **Lab 13**: PennyLane Basics & Differentiable Programming
-- **Lab 14**: Hybrid Quantum-Classical Models (Torch/TF integration)
+- **Lab 12**: PennyLane Basics & Differentiable Programming
+- **Lab 13**: PennyLane Gradients & Parameter-Shift Rule
+- **Lab 14**: Hybrid Quantum-Classical Models (Torch integration)
 - **Lab 15**: Framework Comparison (VQE Case Study)
 
 ### [Week 2: ML Applications in Physics](./Week2/)
@@ -40,7 +40,7 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 
 ### [Week 3: Advanced Topics & Capstone](./Week3/)
 *"Integration and execution"*
-- **Lab 31**: Physics-Informed Classical Machine Learning (Ising, PINNs)
+- **Lab 31**: Hybrid Quantum-Classical Computing with PyTorch
 - **Lab 32**: Neural Quantum States (NQS & Variational Monte Carlo)
 - **Lab 33**: Capstone Project Framework & Advanced QML (QCNN)
 

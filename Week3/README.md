@@ -6,13 +6,13 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
 
 ## 📂 Laboratory Notebooks
 
-### [Lab 31: Physics-Informed Classical Machine Learning](./Lab31_Physics_Informed_ML.ipynb)
-**"The Classical Swing at Quantum Problems"**
--   **Topic**: Solving the Schrödinger Equation and detecting Phase Transitions without Quantum Computers.
+### [Lab 31: Hybrid Quantum-Classical Computing with PyTorch](./Lab31_Hybrid_Quantum_Neural_Networks.ipynb)
+**"Bridging the Gap: The Best of Both Worlds"**
+-   **Topic**: Integrating PennyLane QNodes into PyTorch models.
 -   **Key Concepts**: 
-    -   **Supervised Learning**: CNNs for Phase Classification (Ising Model).
-    -   **Unsupervised Learning**: Autoencoders for Phase Discovery.
-    -   **Physics-Informed Neural Networks (PINNs)**: Solving differential equations by embedding physics into the loss function.
+    -   **TorchLayer**: Quantum circuits as hidden layers.
+    -   **State Preparation**: Optimizing circuits for specific quantum targets.
+    -   **Physics Optimization**: Ground state of the Ising Model using classical optimizers.
 
 ### [Lab 32: Neural Quantum States (NQS)](./Lab32_Neural_Quantum_States.ipynb)
 **"The Variational Monte Carlo Revolution"**
@@ -32,6 +32,12 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
     1.  🧪 **The Quantum Chemist**: LiH Dissociation (VQE/ADAPT-VQE).
     2.  🧲 **The Condensed Matter Physicist**: XYZ Spin Chain Phase Diagram (QCNN/NQS).
     3.  💻 **The Algorithm Developer**: Benchmarking Optimizers (QNG vs Adam).
+
+## 📝 Exercises & Solutions
+
+A dedicated exercise set covers the advanced topics of Week 3:
+- **Hybrid QNNs, NQS, & QCNNs**: Synthesize classical ML and quantum physics.
+  - [Exercises](./Exercises_NQS_QCNN_Hybrid.tex) | [Solutions](./Solutions_NQS_QCNN_Hybrid.tex)
 
 ## 🛠️ Setup & Requirements
 
