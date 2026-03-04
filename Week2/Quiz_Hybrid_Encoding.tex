@@ -23,12 +23,12 @@
 \newtcolorbox{quizbox}{colback=blue!5, colframe=blue!60, title=\textbf{Quiz Instructions}, fonttitle=\bfseries}
 \newtcolorbox{backgroundbox}{colback=gray!5, colframe=gray!60, title=\textbf{Conceptual Background}, fonttitle=\bfseries}
 
-\title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
-\large Hybrid models and data encoding\\[0.2em]
-\normalsize Time: 45 minutes \qquad Total marks: 20}
+\title{\textbf{AIMS Quantum Machine Learning}\\[0.4em]
+\large Mid-course quiz - Hybrid models and data encoding\\[0.2em]
+\normalsize Time: 45 minutes \qquad Total marks: 50}
 
 \author{}
-\date{March 5, 2026}
+\date{March 6, 2026}
 
 \begin{document}
 
@@ -48,7 +48,7 @@
 \vspace{0.5cm}
 
 \noindent
-\textbf{Student Name:} \rule{8cm}{0.4pt}
+\textbf{Student name:} \rule{8cm}{0.4pt}
 
 \begin{quizbox}
 This quiz covers the fundamental concepts of hybrid quantum-classical computing and various data encoding strategies. Answer all questions clearly.
@@ -57,7 +57,7 @@ This quiz covers the fundamental concepts of hybrid quantum-classical computing 
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 1: Conceptual foundations [6 points]}
+\section*{Section 1: Conceptual foundations [15 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
@@ -65,7 +65,7 @@ This quiz covers the fundamental concepts of hybrid quantum-classical computing 
 \textbf{Hybrid workflows} leverage classical neural networks to pre-process complex data (like images) into a compressed representation that current noisy, small-scale quantum devices can handle.
 \end{backgroundbox}
 
-\subsection*{Question 1 -- Encoding strategies [3 points]}
+\subsection*{Question 1 -- Encoding strategies [7 points]}
 
 Match the encoding strategy to its defining characteristic:
 \begin{enumerate}
@@ -81,7 +81,7 @@ Match the encoding strategy to its defining characteristic:
     \item[C.] Maps $N$ features into the amplitudes of $\log_2(N)$ qubits.
 \end{enumerate}
 
-\subsection*{Question 2 -- Hybrid workflow [3 points]}
+\subsection*{Question 2 -- Hybrid workflow [8 points]}
 
 In a typical \textbf{hybrid quantum-classical architecture}, what is the primary role of the classical pre-processing layer?
 \begin{enumerate}
@@ -94,14 +94,14 @@ In a typical \textbf{hybrid quantum-classical architecture}, what is the primary
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 2: Calculations and scaling [8 points]}
+\section*{Section 2: Calculations and scaling [20 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
 Different encoding strategies have different \textbf{resource requirements}. \textit{Spatially efficiency} refers to the number of qubits required, while \textit{temporal efficiency} refers to the depth of the circuit (number of gate operations). Understanding these trade-offs is key to designing hardware-efficient quantum algorithms.
 \end{backgroundbox}
 
-\subsection*{Question 3 -- Qubit scaling [4 points]}
+\subsection*{Question 3 -- Qubit scaling [10 points]}
 
 You have a dataset with $N=1024$ features per sample. 
 \begin{enumerate}
@@ -110,7 +110,7 @@ You have a dataset with $N=1024$ features per sample.
     \item Which method is more "spatially efficient" (uses fewer qubits)?
 \end{enumerate}
 
-\subsection*{Question 4 -- State preparation [4 points]}
+\subsection*{Question 4 -- State preparation [10 points]}
 
 Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = \pi$ using \textbf{angle encoding} with an $\mathtt{RY}$ gate: $\ket{\psi(x)} = \mathtt{RY}(x)\ket{0}$.
 \begin{enumerate}
@@ -120,14 +120,14 @@ Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = 
 
 \newpage
 %-------------------------------------------------------
-\section*{Section 3: Implementation and VQE [6 points]}
+\section*{Section 3: Implementation and VQE [15 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
 The \textbf{Variational Quantum Eigensolver (VQE)} is a noise-resilient hybrid algorithm for finding the ground state energy of a physical system. It computes the expectation value $\expval{\mathtt{H}}$ on a quantum device and uses a classical optimizer to update the circuit parameters.
 \end{backgroundbox}
 
-\subsection*{Question 5 -- PennyLane syntax [3 points]}
+\subsection*{Question 5 -- PennyLane syntax [7 points]}
 
 Identify the error in the following PennyLane QNode definition:
 
@@ -149,7 +149,7 @@ def my_circuit(inputs, weights):
 \end{lstlisting}
 \textit{Hint: Think about which NumPy version is required for standard PennyLane gradients.}
 
-\subsection*{Question 6 -- VQE Hamiltonian [3 points]}
+\subsection*{Question 6 -- VQE Hamiltonian [8 points]}
 
 Write the PennyLane code to define the Hamiltonian:
 $$ \mathtt{H} = 0.5 \cdot \mathtt{Z}_0 + 0.5 \cdot \mathtt{Z}_1 - 2.0 \cdot (\mathtt{X}_1 \otimes \mathtt{X}_0) $$

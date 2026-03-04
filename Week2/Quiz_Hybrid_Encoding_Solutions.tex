@@ -24,10 +24,10 @@
 
 \title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
 \large Hybrid models and data encoding - SOLUTIONS\\[0.2em]
-\normalsize Total marks: 20}
+\normalsize Total marks: 50}
 
 \author{}
-\date{March 5, 2026}
+\date{March 6, 2026}
 
 \begin{document}
 
@@ -36,10 +36,10 @@
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 1: Conceptual foundations [6 points]}
+\section*{Section 1: Conceptual foundations [15 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 1 -- Encoding strategies [3 points]}
+\subsection*{Question 1 -- Encoding strategies [7 points]}
 \begin{solbox}
 \begin{enumerate}
     \item \textbf{Angle encoding} $\to$ \textbf{B} (Rotations)
@@ -48,42 +48,42 @@
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 2 -- Hybrid workflow [3 points]}
+\subsection*{Question 2 -- Hybrid workflow [8 points]}
 \begin{solbox}
 \textbf{Answer: B.} The role of classical pre-processing is primarily to reduce the dimensionality of data so it fits on limited NISQ hardware.
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Section 2: Calculations and scaling [8 points]}
+\section*{Section 2: Calculations and scaling [20 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 3 -- Qubit scaling [4 points]}
+\subsection*{Question 3 -- Qubit scaling [10 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{Angle encoding}: 1024 qubits (1 per feature). [1.5 pts]
-    \item \textbf{Amplitude encoding}: $\log_2(1024) = 10$ qubits. [1.5 pts]
-    \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [1 pt]
+    \item \textbf{Angle encoding}: 1024 qubits (1 per feature). [3.5 pts]
+    \item \textbf{Amplitude encoding}: $\log_2(1024) = 10$ qubits. [3.5 pts]
+    \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [3 pts]
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 4 -- State preparation [4 points]}
+\subsection*{Question 4 -- State preparation [10 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{State vector}: $\mathtt{RY}(\pi)\ket{0} = \cos(\pi/2)\ket{0} + \sin(\pi/2)\ket{1} = 0\ket{0} + 1\ket{1} = \ket{1}$. [2 pts]
-    \item \textbf{Bloch Sphere}: The state $\ket{1}$ is on the \textbf{South Pole}. [2 pts]
+    \item \textbf{State vector}: $\mathtt{RY}(\pi)\ket{0} = \cos(\pi/2)\ket{0} + \sin(\pi/2)\ket{1} = 0\ket{0} + 1\ket{1} = \ket{1}$. [5 pts]
+    \item \textbf{Bloch Sphere}: The state $\ket{1}$ is on the \textbf{South Pole}. [5 pts]
 \end{enumerate}
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Section 3: Implementation and VQE [6 points]}
+\section*{Section 3: Implementation and VQE [15 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 5 -- PennyLane syntax [3 points]}
+\subsection*{Question 5 -- PennyLane syntax [7 points]}
 \begin{solbox}
 \textbf{Error}: The import \texttt{from jax import numpy as jnp} is used, but standard PennyLane gradients (Autograd) require \texttt{from pennylane import numpy as np}. Using JAX would require specifying the JAX interface in the QNode decorator (\texttt{@qml.qnode(dev, interface="jax")}).
 \end{solbox}
 
-\subsection*{Question 6 -- VQE Hamiltonian [3 points]}
+\subsection*{Question 6 -- VQE Hamiltonian [8 points]}
 \begin{solbox}
 \begin{lstlisting}
 H = 0.5 * qml.PauliZ(0) + 0.5 * qml.PauliZ(1) - 2.0 * (qml.PauliX(1) @ qml.PauliX(0))
