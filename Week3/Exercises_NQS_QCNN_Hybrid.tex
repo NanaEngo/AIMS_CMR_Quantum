@@ -1,0 +1,126 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+% Colored boxes for tips and hints
+\newtcolorbox{tipbox}{colback=blue!5, colframe=blue!60, title=\textbf{Concept Recall}, fonttitle=\bfseries}
+\newtcolorbox{hintbox}{colback=green!5, colframe=green!60, title=\textbf{Hint}, fonttitle=\bfseries}
+\newtcolorbox{labbox}{colback=orange!5, colframe=orange!60, title=\textbf{Lab Reference}, fonttitle=\bfseries}
+
+\title{\textbf{AIMS Quantum Machine Learning - Week 3 Exercises}\\[0.4em]
+\large Hybrid Architectures, NQS, and QCNNs\\[0.2em]
+\normalsize March 4, 2026}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%-------------------------------------------------------
+\section*{Background}
+%-------------------------------------------------------
+
+Week 3 explores the synthesis of advanced classical machine learning with quantum systems. We shift from using quantum circuits as simple classifiers to using them as components of larger physical simulations and applying classical deep learning to solve quantum many-body problems.
+
+\begin{tipbox}
+\textbf{1. Neural Quantum States (NQS).} Instead of representing a wavefunction $\Psi$ as a massive vector in Hilbert space (which scales as $2^N$), we treat it as an output of a Neural Network: $\Psi(S) = \text{NN}(S; \theta)$. Restricted Boltzmann Machines (RBM) are a common choice for this.
+
+\textbf{2. Hybrid Model Depth.} In hybrid models, we often use classical layers to pre-process high-dimensional "big data" (like images) into a lower-dimensional latent space that the quantum computer can handle.
+
+\textbf{3. QCNN.} Quantum Convolutional Neural Networks utilize weight sharing (translational invariance) and pooling (dimension reduction) to process quantum data efficiently, avoiding the Barren Plateau problem.
+\end{tipbox}
+
+\begin{labbox}
+These exercises are based on:
+\begin{itemize}
+    \item \textbf{Lab 31}: Hybrid QNNs with PyTorch
+    \item \textbf{Lab 32}: Neural Quantum States (NQS)
+    \item \textbf{Lab 33}: QCNNs and Capstone Frontiers
+\end{itemize}
+\end{labbox}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Part 1: Hybrid Integration (Lab 31)}
+%-------------------------------------------------------
+
+\subsection*{Exercise 1 -- Hidden Quantum Layers [5 points]}
+
+In many architectures, a quantum circuit acts as a "bottleneck" or a "hidden layer" within a larger classical network.
+
+\begin{center}
+    \includegraphics[width=0.7\textwidth]{images/hybrid_qnn_model.png}
+    \captionof{figure}{Hybrid Sandwich: Classical $\to$ Quantum $\to$ Classical.}
+\end{center}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Explain why we might place a classical linear layer \textit{before} the quantum circuit in an image classification task (e.g., MNIST).
+    \item If your quantum device has 4 qubits, what should be the size of the output dimension of the classical layer directly preceding it?
+    \item If you use \texttt{qml.qnn.TorchLayer}, how does the network know which parameters belong to the quantum circuit and which to the classical layer during optimization?
+\end{enumerate}
+
+%-------------------------------------------------------
+\section*{Part 2: Neural Quantum States (Lab 32)}
+%-------------------------------------------------------
+
+\subsection*{Exercise 2 -- RBM Architecture [5 points]}
+
+A Restricted Boltzmann Machine (RBM) used as an NQS consists of a visible layer (representing physical spins) and a hidden layer (representing correlations).
+
+\begin{center}
+    \includegraphics[width=0.5\textwidth]{images/rbm_nqs.png}
+    \captionof{figure}{RBM as an NQS: Visible spins $v$ and hidden nodes $h$ are connected by weights $W$.}
+\end{center}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item In the context of NQS, the state of the visible layer $\mathbf{v} = (s_1, s_2, \dots, s_N)$ corresponds to what?
+    \item The RBM "energy" function is given by $E(\mathbf{v}, \mathbf{h}) = - \sum a_i v_i - \sum b_j h_j - \sum v_i W_{ij} h_j$. How is the wavefunction coefficient $\Psi(\mathbf{v})$ calculated from this?
+    \item Why is the RBM "Restricted"? (Hint: Look at the connections in the diagram).
+\end{enumerate}
+
+%-------------------------------------------------------
+\section*{Part 3: Advanced Architectures (Lab 33)}
+%-------------------------------------------------------
+
+\subsection*{Exercise 3 -- QCNN Dimension Reduction [5 points]}
+
+QCNNs utilize pooling layers to reduce systems of $N$ qubits to $M < N$ qubits.
+
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{images/qcnn.png}
+    \captionof{figure}{QCNN Architecture: Successive Convolution and Pooling blocks.}
+\end{center}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item What is the purpose of the **Pooling Layer** in a QCNN? Specifically, how does it help with the dimension of the feature space?
+    \item In Lab 33, we saw that QCNNs are "Translationally Invariant". Briefly explain what this means in terms of the parameters (weights) of the convolutional filters.
+    \item \textbf{Question}: If you start with 16 qubits and apply three pooling layers (each reducing the count by half), how many qubits are left for the final measurement?
+\end{enumerate}
+
+%-------------------------------------------------------
+
+\end{document}

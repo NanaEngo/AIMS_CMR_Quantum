@@ -1,0 +1,94 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+% Colored boxes for solutions
+\newtcolorbox{solbox}{colback=blue!5, colframe=blue!60, title=\textbf{Solution}, fonttitle=\bfseries, breakable}
+
+\title{\textbf{AIMS Quantum Machine Learning - Week 3 Solutions}\\[0.4em]
+\large Hybrid Architectures, NQS, and QCNNs\\[0.2em]
+\normalsize March 4, 2026}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%-------------------------------------------------------
+\section*{Exercise 1 -- Hidden Quantum Layers}
+%-------------------------------------------------------
+
+\begin{solbox}
+\textbf{1. Role of the Classical Pre-processing Layer}:
+The Hilbert space of a quantum computer is exponential, but our number of qubits is limited (NISQ era). An image (e.g., $28 \times 28 = 784$ pixels) cannot be directly encoded into a 4-qubit or 8-qubit device without extreme loss of detail. A classical layer (like a Linear or Convolutional layer) compresses these 784 features into a small vector (latent space) of size $N$, where $N$ matches the qubit count.
+
+\textbf{2. Output Dimension}:
+If the quantum device has 4 qubits, the classical layer should output a vector of size **4** (for angle encoding) or **16** (if using amplitude encoding).
+
+\textbf{3. Parameter Management}:
+\texttt{qml.qnn.TorchLayer} treats the QNode as a standard PyTorch module. It tracks the quantum weights (initially defined in the `weight_shapes` dictionary) as PyTorch `Parameters`. During the backward pass, PyTorch manages the entire computational graph, updating the classical weights via standard backprop and the quantum weights via the **parameter-shift rule** or internal simulators.
+\end{solbox}
+
+%-------------------------------------------------------
+\section*{Exercise 2 -- RBM Architecture}
+%-------------------------------------------------------
+
+\begin{solbox}
+\textbf{1. Visible Layer Representation}:
+The visible layer $\mathbf{v}$ corresponds to the **spin configuration** of the system (e.g., $\ket{\uparrow \downarrow \dots \uparrow}$). Each configuration $S$ maps to a state of the visible neurons.
+
+\textbf{2. Wavefunction Calculation}:
+The wavefunction coefficient $\Psi(\mathbf{v})$ is obtained by "marginalizing" (summing over) the hidden neurons:
+\begin{equation}
+\Psi(\mathbf{v}) = \sum_{\{h\}} e^{-E(\mathbf{v}, \mathbf{h})}.
+\end{equation}
+Because the RBM is restricted (no within-layer connections), this sum can be calculated analytically as a product of terms:
+\begin{equation}
+\Psi(\mathbf{v}) = e^{\sum a_i v_i} \prod_{j} (1 + e^{b_j + \sum v_i W_{ij}}).
+\end{equation}
+
+\textbf{3. Why "Restricted"?}:
+It is "Restricted" because there are **no intra-layer connections**. Visible nodes only connect to hidden nodes, and hidden nodes only connect to visible nodes. This bipartite structure is what allows us to compute the wavefunction analytically without an exponential sum over hidden states.
+\end{solbox}
+
+%-------------------------------------------------------
+\section*{Exercise 3 -- QCNN Dimension Reduction}
+%-------------------------------------------------------
+
+\begin{solbox}
+\textbf{1. Purpose of Pooling}:
+The pooling layer serves to **reduce spatial dimension** (qubit count) while concentrating features into a smaller subspace. In QML, this helps mitigate the Barren Plateau problem because shorter, more compressed circuits have more stable gradients.
+
+\textbf{2. Translational Invariance}:
+This means that the convolutional filters (the unitary gates) applied across different pairs of qubits use the **same shared parameters**. If a pattern exists at the beginning of the chain or the end, the QCNN treats it with the same mathematical function.
+
+\textbf{3. Qubit Calculation}:
+\begin{itemize}
+    \item Start: 16 qubits.
+    \item Pooling 1: 8 qubits left.
+    \item Pooling 2: 4 qubits left.
+    \item Pooling 3: **2 qubits** left for final measurement.
+\end{itemize}
+\end{solbox}
+
+\end{document}
