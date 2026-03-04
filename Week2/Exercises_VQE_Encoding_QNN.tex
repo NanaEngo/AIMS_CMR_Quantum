@@ -1,0 +1,274 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics}
+\usepackage{hyperref,listings,tcolorbox,xcolor,tikz,graphicx,caption}
+\usetikzlibrary{quantikz}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+% Colored boxes for tips and hints
+\newtcolorbox{tipbox}{colback=blue!5, colframe=blue!60, title=\textbf{Tip for beginners}, fonttitle=\bfseries}
+\newtcolorbox{hintbox}{colback=green!5, colframe=green!60, title=\textbf{Hint}, fonttitle=\bfseries}
+\newtcolorbox{labbox}{colback=orange!5, colframe=orange!60, title=\textbf{Lab reference}, fonttitle=\bfseries}
+
+\title{\textbf{Quantum Machine Learning - PennyLane Exercises}\\[0.4em]
+\large VQE, Data Encoding, and QNNs\\[0.2em]
+\normalsize AIMS Quantum Machine Learning 2026 - Week 2 - March 4, 2026}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%-------------------------------------------------------
+\section*{Background}
+%-------------------------------------------------------
+
+We moved from the basics of quantum circuits to more advanced applications in Variational Algorithms and Machine Learning. 
+
+The three core pillars we explored are:
+\begin{enumerate}
+    \item \textbf{VQE (Variational Quantum Eigensolver).} A hybrid algorithm to find the ground state energy of a Hamiltonian $\mathtt{H}$ by minimising the expectation value:
+    \begin{equation}
+    E(\theta) = \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}.
+    \end{equation}
+    \item \textbf{Data encoding.} The process of mapping classical data $\mathbf{x} \in \mathbb{R}^n$ into a quantum state $\ket{\psi(\mathbf{x})}$. We studied \textit{angle encoding}:
+    \begin{equation}
+    \ket{\psi(\mathbf{x})} = \bigotimes_{i=n-1}^{0} e^{-i \frac{x_i}{2} \mathtt{Y}} \ket{0},
+    \end{equation}
+    and \textit{amplitude encoding}:
+    \begin{equation}
+    \ket{\psi(\mathbf{x})} = \sum_{i=0}^{2^n-1} x_i \ket{i}.
+    \end{equation}
+    \item \textbf{Quantum Neural Networks (QNN).} Variational circuits where the input is a feature map and the parameters are trained like weights in a classical neural network, often integrated into hybrid classical-quantum models.
+\end{enumerate}
+
+\textbf{Convention.} The representation in quantum circuits used in these exercises follows:
+\begin{align}
+& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
+&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
+\end{align}
+Notice that qubit index 0 is at the right-most position (Little-Endian).
+
+\begin{labbox}
+These exercises are based on:
+\begin{itemize}
+    \item \textbf{Lab 15}: Framework comparison -- VQE implementation
+    \item \textbf{Lab 21}: Quantum data encoding \& feature maps
+    \item \textbf{Lab 22}: Quantum Neural Networks (QNNs)
+\end{itemize}
+Make sure you have reviewed these notebooks. All implementations must use \textbf{PennyLane}.
+\end{labbox}
+
+% \hrule\vspace{1em}
+
+% %-------------------------------------------------------
+% \section*{Marking scheme summary}
+% %-------------------------------------------------------
+
+% Each exercise is worth \textbf{5 points}, for a total of \textbf{25 points}.
+
+% \begin{center}
+% \begin{tabular}{|l|l|c|}
+% \hline
+% \textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
+% Exercise 1 & VQE Hamiltonian construction & 5 \\ \hline
+% Exercise 2 & Encoding efficiency and geometry & 5 \\ \hline
+% Exercise 3 & Ansatz expressivity (Strongly entangling) & 5 \\ \hline
+% Exercise 4 & Hybrid model integration (TorchLayer) & 5 \\ \hline
+% Exercise 5 & Automated VQE and Hartree-Fock & 5 \\ \hline
+% \textbf{Total} & & \textbf{25} \\ \hline
+% \end{tabular}
+% \end{center}
+
+% \vspace{1em}
+% \hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Exercise 1 -- VQE Hamiltonian construction [5 points]}
+
+\begin{center}
+    \includegraphics[width=0.7\textwidth]{VQE_overview.png}
+    \captionof{figure}{Iterative VQE workflow: A classical optimizer adjusts the parameters ($\theta$) of a quantum circuit to minimize the energy expectation value $\langle \mathtt{H} \rangle$ measured on a quantum processor.}
+\end{center}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 15)}: Transform a mathematical Hamiltonian into a PennyLane operator and evaluate a variational state.
+
+Consider a 2-qubit system representing a simplified molecular Hamiltonian:
+\begin{equation}
+\mathtt{H} = -1.2 \mathtt{I} - 0.5 \mathtt{Z_1} + 0.5 \mathtt{Z_0} + 0.2 (\mathtt{X_1 X_0} + \mathtt{Y_1 Y_0}).
+\end{equation}
+
+In this mathematical representation:
+\begin{itemize}
+    \item The constant term ($-1.2 \mathtt{I}$) corresponds to the nuclear repulsion energy.
+    \item The single-qubit terms ($\mathtt{Z}_i$) represent the energy associated with individual orbitals.
+    \item The multi-qubit terms ($\mathtt{X}_i \mathtt{X}_j$) represent the electron-electron interaction (correlation).
+\end{itemize}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Define this Hamiltonian in PennyLane using operator arithmetic.
+    \item Create a simple ansatz $\ket{\psi(\theta)} = \mathtt{RY}(\theta)_1 \otimes \mathtt{RY}(\theta)_0 \ket{00}$.
+    \item Write a \texttt{QNode} that returns the expectation value $\bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$.
+    \item \textbf{Question}: For $\theta = 0$, what is the expectation value? Show your calculation.
+\end{enumerate}
+
+\begin{hintbox}
+In PennyLane, you can use \texttt{qml.Hamiltonian} or just sum operators: \texttt{0.5 * qml.PauliZ(0) + ...}. 
+Recall that $\mathtt{X_1 X_0}$ is written as \texttt{qml.PauliX(1) @ qml.PauliX(0)}.
+\end{hintbox}
+
+%-------------------------------------------------------
+\section*{Exercise 2 -- Automated VQE and Hartree-Fock [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (PennyLane VQE Tutorial)}: Use the \texttt{qchem} module to build Hamiltonians and prepare initial states.
+
+\begin{center}
+    \includegraphics[width=0.4\textwidth]{VQE_H2.png}
+    \captionof{figure}{Molecular dissociation curve for $H_2$. The VQE algorithm aims to find the minimum energy (ground state) for any given atomic separation (internuclear distance).}
+\end{center}
+
+In Practice, constructing molecular Hamiltonians by hand is tedious. PennyLane's \texttt{qchem} module automates this by converting molecular data (atomic positions, basis sets) into a qubit Hamiltonian using mappings like Jordan-Wigner.
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Use \texttt{qml.qchem.molecular\_hamiltonian} to generate the $H_2$ Hamiltonian. Use the symbols \texttt{["H", "H"]} and coordinates \texttt{np.array([[0.0, 0.0, -0.6614], [0.0, 0.0, 0.6614]])}.
+    \item \textbf{Initial State}: For $H_2$ in a minimal basis set (4 qubits), the Hartree-Fock state $\ket{HF}$ represents the lowest energy state of the non-interacting system. It serves as a \textbf{reference state} for our variational optimization. Use \texttt{qml.qchem.hf\_state} to generate this state.
+    \item Explain why the automated $H_2$ Hamiltonian requires 4 qubits while the version in Exercise 1 only required 2. (Hint: Think about spin orbitals and the Jordan-Wigner mapping).
+    \item \textbf{Ansatz}: Implement a QNode using \texttt{qml.SingleExcitation} and \texttt{qml.DoubleExcitation} gates starting from the Hartree-Fock state. These gates apply "excitations" to the reference state, allowing the circuit to find the true (interacting) ground state.
+\end{enumerate}
+
+\begin{hintbox}
+The Hartree-Fock state for $H_2$ with 2 electrons and 4 spin orbitals is typically $\ket{1100}$.
+\end{hintbox}
+
+%-------------------------------------------------------
+\section*{Exercise 3 -- Encoding efficiency and geometry [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 21)}: Compare Angle and Amplitude encoding strategies. Understand how different mappings affect both the number of qubits (spatial resources) and the circuit depth (temporal resources).
+
+Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$. In Quantum Machine Learning, we often view data encoding as a **Feature Map** $\phi: \mathbf{x} \to \ket{\psi(\mathbf{x})}$, which embeds classical data into a high-dimensional Hilbert space where linear separators can be used to solve non-linear problems.
+
+\begin{center}
+    \includegraphics[width=0.4\textwidth]{bloch_sphere_encoding.png}
+    \captionof{figure}{Angle encoding visualization on the Bloch sphere. A classical feature $x$ is mapped to a rotation angle $\theta$, transforming the initial state $|0\rangle$ into a unique point on the sphere surface.}
+\end{center}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item \textbf{Angle encoding.} How many qubits are needed? If you use \texttt{RY} rotations, what is the resulting state $\ket{\psi_{angle}}$ if $\mathbf{x} = [\pi, 0, \pi, 0]$?
+    \item \textbf{Amplitude encoding.} How many qubits are needed? If you encode the normalised vector $\mathbf{x}_{norm} = [0.5, 0.5, 0.5, 0.5]$, what is the resulting state $\ket{\psi_{amp}}$?
+    \item \textbf{Geometry.} On the Bloch sphere of a single qubit, where does the feature $x = \pi/2$ land after an \texttt{RY} rotation? (North pole, South pole, or Equator?)
+    \item \textbf{Discussion.} Why is the periodicity of rotation gates ($x \equiv x + 2\pi$) a critical consideration when scaling features for Angle Encoding? Why is $[0, \pi]$ often preferred over $[0, 2\pi]$ for amplitude-sensitive measurements?
+\end{enumerate}
+
+%-------------------------------------------------------
+\section*{Exercise 4 -- Ansatz expressivity [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 22)}: Understand the structure and parameter count of Hardware-Efficient Ansatzes (HEA).
+
+\begin{center}
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=.52\textwidth]{ansatz_expressivity.png}
+        \captionof{figure}{Optimization landscape of a variational circuit. Effective training avoids 'Barren Plateaus'.}
+    \end{minipage}
+    \hfill
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=.6\textwidth]{hea_circuit_pedagogical.png}
+        \captionof{figure}{HEA circuit diagram: 3-qubit, 1-layer \texttt{StronglyEntanglingLayers}.}
+    \end{minipage}
+\end{center}
+
+The \textbf{Ansatz expressivity} refers to the ability of a parameterized quantum circuit to explore the Hilbert space and approximate a wide range of quantum states. A \textbf{Hardware-Efficient Ansatz (HEA)} is a specific circuit design optimized for near-term (NISQ) devices, characterized by alternating layers of single-qubit rotations and entangling gates (like CNOTs) that match the native connectivity of the hardware.
+
+\textbf{Advantages of HEA}:
+\begin{itemize}
+    \item \textbf{Low overhead.} By respecting hardware connectivity, it minimizes the need for costly SWAP gates.
+    \item \textbf{Shallow depth.} Its simple structure allows for shorter circuits, reducing the impact of quantum noise (decoherence).
+    \item \textbf{Versatility.} It is widely used in Variational Quantum Eigensolver (VQE) and Quantum Neural Networks (QNN) when the exact structure of the optimal state is unknown.
+\end{itemize}
+
+The \texttt{qml.StronglyEntanglingLayers} template is a popular HEA. Consider a 3-qubit circuit with one layer of this template.
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Draw the circuit diagram for a 3-qubit, 1-layer \texttt{StronglyEntanglingLayers}.
+    \item How many trainable parameters (angles) are in this 1-layer, 3-qubit circuit?
+    \item \textbf{Critical question.} Explain the term \textbf{Barren plateau}. How does the depth of the ansatz relate to the risk of encountering one during training?
+\end{enumerate}
+
+\begin{tipbox}
+Each rotation gate in \texttt{StronglyEntanglingLayers} is actually a \texttt{qml.Rot} gate, which takes \textbf{3 parameters} ($\phi, \theta, \omega$).
+\end{tipbox}
+
+%-------------------------------------------------------
+\section*{Exercise 5 -- Hybrid model integration [5 points]}
+%-------------------------------------------------------
+
+\textbf{Learning objective (Lab 22)}: Implement the interface between quantum layers and classical machine learning frameworks.
+
+In a \textbf{Hybrid Quantum-Classical (HQC)} model, we combine the strengths of classical neural networks with the unique processing capabilities of quantum circuits. This modular approach is essential because:
+\begin{enumerate}
+    \item \textbf{Dimensionality reduction.} Classical layers can compress high-dimensional data (like images) into a smaller feature vector suitable for quantum encoding.
+    \item \textbf{Trainable pre-processing.} The classical network learns the optimal representation of data before it enters the quantum circuit.
+    \item \textbf{Post-processing.} Classical layers at the end can map quantum measurement results (expectations) to specific classes or values.
+\end{enumerate}
+
+\begin{center}
+    \includegraphics[width=0.8\textwidth]{hybrid_qnn_model.png}
+    \captionof{figure}{Hybrid Quantum-Classical architecture: Classical data is pre-processed by a neural network, passed into a quantum circuit, and finally interpreted by a classical output layer.}
+\end{center}
+
+To integrate a PennyLane QNode into a PyTorch model, we use \texttt{qml.qnn.TorchLayer}. This wrapper allows PyTorch to treat the quantum circuit as a standard \texttt{nn.Module}, enabling end-to-end backpropagation through both classical and quantum components.
+
+You are given a QNode \texttt{qfunc(inputs, weights)} that takes 4 inputs and has 2 layers of weights.
+% \newpage
+
+\begin{lstlisting}
+n_qubits = 4
+dev = qml.device("default.qubit", wires=n_qubits)
+
+@qml.qnode(dev)
+def qfunc(inputs, weights):
+    qml.AngleEmbedding(inputs, wires=range(n_qubits))
+    qml.BasicEntanglerLayers(weights, wires=range(n_qubits))
+    return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
+\end{lstlisting}
+
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Using \texttt{qml.qnn.TorchLayer}, convert this QNode into a PyTorch layer. Assume the weights shape for \texttt{BasicEntanglerLayers} is \texttt{(n\_layers, n\_qubits)}.
+    \item Define a hybrid PyTorch model \texttt{class HybridNet(nn.Module)} that consists of:
+    \begin{itemize}
+        \item A classical linear layer (10 inputs $\to$ 4 outputs).
+        \item The quantum layer created above.
+        \item A final linear layer (4 inputs $\to$ 2 outputs).
+    \end{itemize}
+    \item \textbf{Question}: During the backward pass, how does PennyLane calculate the gradient of the quantum circuit? Mention the name of the rule used for hardware-compatible gradients.
+\end{enumerate}
+
+\end{document}

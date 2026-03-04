@@ -54,7 +54,7 @@ The four key steps in a QML pipeline are:
         state, e.g.\ $\ket{\psi(x)} = \mathtt{RY}(x)\ket{0}$.
   \item \textbf{Variational \textit{ansatz}}: A parameterised circuit with
         weights $\theta$. These are optimised to minimise a cost function.
-  \item \textbf{Measurement}: An observable (e.g.\ $\langle Z \rangle$)
+  \item \textbf{Measurement}: An observable (e.g.\ $\langle \mathtt{Z} \rangle$)
         gives a real-valued prediction $y \in [-1,1]$.
   \item \textbf{Gradient}: The \textit{parameter-shift rule} gives the
         exact derivative of any QNode output with respect to $\theta$.
@@ -166,11 +166,11 @@ def classifier_z(x, theta):
 \end{lstlisting}
 Test with \texttt{x = np.zeros(2)} and \texttt{theta = np.zeros(2)}.
 Expected output: \textbf{1.0} (the state is $\ket{00}$, which is a $+1$
-eigenstate of $Z$).
+eigenstate of $\mathtt{Z}$).
 \end{hintbox}
 
 \textbf{Question}: What output do you get for $x=[0,0]$, $\theta=[0,0]$?
-Why is the CNOT gate irrelevant in this case?
+Why is the $\mathtt{CNOT}$ gate irrelevant in this case?
 
 \vspace{0.5em}
 %-------------------------------------------------------
@@ -188,14 +188,14 @@ return qml.expval(qml.PauliX(0))
 \end{lstlisting}
 
 \begin{tipbox}
-$Z$ eigenstates are $\ket{0}$ ($+1$) and $\ket{1}$ ($-1$).\\
-$X$ eigenstates are $\ket{+}=\tfrac{1}{\sqrt{2}}(\ket{0}+\ket{1})$ ($+1$) and
+$\mathtt{Z}$ eigenstates are $\ket{0}$ ($+1$) and $\ket{1}$ ($-1$).\\
+$\mathtt{X}$ eigenstates are $\ket{+}=\tfrac{1}{\sqrt{2}}(\ket{0}+\ket{1})$ ($+1$) and
 $\ket{-}=\tfrac{1}{\sqrt{2}}(\ket{0}-\ket{1})$ ($-1$).\\
 After only $\mathtt{RY}$ rotations, the state stays in the $X$-$Z$ plane of
-the Bloch sphere, so $\langle X \rangle = \sin(\text{angle})$.
+the Bloch sphere, so $\langle \mathtt{X} \rangle = \sin(\text{angle})$.
 \end{tipbox}
 
-\textbf{Question}: For $x=[0,0]$, $\theta=[0,0]$, what is $\langle X \rangle$?
+\textbf{Question}: For $x=[0,0]$, $\theta=[0,0]$, what is $\langle \mathtt{X} \rangle$?
 How does the answer change if $\theta_1 = \pi/2$?
 
 \vspace{0.5em}
@@ -216,13 +216,13 @@ qml.CNOT(wires=[1, 0])   # instead of [0, 1]
 \textbf{Questions}:
 \begin{enumerate}
   \item Run the circuit with $x=[0.5, 0]$, $\theta=[0,0]$.
-        Does the CNOT change the output compared to Exercise~1?
+        Does the $\mathtt{CNOT}$ change the output compared to Exercise~1?
   \item Now try $x=[0, 0.5]$, $\theta=[0,0]$.
-        Does the swapped CNOT make a difference now? Why?
+        Does the swapped $\mathtt{CNOT}$ make a difference now? Why?
 \end{enumerate}
 
 \begin{hintbox}
-The CNOT flips the \emph{target} qubit only when the \emph{control} qubit is
+The $\mathtt{CNOT}$ flips the \emph{target} qubit only when the \emph{control} qubit is
 in state $\ket{1}$.  Think about which qubit encodes the non-zero feature.
 \end{hintbox}
 
@@ -249,12 +249,12 @@ $\mathtt{RY}(\theta)\ket{0} = \cos(\theta/2)\ket{0} + \sin(\theta/2)\ket{1}$:
 real amplitudes only.\\
 $\mathtt{RX}(\theta)\ket{0} = \cos(\theta/2)\ket{0} - i\sin(\theta/2)\ket{1}$:
 introduces an imaginary amplitude ($i$).\\
-$\mathtt{PauliY}$ detects this imaginary part, so $\langle Y\rangle \ne 0$
+$\mathtt{PauliY}$ detects this imaginary part, so $\langle \mathtt{Y}\rangle \ne 0$
 when $\mathtt{RX}$ is applied.
 \end{tipbox}
 
 \textbf{Question}: For $x=[0.3, 0]$, $\theta=[0, 0]$, predict the sign of
-$\langle Y \rangle$ and verify by running the circuit.
+$\langle \mathtt{Y} \rangle$ and verify by running the circuit.
 
 \vspace{0.5em}
 %-------------------------------------------------------
@@ -271,16 +271,16 @@ return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1))
 \end{lstlisting}
 
 \begin{tipbox}
-The operator $Z_0 \otimes Z_1$ has eigenvalue $+1$ when both qubits have the
+The operator $\mathtt{Z_1} \otimes \mathtt{Z_0}$ has eigenvalue $+1$ when both qubits have the
 same measurement outcome ($\ket{00}$ or $\ket{11}$) and $-1$ when they
 differ ($\ket{01}$ or $\ket{10}$).  It therefore measures \emph{correlation}.
 \end{tipbox}
 
 \textbf{Questions}:
 \begin{enumerate}
-  \item For $x=[0,0]$, $\theta=[0,0]$, what is $\langle Z_0 Z_1 \rangle$?
+  \item For $x=[0,0]$, $\theta=[0,0]$, what is $\langle \mathtt{Z_1 Z_0} \rangle$?
   \item Now set $x=[0,0]$, $\theta=[\pi, 0]$ (flip wire 0).
-        Predict and verify $\langle Z_0 Z_1 \rangle$.
+        Predict and verify $\langle \mathtt{Z_1 Z_0} \rangle$.
 \end{enumerate}
 
 \vspace{0.5em}

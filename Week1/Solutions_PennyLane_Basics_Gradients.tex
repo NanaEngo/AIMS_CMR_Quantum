@@ -134,13 +134,13 @@ The initial state is $\ket{00}$.
 
 Final state: $\ket{00}$. Measuring $\mathtt{Z}$ on wire 0:
 \[
-  \langle \mathtt{Z}_0 \rangle = \bra{00} \mathtt{Z}_0 \ket{00} = \bra{0} \mathtt{Z} \ket{0} = +1.
+  \langle \mathtt{Z}_1 \rangle = \bra{00} \mathtt{Z}_1 \ket{00} = \bra{0} \mathtt{Z} \ket{0} = +1.
 \]
 
 \end{derivbox}
 
 \begin{ansbox}
-Output: $\langle \mathtt{Z}_0 \rangle = \mathbf{+1.0}$. The \mathtt{CNOT} is irrelevant because
+Output: $\langle \mathtt{Z}_1 \rangle = \mathbf{+1.0}$. The $\mathtt{CNOT}$ is irrelevant because
 the control qubit (wire 0) is in $\ket{0}$, so it never fires.
 \end{ansbox}
 
@@ -243,12 +243,12 @@ print("Q2:", classifier_z(x2, theta0),
 After encoding: wire 0 is $\mathtt{RY}(0.5)\ket{0}$, wire 1 stays $\ket{0}$
 (its feature is 0).
 
-In the \emph{original} circuit: \mathtt{CNOT} control = wire 0, target = wire 1.
+In the \emph{original} circuit: $\mathtt{CNOT}$ control = wire 0, target = wire 1.
 The state of wire 0 is a superposition; wire 1 does get affected, but
-we only measure wire 0, which is unchanged by the \mathtt{CNOT} acting as control.
+we only measure wire 0, which is unchanged by the $\mathtt{CNOT}$ acting as control.
 $\Rightarrow$ \emph{no difference}.
 
-In the \emph{swapped} circuit: \mathtt{CNOT} control = wire 1 = $\ket{0}$, so it does
+In the \emph{swapped} circuit: $\mathtt{CNOT}$ control = wire 1 = $\ket{0}$, so it does
 not fire. Wire 0 is unchanged.
 $\Rightarrow$ \emph{same output} as original.
 
@@ -256,20 +256,20 @@ $\Rightarrow$ \emph{same output} as original.
 
 Wire 1 is now $\mathtt{RY}(0.5)\ket{0}$ (superposition), wire 0 is $\ket{0}$.
 
-\emph{Original}: control = wire 0 = $\ket{0}$, \mathtt{CNOT} does not fire.
+\emph{Original}: control = wire 0 = $\ket{0}$, $\mathtt{CNOT}$ does not fire.
 Wire 0 stays $\ket{0}$. $\langle \mathtt{Z}_0 \rangle = +1$.
 
-\emph{Swapped}: control = wire 1 (superposition). The \mathtt{CNOT} entangles the
+\emph{Swapped}: control = wire 1 (superposition). The $\mathtt{CNOT}$ entangles the
 qubits, and wire 0 (target) gets flipped with probability $\sin^2(0.25)$.
 $\langle \mathtt{Z}_0 \rangle = \cos(0.5) \neq 1$.
 
 \end{derivbox}
 
 \begin{ansbox}
-Q1: Both circuits give the same result -- the \mathtt{CNOT} direction is irrelevant when
+Q1: Both circuits give the same result -- the $\mathtt{CNOT}$ direction is irrelevant when
 only wire 0 carries the feature. \\
 Q2: Results differ. In the swapped circuit, wire 1's superposition drives the
-\mathtt{CNOT} and entangles back into wire 0.
+$\mathtt{CNOT}$ and entangles back into wire 0.
 \end{ansbox}
 
 \hrule\vspace{1em}
@@ -307,7 +307,7 @@ After $\mathtt{RX}(x_1)$ on wire 0:
   = \cos\!\tfrac{x_1}{2}\ket{0} - i\sin\!\tfrac{x_1}{2}\ket{1}.
 \]
 
-Wire 1 is in $\ket{0}$ (feature $x_2 = 0$), so \mathtt{CNOT} does not fire.
+Wire 1 is in $\ket{0}$ (feature $x_2 = 0$), so $\mathtt{CNOT}$ does not fire.
 With $\theta = [0,0]$, no further rotation. The state of wire 0 is:
 \[
   \ket{\psi} = \cos\!\tfrac{x_1}{2}\ket{0} - i\sin\!\tfrac{x_1}{2}\ket{1}.
@@ -315,8 +315,8 @@ With $\theta = [0,0]$, no further rotation. The state of wire 0 is:
 
 Computing $\langle \mathtt{Y} \rangle$:
 \[
-  \langle \mathtt{Y} \rangle = \bra{\psi} Y \ket{\psi},
-  \quad \mathtt{Y} = \\begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}.
+  \langle \mathtt{Y} \rangle = \bra{\psi} \mathtt{Y} \ket{\psi},
+  \quad \mathtt{Y} = \begin{pmatrix} 0 & -i \\ i & 0 \end{pmatrix}.
 \]
 \[
   \mathtt{Y}\ket{\psi} = \mathtt{Y}\!\left(\cos\!\tfrac{x_1}{2}\ket{0}
@@ -371,22 +371,22 @@ print(classifier_zz(np.zeros(2), np.array([np.pi, 0.0])))  # Expected: -1.0
 
 \textbf{Sub-question 1}: State is $\ket{00}$.
 \[
-  \langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = \bra{00} \mathtt{Z}_0 \mathtt{Z}_1 \ket{00}
+  \langle \mathtt{Z}_1 \mathtt{Z}_0 \rangle = \bra{00} \mathtt{Z}_1 \mathtt{Z}_0 \ket{00}
   = (+1)(+1) = +1.
 \]
 
 \textbf{Sub-question 2}: $\theta_1 = \pi$ applies $\mathtt{RY}(\pi)$
 to wire 0, which maps $\ket{0} \to \ket{1}$.  State becomes $\ket{10}$.
 \[
-  \langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = \bra{10} \mathtt{Z}_0 \mathtt{Z}_1 \ket{10}
+  \langle \mathtt{Z}_1 \mathtt{Z}_0 \rangle = \bra{10} \mathtt{Z}_1 \mathtt{Z}_0 \ket{10}
   = (-1)(+1) = -1.
 \]
 
 \end{derivbox}
 
 \begin{ansbox}
-Q1: $\langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = +1$ (both qubits in $\ket{0}$, same). \\
-Q2: $\langle \mathtt{Z}_0 \mathtt{Z}_1 \rangle = -1$ (qubits anti-correlated: $\ket{10}$).
+Q1: $\langle \mathtt{Z}_1 \mathtt{Z}_0 \rangle = +1$ (both qubits in $\ket{0}$, same). \\
+Q2: $\langle \mathtt{Z}_1 \mathtt{Z}_0 \rangle = -1$ (qubits anti-correlated: $\ket{10}$).
 \end{ansbox}
 
 \hrule\vspace{1em}
@@ -432,7 +432,7 @@ having eigenvalues $\pm\tfrac{1}{2}$) states:
 \]
 
 For the $\mathtt{RY}(\theta_1)$ gate on wire 0, the cost function
-(with both wires and \mathtt{CNOT}) can still be differentiated this way because
+(with both wires and $\mathtt{CNOT}$) can still be differentiated this way because
 $\mathtt{RY}$ has the required eigenvalue structure.
 
 The formula is \emph{exact} (not an approximation), so the only

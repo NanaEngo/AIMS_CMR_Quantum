@@ -153,7 +153,7 @@ Using the same rotation axis for consecutive operations without anything in betw
 \end{derivbox}
 
 \begin{ansbox}
-Using different rotation axes increases the expressivity of the quantum layer. Using the same axis (e.g. RX then RX) just adds the angles ($\mathtt{RX}(x + \theta)$), which acts as a simple linear shift rather than opening up new degrees of freedom in the Hilbert space.
+Using different rotation axes increases the expressivity of the quantum layer. Using the same axis (e.g. $\mathtt{RX}$ then $\mathtt{RX}$) just adds the angles ($\mathtt{RX}(x + \theta)$), which acts as a simple linear shift rather than opening up new degrees of freedom in the Hilbert space.
 \end{ansbox}
 
 \hrule\vspace{1em}
@@ -218,11 +218,11 @@ Finally, the variational layer applies $\mathtt{RY}(\theta_i)$. Since only $\the
 \begin{equation}
 \ket{0}_2 \otimes \mathtt{RY}(\pi/2)\ket{0}_1 \otimes \ket{0}_0 = \ket{0} \otimes \frac{\ket{0} + \ket{1}}{\sqrt{2}} \otimes \ket{0}
 \end{equation}
-Measuring $\mathtt{PauliY}$ on wire 1: The state $\frac{\ket{0} + \ket{1}}{\sqrt{2}}$ is purely real. Since PauliY incorporates complex components in its measurement, the expectation value resulting from a purely real state will be 0.
+Measuring $\mathtt{PauliY}$ on wire 1: The state $\frac{\ket{0} + \ket{1}}{\sqrt{2}}$ is purely real. Since $\mathtt{PauliY}$ incorporates complex components in its measurement, the expectation value resulting from a purely real state will be 0.
 \end{derivbox}
 
 \begin{ansbox}
-Output: \textbf{0.0}. $\mathtt{RY}(\pi/2)$ transforms wire 1 into the equal superposition state $\ket{+}$. The expectation value of PauliY on the state $\ket{+}$ is exactly zero.
+Output: \textbf{0.0}. $\mathtt{RY}(\pi/2)$ transforms wire 1 into the equal superposition state $\ket{+}$. The expectation value of $\mathtt{PauliY}$ on the state $\ket{+}$ is exactly zero.
 \end{ansbox}
 
 \hrule\vspace{1em}
