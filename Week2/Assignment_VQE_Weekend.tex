@@ -33,9 +33,9 @@
 
 %------ title ------------------------------------------------
 \title{%
-  \textbf{AIMS Quantum Machine Learning -- Week 2}\\begin{equation}0.4em]
-  \large Weekend Assignment: Variational Quantum Eigensolver (VQE)\\begin{equation}0.2em]
-  \normalsize Due: Monday, March 9, 2026 -- Before Lab Session}
+  \textbf{AIMS Quantum Machine Learning -- Week 2}\\[0.4em]
+  \large Weekend Assignment: Variational Quantum Eigensolver (VQE)\\[0.2em]
+  \normalsize Due: Sunday, March 9, 2026 -- midnight}
 \author{}
 \date{}
 
@@ -63,7 +63,7 @@ qubit index~0 is rightmost in the ket and corresponds to wire~0 in PennyLane cir
 \begin{tipbox}
 \textbf{Core VQE idea.} The \emph{Variational Principle} guarantees that, for any normalised trial state $\ket{\psi(\theta)}$,
 \begin{equation}
-  E(\theta) \;=\; \bra{\psi(\theta)}\,\mathtt{H}\,\ket{\psi(\theta)}
+  E(\theta) \;=\; \mel{\psi(\theta)}{\mathtt{H}}{\psi(\theta)}
              \;\ge\; E_0,
 \end{equation}
 where $E_0$ is the true ground-state energy. Minimising $E(\theta)$ over the parameter vector $\theta$ therefore converges to (or
@@ -79,124 +79,6 @@ approximates) the ground state.
 %==========================================================
 
 %----------------------------------------------------------
-\subsection*{A.1 -- The variational principle [8 points]}
-%----------------------------------------------------------
-
-\begin{handbox}
-These questions require derivation only -- no computer.
-\end{handbox}
-
-Consider a qubit Hamiltonian (in the $\{\ket{0},\ket{1}\}$ basis):
-\begin{equation}
-  \mathtt{H} = \begin{pmatrix} -1 & 0.2 \\ 0.2 & +1 \end{pmatrix}.
-\end{equation}
-
-\begin{enumerate}
-  \item Find the exact eigenvalues of $\mathtt{H}$ by hand. Which eigenvalue is the ground-state energy $E_0$?  \textit{[2 pts]}
-
-  \item Take the trial state $\ket{\psi(\theta)} = \mathtt{RY}(\theta)\ket{0}$. What is the energy expectation value \textit{[3 pts]}
-        \begin{equation}\label{eq:Eth}
-            \bra{\psi(\theta)}\mathtt{H}\ket{\psi(\theta)}? 
-        \end{equation} 
-
-  \item Minimise $E(\theta)$ analytically: find the optimal angle $\theta^*$. What is $E(\theta^*)$? Compare with $E_0$ from Task~1.   \textit{[3 pts]}
-\end{enumerate}
-
-%----------------------------------------------------------
-\subsection*{A.2 -- Parameter-shift rule [8 points]}
-%----------------------------------------------------------
-
-\begin{handbox}
-Analytical derivation of the gradient without finite differences.
-\end{handbox}
-
-The \textbf{parameter-shift rule} states that for any expectation value $f(\theta) = \bra{\psi(\theta)}\mathtt{O}\ket{\psi(\theta)}$
-where $\ket{\psi(\theta)} = e^{-i\frac{\theta}{2}\mathtt{G}}\ket{\phi}$ and $\mathtt{G}$ has eigenvalues $\pm\frac{1}{2}$,
-\begin{equation}
-  \frac{\partial f}{\partial\theta}  = \frac{f\!\left(\theta+\frac{\pi}{2}\right) - f\!\left(\theta-\frac{\pi}{2}\right)}{2}.
-\end{equation}
-
-Using the function $f(\theta) = E(\theta)$, \eqref{eq:Eth} from A.1:
-
-\begin{enumerate}
-  \item Compute $f\!\left(\theta+\frac{\pi}{2}\right)$ and $f\!\left(\theta-\frac{\pi}{2}\right)$ explicitly.  \textit{[3 pts]}
-
-  \item Apply the parameter-shift formula. Does the result match $\frac{dE}{d\theta}$ computed by ordinary calculus?  \textit{[3 pts]}
-
-  \item \textbf{Conceptual question.} Why is the parameter-shift rule preferred over finite differences on real quantum hardware?  \textit{[2 pts]}
-\end{enumerate}
-
-%----------------------------------------------------------
-\subsection*{A.3 -- Hartree-Fock reference state [6 points]}
-%----------------------------------------------------------
-
-\begin{handbox}
-Fill-the-gap reasoning exercise -- no code.
-\end{handbox}
-
-The \textbf{Hartree-Fock (HF) state} is the best single-determinant approximation to the
-ground state; it is used as the \emph{starting point} for VQE.
-
-For $\mathrm{H}_2$ in the STO-3G minimal basis:
-\begin{itemize}
-  \item There are \textbf{4 spin orbitals}: two $\alpha$ (spin-up) and two $\beta$ (spin-down).
-  \item There are \textbf{2 electrons}: they fill the two lowest-energy spin orbitals.
-  \item Jordan-Wigner encoding maps spin orbital $k$ to qubit $k$.
-\end{itemize}
-
-With the PennyLane (Little-Endian) convention, qubit~0 represents the
-\emph{lowest-energy} spin orbital.
-
-\textbf{Tasks}:
-\begin{enumerate}
-  \item Which 4-qubit ket $\ket{q_3\,q_2\,q_1\,q_0}$ represents the HF state
-        for $\mathrm{H}_2$?  Justify your answer.  \textit{[2 pts]}
-
-  \item After applying \texttt{qml.BasisState([1,1,0,0], wires=range(4))} in PennyLane,
-        what ket is the circuit in?  Is this the same as the HF state described above?
-        Explain any discrepancy.  \textit{[2 pts]}
-
-  \item \textbf{Single excitation.} A \texttt{qml.SingleExcitation} gate acting on qubits
-        $(0,2)$ with amplitude $\phi$ transforms
-        $\ket{\cdots 0\cdots 1\cdots}$ to
-        $\cos\!\tfrac{\phi}{2}\ket{\cdots 0\cdots 1\cdots}
-         - \sin\!\tfrac{\phi}{2}\ket{\cdots 1\cdots 0\cdots}$.
-        Starting from the HF state, which excitation does this represent physically?
-        \textit{[2 pts]}
-\end{enumerate}
-
-\begin{hintbox}
-``Occupied'' means the electron is in that orbital ($q_k=1$);
-``virtual'' means empty ($q_k=0$). Orbitals are numbered by energy: 0 (lowest) to 3 (highest).
-\end{hintbox}
-
-%----------------------------------------------------------
-\subsection*{A.4 -- Convergence and cost function landscape [8 points]}
-%----------------------------------------------------------
-
-\begin{handbox}
-Graphical reasoning and short analytical answers.
-\end{handbox}
-
-Consider the energy surface $E(\theta_1, \theta_2) = \cos\theta_1\cos\theta_2 - 0.8$.
-
-\textbf{Tasks}:
-\begin{enumerate}
-  \item Sketch (by hand) the contour plot of $E(\theta_1,\theta_2)$ for
-        $\theta_i \in [0, 2\pi]$. Mark the global minimum.  \textit{[3 pts]}
-
-  \item Starting from $(\theta_1, \theta_2) = (\pi/4, \pi/4)$ and using a
-        gradient descent step with learning rate $\eta = 0.5$, compute \emph{one} update step
-        analytically. What is the new point $(\theta_1', \theta_2')$?  \textit{[3 pts]}
-
-\begin{tipbox}
-\textbf{How to read these exercises.}
-The style here follows the \href{https://pennylane.ai/codebook/variational-quantum-algorithms/variational-quantum-eigensolver}{PennyLane Codebook} (Exercises V.2.2--V.2.4) closely.
-Each exercise walks you through a derivation \emph{step by step}; you fill in the blanks.
-No computer is needed -- pencil, paper, and the Pauli matrices suffice.
-\end{tipbox}
-
-%----------------------------------------------------------
 \subsection*{Exercise A.1 -- Expectation values by hand [10 points]}
 %----------------------------------------------------------
 
@@ -206,7 +88,7 @@ Derive the VQE cost function for a concrete Hamiltonian and trial state.
 
 \paragraph{Setup.}
 Consider the 2-qubit molecular Hamiltonian in the Pauli basis (Little-Endian: $Q_1\otimes Q_0$):
-\begin{equation}
+\begin{equation}\label{eq:H}
   \mathtt{H} = \underbrace{0.2\,\mathtt{I}\otimes\mathtt{I}}_{h_0}
              + \underbrace{0.5\,\mathtt{Z}\otimes\mathtt{I}}_{h_1}
              + \underbrace{(-0.5)\,\mathtt{I}\otimes\mathtt{Z}}_{h_2}
@@ -215,51 +97,14 @@ Consider the 2-qubit molecular Hamiltonian in the Pauli basis (Little-Endian: $Q
 
 The trial state produced by $\mathtt{RY}(\theta)$ on wire~1, $\mathtt{I}$ on wire~0 is:
 \begin{equation}
-  \ket{\psi(\theta)}
-  = \left(\cos\tfrac{\theta}{2}\ket{0}+\sin\tfrac{\theta}{2}\ket{1}\right)\otimes\ket{0}
-  = \cos\tfrac{\theta}{2}\ket{00}+\sin\tfrac{\theta}{2}\ket{10}.
+  \ket{\psi(\theta)} = \mathtt{RY}(\theta)\ket{0} \otimes \mathtt{I}\ket{0}.
 \end{equation}
 
-\textbf{Tasks}:
 \begin{enumerate}
-  \item \textbf{Term $h_0$: identity.} Show that
-        $\bra{\psi(\theta)}\,\mathtt{I}\otimes\mathtt{I}\,\ket{\psi(\theta)} = 1$
-        for any normalised state.  \textit{[1 pt]}
-
-  \item \textbf{Term $h_1$: $\mathtt{Z}$ on wire~1.}  Recall $\mathtt{Z}\ket{0}=+\ket{0}$, $\mathtt{Z}\ket{1}=-\ket{1}$.
-        Show step by step that:
-        \begin{equation}
-          \bra{\psi(\theta)}\,\mathtt{Z}\otimes\mathtt{I}\,\ket{\psi(\theta)}
-          = \cos^2\tfrac{\theta}{2} - \sin^2\tfrac{\theta}{2} = \cos\theta.
-        \end{equation}  \textit{[2 pts]}
-
-  \item \textbf{Term $h_2$: $\mathtt{Z}$ on wire~0.}  The trial state always has $q_0=0$, so
-        $\mathtt{Z}\ket{0}=+\ket{0}$. Show:
-        \begin{equation}
-          \bra{\psi(\theta)}\,\mathtt{I}\otimes\mathtt{Z}\,\ket{\psi(\theta)} = +1.
-        \end{equation}  \textit{[2 pts]}
-
-  \item \textbf{Term $h_3$: $\mathtt{X}\otimes\mathtt{X}$.} Recall $\mathtt{X}\ket{0}=\ket{1}$, $\mathtt{X}\ket{1}=\ket{0}$.
-        Apply $(\mathtt{X}\otimes\mathtt{X})$ to each basis ket of $\ket{\psi}$ and contract:
-        \begin{equation}
-          \bra{\psi(\theta)}\,\mathtt{X}\otimes\mathtt{X}\,\ket{\psi(\theta)} = \;\rule{1.5cm}{0.4pt}\;.
-        \end{equation}
-        The answer is zero. Justify why (orthogonality argument).  \textit{[2 pts]}
-
-  \item \textbf{Total cost function.} Combine all four terms to obtain
-        \begin{equation}
-          E(\theta) = A + B\cos\theta.
-        \end{equation}
-        State the values of $A$ and $B$.  \textit{[2 pts]}
+  \item Calculer by hand, the expectation value $\mel{\psi(\theta)}{\mathtt{H}}{\psi(\theta)}$.  \textit{[9 pts]}
 
   \item \textbf{Minimum.} Find $\theta^*\in[0,2\pi)$ that minimises $E(\theta)$ and state $E(\theta^*)$.  \textit{[1 pt]}
 \end{enumerate}
-
-\begin{hintbox}
-For any state $\ket{\psi}=\sum_k c_k\ket{k}$:
-$\bra{\psi}\mathtt{O}\ket{\psi}=\sum_{k,l}c_k^*c_l\bra{k}\mathtt{O}\ket{l}$.
-Keep only terms where the bracket is nonzero.
-\end{hintbox}
 
 %----------------------------------------------------------
 \subsection*{Exercise A.2 -- Building the Hartree-Fock state [10 points]}
@@ -269,31 +114,28 @@ Keep only terms where the bracket is nonzero.
 Construct the Hartree-Fock reference state from first principles.
 \end{handbox}
 
-\begin{center}
-  \includegraphics[width=0.85\textwidth]{images/jordan_wigner_mapping_le.png}
-\end{center}
-
 \paragraph{Background.}
-\textbf{Jordan-Wigner (JW) encoding} maps spin orbital $k$ to qubit $k$:
-$q_k=1$ (occupied), $q_k=0$ (virtual).  PennyLane reads qubits in Little-Endian order:
-$\ket{q_{n-1}\cdots q_1 q_0}$, energy increasing from qubit 0 upward.
+\textbf{Jordan-Wigner (JW) encoding} maps spin orbital $k$ to qubit $k$: $q_k=1$ (occupied), $q_k=0$ (virtual).  PennyLane reads qubits in Little-Endian order: $\ket{q_{n-1}\cdots q_1 q_0}$, energy increasing from qubit 0 upward.
+
+\begin{center}
+  \includegraphics[width=0.5\textwidth]{images/jordan_wigner_mapping_le.png}
+\end{center}
 
 \textbf{Tasks}:
 \begin{enumerate}
   \item \textbf{Spin-orbital table.}
-        Complete the table for $\mathrm{H}_2$ (STO-3G, 2 electrons):
+        Complete the table for $\mathrm{H}_2$ (STO-3G, 2 electrons) \textit{[2 pts]}:
 
         \begin{center}
         \begin{tabular}{c|cccc}
-        Orbital index $k$ & 0 & 1 & 2 & 3 \\ \hline
-        Spin & $\alpha\!\uparrow$ & $\beta\!\downarrow$ & $\alpha\!\uparrow$ & $\beta\!\downarrow$ \\
-        Energy level & bonding & bonding & anti-bonding & anti-bonding \\ \hline
-        Occupied in HF? & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} \\
-        Qubit value $q_k$ & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} \\
+        	Orbital index $k$ &          0          &          1          &          2          &          3          \\ \hline
+        	      Spin        & $\alpha\!\uparrow$  & $\beta\!\downarrow$ & $\alpha\!\uparrow$  & $\beta\!\downarrow$ \\
+        	  Energy level    &       bonding       &       bonding       &    anti-bonding     &    anti-bonding     \\ \hline
+        	 Occupied in HF?  & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} \\
+        	Qubit value $q_k$ & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt} & \rule{1.2cm}{0.4pt}
         \end{tabular}
         \end{center}
-        \textit{[2 pts]}
-
+        
   \item \textbf{HF ket.} Write the 4-qubit ket $\ket{q_3\,q_2\,q_1\,q_0}$ for the HF state of $\mathrm{H}_2$. \textit{[2 pts]}
 
   \item \textbf{PennyLane prediction.}
@@ -302,17 +144,12 @@ $\ket{q_{n-1}\cdots q_1 q_0}$, energy increasing from qubit 0 upward.
         Explain the ordering.  \textit{[2 pts]}
 
   \item \textbf{Energy of the HF state.}
-        Using the Hamiltonian from Exercise~A.1, evaluate
-        $E_\mathrm{HF}=\bra{\mathrm{HF}}\mathtt{H}\ket{\mathrm{HF}}$
+        Using the Hamiltonian \eqref{eq:H}, evaluate $E_\mathrm{HF}=\mel{\mathrm{HF}}{\mathtt{H}}{\mathrm{HF}}$
         where $\ket{\mathrm{HF}}=\ket{0011}$.
+
         For any computational-basis state: $\langle\mathtt{Z}_k\rangle = 1-2q_k$,
         and $\langle\mathtt{X}_k\rangle=0$.  \textit{[4 pts]}
 \end{enumerate}
-
-\begin{hintbox}
-``Occupied'' means the electron is present ($q_k=1$); ``virtual'' means empty ($q_k=0$).
-In Little-Endian, $\ket{0011}$ means $q_0=1, q_1=1, q_2=0, q_3=0$.
-\end{hintbox}
 
 %----------------------------------------------------------
 \subsection*{Exercise A.3 -- Excitation Operators and the UCCSD Ansatz [10 points]}
@@ -364,10 +201,10 @@ It acts as identity if qubit $p$ is not occupied or qubit $q$ is not virtual.
 
         Using the parameter-shift rule:
         \begin{equation}
-          \frac{\partial E}{\partial\phi}\bigg|_{\phi=0}
+          \pdv{E}{\phi}\bigg|_{\phi=0}
           = \frac{E(\phi+\frac{\pi}{2}) - E(\phi-\frac{\pi}{2})}{2},
         \end{equation}
-        compute $\frac{\partial E}{\partial\phi}|_{\phi=0}$ and perform one gradient-descent update
+        compute $\pdv{E}{\phi}|_{\phi=0}$ and perform one gradient-descent update
         with $\eta=0.1$: $\;\phi' = \phi - \eta\,\nabla_\phi E$. \textit{[1 pt]}
 \end{enumerate}
 
@@ -390,11 +227,10 @@ import matplotlib.pyplot as plt
 Implement the full VQE loop: ansatz, cost function, optimiser.
 \end{codebox}
 
-You will minimise the energy of the following 2-qubit Hamiltonian (the same as Codercise V.2.1):
+You will minimise the energy of the following 2-qubit Hamiltonian 
 \begin{equation}
   \mathtt{H} = 0.8\,\mathtt{Z_1} + 0.3\,\mathtt{X_1}\mathtt{X_0}.
 \end{equation}
-Note: PennyLane uses Little-Endian ordering, so $\mathtt{Z_1}$ acts on wire~1.
 
 \begin{lstlisting}
 # Starter code
