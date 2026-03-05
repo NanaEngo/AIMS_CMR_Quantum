@@ -91,7 +91,6 @@ Consider a qubit Hamiltonian (in the $\{\ket{0},\ket{1}\}$ basis):
   \mathtt{H} = \begin{pmatrix} -1 & 0.2 \\ 0.2 & +1 \end{pmatrix}.
 \end{equation}
 
-\textbf{Tasks}:
 \begin{enumerate}
   \item Find the exact eigenvalues of $\mathtt{H}$ by hand. Which eigenvalue is the ground-state energy $E_0$?  \textit{[2 pts]}
 
@@ -114,19 +113,16 @@ Analytical derivation of the gradient without finite differences.
 The \textbf{parameter-shift rule} states that for any expectation value $f(\theta) = \bra{\psi(\theta)}\mathtt{O}\ket{\psi(\theta)}$
 where $\ket{\psi(\theta)} = e^{-i\frac{\theta}{2}\mathtt{G}}\ket{\phi}$ and $\mathtt{G}$ has eigenvalues $\pm\frac{1}{2}$,
 \begin{equation}
-  \frac{\partial f}{\partial\theta}
-  = \frac{f\!\left(\theta+\frac{\pi}{2}\right) - f\!\left(\theta-\frac{\pi}{2}\right)}{2}.
+  \frac{\partial f}{\partial\theta}  = \frac{f\!\left(\theta+\frac{\pi}{2}\right) - f\!\left(\theta-\frac{\pi}{2}\right)}{2}.
 \end{equation}
 
-Using the function $f(\theta) = E(\theta) = -\cos\theta + 0.2\sin\theta$ from A.1:
+Using the function $f(\theta) = E(\theta)$, \eqref{eq:Eth} from A.1:
 
-\textbf{Tasks}:
 \begin{enumerate}
   \item Compute $f\!\left(\theta+\frac{\pi}{2}\right)$ and $f\!\left(\theta-\frac{\pi}{2}\right)$
         explicitly.  \textit{[3 pts]}
 
-  \item Apply the parameter-shift formula. Does the result match $\frac{dE}{d\theta}$
-        computed by ordinary calculus?  \textit{[3 pts]}
+  \item Apply the parameter-shift formula. Does the result match $\frac{dE}{d\theta}$ computed by ordinary calculus?  \textit{[3 pts]}
 
   \item \textbf{Conceptual question.} Why is the parameter-shift rule preferred over finite
         differences on real quantum hardware?  \textit{[2 pts]}
