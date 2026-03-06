@@ -1,0 +1,176 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french]{babel}
+\usepackage{amsmath, amssymb, amsfonts}
+\usepackage{physics}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{geometry}
+\usepackage{listings}
+\usepackage{xcolor}
+
+\geometry{
+    a4paper,
+    total={170mm,257mm},
+    left=20mm,
+    top=20mm,
+}
+
+% Code snippet styling
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},   
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=false,         
+    breaklines=true,                 
+    captionpos=b,                    
+    keepspaces=true,                 
+    numbers=left,                    
+    numbersep=5pt,                  
+    showspaces=false,                
+    showstringspaces=false,
+    showtabs=false,                  
+    tabsize=2
+}
+\lstset{style=mystyle}
+
+\newcommand{\br}{\mathbf{r}}  
+\newcommand{\ad}{a^\dagger}  
+
+\title{\textbf{Introduction aux Mappings Hamiltoniens en Informatique Quantique}\\ \Large De la Première Quantification aux Qubits}
+\author{AIMS QML 2026 Tutorial Notes}
+\date{\today}
+
+\begin{document}
+
+\maketitle
+\tableofcontents
+\newpage
+
+\section{Structure électronique et Hamiltonien Fermionique}
+
+Cette première section introduit les bases de la chimie quantique, expliquant comment l'Hamiltonien d'une molécule est décrit d'abord en première quantification continue, puis transféré dans un espace discret via des bases chimiques, et enfin converti en représentation de seconde quantification (opérateurs fermioniques).
+
+\subsection{Structure électronique des molécules en première quantification}
+
+\subsubsection{Hamiltonien d'une molécule}
+L'Hamiltonien d'une molécule constituée de $K$ noyaux et $N$ électrons est donné par :
+\begin{equation}
+\mathtt{H}=\mathtt{T}_e+\mathtt{T}_n+\mathtt{U}_{en}+\mathtt{U}_{ee}+\mathtt{U}_{nn}
+\end{equation}
+où:
+\begin{itemize}
+\item $\mathtt{T}_e= -\sum_i\frac{\hbar^2}{2m_e}\nabla^2_i$ est l'énergie cinétique électronique.
+\item $\mathtt{T}_n=-\sum_I\frac{\hbar^2}{2M_I}\nabla^2_I$ est l'énergie cinétique nucléaire.
+\item $\mathtt{U}_{en}= -\sum_{i,I}\frac{e^2}{4\pi\epsilon_0}\frac{Z_I}{|\mathbf{r}_i-\mathbf{R}_I|}$ est la répulsion coulombienne électrons/noyaux.
+\item $\mathtt{U}_{ee}=+\frac{1}{2}\sum_{i\neq j}\frac{e^2}{4\pi\epsilon_0}\frac{1}{|\mathbf{r}_i-\mathbf{r}_j|}$ est la répulsion coulombienne entre les électrons.
+\item $\mathtt{U}_{nn}=+\frac{1}{2}\sum_{I\neq J}\frac{e^2}{4\pi\epsilon_0}\frac{Z_IZ_J}{|\mathbf{R}_I-\mathbf{R}_J|}$ est la répulsion coulombienne entre les noyaux.
+\end{itemize}
+
+En travaillant en unités atomiques (longueur $a_0 = 1$ Bohr, masse $m_e$, énergie 1 Hartree), cet Hamiltonien se simplifie.
+
+\subsubsection{Approximation de Born-Oppenheimer}
+Comme la masse des noyaux est bien plus grande que celle des électrons ($M' \sim 10^3$), nous appliquons l'\textbf{approximation de Born-Oppenheimer}. Nous traitons les noyaux comme des charges ponctuelles fixes. L'énergie cinétique nucléaire $\mathtt{T}_n$ est négligée, et la répulsion nucléaire $\mathtt{U}_{nn}(\mathbf{R})$ devient une constante. L'Hamiltonien électronique, paramétré par la position des noyaux $\mathbf{R}$, s'écrit:
+\begin{equation}
+\mathtt{H}(\mathbf{R}) = \mathtt{U}_{nn}+\underset{\text{1-corps}}{\sum_i h(i)} + \underset{\text{2-corps}}{\sum_{i\ne j}v(i, j)}
+\end{equation}
+
+\subsubsection{Déterminant de Slater}
+Pour satisfaire le principe d'exclusion de Pauli, la fonction d'onde à $N$ électrons doit être anti-symétrique lors de l'échange de deux particules. Cela est représenté de manière compacte par un \textbf{Déterminant de Slater} :
+\begin{equation}
+|\phi_{M-1},\dots, \phi_0 \rangle =   \frac{1}{\sqrt{N!}}
+\begin{vmatrix} \phi_0(\br_0) & \cdots & \phi_{M-1}(\br_0) \\
+      \vdots & \ddots & \vdots \\
+      \phi_0(\br_{N-1})  & \cdots & \phi_{M-1}(\br_{N-1})
+\end{vmatrix}
+\end{equation}
+L'échange de deux électrons équivaut à échanger deux lignes du déterminant, changeant ainsi son signe.
+
+\subsection{Bases chimiques}
+Pour approcher les orbitales moléculaires sur un ordinateur, nous utilisons une base de fonctions définies mathématiquement : la Combinaison Linéaire d'Orbitales Atomiques (LCAO). Les deux approches courantes sont :
+\begin{itemize}
+    \item \textbf{STO (Slater-Type Orbitals)} : Reproduisent bien la décroissance exponentielle ($e^{-\zeta r}$) de la fonction d'onde près du noyau, mais rendent les intégrales complexes à calculer.
+    \item \textbf{GTO (Gaussian-Type Orbitals)} : Utilisent des fonctions de la forme $e^{-\alpha r^2}$. Les calculs intégraux sur les Gaussiennes sont analytiquement simples. En pratique, on utilise la méthode \textbf{STO-nG}, où on approxime une orbitale de Slater par une somme de $n$ fonctions Gaussiennes.
+\end{itemize}
+
+\subsection{Construction d'un opérateur Hamiltonien Fermionique}
+
+\subsubsection{Génération des intégrales moléculaires et 2\textsuperscript{ème} Quantification}
+En \textbf{seconde quantification}, au lieu de se demander "Quel électron est dans quel état spatial ?", on décrit le système par le \textbf{nombre d'occupation} des orbitales : $|f_{M-1},\dots, f_0\rangle$ où $f_i \in \{0, 1\}$ indique si l'orbitale de spin $i$ est vide ou occupée par un électron.
+
+Par conséquent, les opérateurs fermioniques sont introduits :
+\begin{itemize}
+    \item $\ad_p$ : \textbf{opérateur de création}, ajoute un électron dans l'orbitale $p$.
+    \item $a_q$ : \textbf{opérateur d'annihilation}, retire un électron de l'orbitale $q$.
+\end{itemize}
+Ces opérateurs respectent le principe d'anti-symétrie par leurs règles d'anti-commutation :
+\begin{equation}
+\{a_p,\ad_q\} = a_p\ad_q + \ad_q a_p = \delta_{pq}, \quad \{a_p, a_q \} = \{\ad_p, \ad_q\} = 0
+\end{equation}
+
+L'Hamiltonien moléculaire s'écrit alors formellement dans l'espace fockien comme la somme des interactions à 1-corps et 2-corps :
+\begin{equation}
+\mathtt{H}_{elec}=\sum_{pq} h_{pq} \ad_p a_q + \frac{1}{2} \sum_{pqrs} h_{pqrs} \ad_p \ad_q a_r a_s
+\end{equation}
+où:
+\begin{itemize}
+    \item $\ad_p a_q$ décrit le saut ou l'excitation d'un électron de l'orbitale $q$ vers l'orbitale $p$.
+    \item $h_{pq}$ et $h_{pqrs}$ sont les \textbf{intégrales électroniques à 1 et 2 corps} pré-calculées par des méthodes classiques comme Hartree-Fock.
+\end{itemize}
+
+L'avantage majeur de la seconde quantification est que la \textbf{propriété d'anti-symétrie (fermionique) est automatiquement gérée par l'algèbre des opérateurs $\ad$ et $a$}, sans que nous ayons besoin d'utiliser formellement d'énormes déterminants de Slater à chaque étape.
+
+\end{document}
+
+\section{Correspondance (Mapping) Fermion-Qubit}
+
+Sur un ordinateur quantique, l'information est stockée dans des qubits (et non des fermions). Ainsi, nous devons encoder chaque opérateur de création $\ad_k$ et d'annihilation $a_k$ par des combinaisons de \textbf{matrices de Pauli} ($\mathtt{X}, \mathtt{Y}, \mathtt{Z}, \mathbb{I}$).
+
+\subsection{Principes fondamentaux : Opérateurs d'échelle qubit}
+Localement, sur un seul qubit, nous définissons des opérateurs qui rappellent les comportements fermioniques :
+\begin{align}
+\mathtt{Q}^- &= \frac{1}{2}(\mathtt{X} + i\mathtt{Y}) = |1\rangle\langle0| \quad \text{(Annihilation)} \\
+\mathtt{Q}^+ &= \frac{1}{2}(\mathtt{X} - i\mathtt{Y}) = |0\rangle\langle1| \quad \text{(Création)}
+\end{align}
+Cependant, l'anti-commutation exigée par la nature fermionique nécessite que les opérateurs agissant sur des qubits lointains soient "intriqués" par des chaînes d'opérateurs de Pauli $\mathtt{Z}$. C'est le rôle des \textbf{transformations} suivantes.
+
+\subsection{Transformation de Jordan-Wigner (JWT)}
+La transformation de Jordan-Wigner est la plus directe. Elle attribue l'état d'occupation de la spin-orbite $k$ à l'état du qubit $q_k$ ($q_k \in \{0, 1\}$).
+Pour préserver l'anti-symétrie, chaque création ou annihilation est multipliée par une \textbf{chaîne de Jordan-Wigner} mesurant la parité de tous les qubits précédents :
+\begin{equation}
+\ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j
+\end{equation}
+\begin{equation}
+a_k \mapsto \mathtt{Q}^-_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k + i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j
+\end{equation}
+\textbf{Avantage} : Simple à comprendre et stocke exactement 1 occupation par qubit.
+\textbf{Inconvénient} : Le coût (en profondeur de circuit) de la chaîne $\mathtt{Z}$ est proportionnel à $\mathcal{O}(M)$, le nombre de qubits total.
+
+\subsection{Transformation de Parité}
+La transformation de Parité adopte une approche opposée à la JWT : au lieu de stocker l'occupation dans le qubit $k$, chaque qubit $k$ stocke la \textbf{parité cumulée} des occupations de l'orbitale $0$ jusqu'à l'orbitale $k$.
+\begin{equation}
+p_k = \sum_{j=0}^k q_j \pmod{2}
+\end{equation}
+Ce mapping possède un avantage fondamental en chimie quantique : puisqu'il encode la parité totale, \textbf{l'information des électrons (spin up et spin down) devient redondante}. La transformation de parité permet donc de \textbf{réduire la simulation de 2 qubits} dans les problèmes conservant le nombre de particules.
+
+\subsection{Transformation de Bravyi-Kitaev (BKT)}
+La transformation de Bravyi-Kitaev (BKT) trouve un compromis mathématique élégant entre la localisation de Jordan-Wigner et la non-localisation de la Parité. 
+Elle utilise une structure arborescente (Binary Fenwick Tree) de sorte qu'un qubit ne stocke que des sommes partielles de sous-ensembles d'orbitales.
+
+Le coût d'implémentation (longueur des chaînes de Pauli $\mathcal{Z}$) passe drastiquement de $\mathcal{O}(M)$ à $\mathcal{O}(\log_2 M)$. Cela permet un codage \textbf{extrêmement économique} pour les ordinateurs quantiques limités par le niveau de bruit. 
+Toutefois, cette méthode ne s'applique aisément que lorsque le nombre de spin-orbitales $M$ est une puissance de 2.
+
+\subsection{Réductions de Qubits Avancées : $Z_2$ Symmetries}
+Des réductions supplémentaires peuvent être effectuées sur l'Hamiltonien transformé final (Pauli). En identifiant analytiquement les symétries dites $Z_2$ de l'Hamiltonien — telles que la conservation de la charge de spin ($S_z$) —, nous pouvons retirer des qubits redondants supplémentaires avec des mappers avancés (`TaperedQubitMapper` dans Qiskit), simplifiant grandement le coût du VQE.
+
+\end{document}
