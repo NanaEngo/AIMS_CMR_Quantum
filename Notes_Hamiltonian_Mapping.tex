@@ -182,6 +182,24 @@ where:
 \end{itemize}
 \end{formulabox}
 
+\textbf{Practical Implementation with Qiskit Nature:}
+In practice, quantum chemistry drivers like PySCF calculate these integrals for us and formulate the fermionic operator. For example, for the $H_2$ molecule at its equilibrium bond length ($0.735$ \AA):
+\begin{lstlisting}[language=Python]
+from qiskit_nature.units import DistanceUnit
+from qiskit_nature.second_q.drivers import PySCFDriver
+
+H2_driver = PySCFDriver(
+    atom="H 0 0 0; H 0 0 0.735",
+    basis="sto3g",
+    charge=0,
+    spin=0,
+    unit=DistanceUnit.ANGSTROM,
+)
+
+H2_problem = H2_driver.run()
+H2_fermionic_op = H2_problem.hamiltonian.second_q_op()
+\end{lstlisting}
+
 The major advantage of second quantization is that the \textbf{anti-symmetry (fermionic) property is automatically handled by the algebra of the operators $\ad$ and $a$}, negating the need to manually manipulate massive Slater determinants at every step.
 
 \section{Fermion-to-qubit mappings}
@@ -311,5 +329,28 @@ Because it relies on this tree structure, the mapping translates creation/annihi
 \subsection{Advanced Qubit Reductions: $Z_2$ Symmetries}
 
 Further reductions can be performed on the final transformed (Pauli) Hamiltonian. By analytically identifying the so-called $Z_2$ symmetries of the Hamiltonian—such as the conservation of spin charge ($S_z$)—we can taper off additional redundant qubits using advanced mappers (e.g., \texttt{TaperedQubitMapper} in Qiskit), vastly simplifying the cost of performing VQE.
+
+\textbf{Practical Implementation with Qiskit Nature:}
+When we apply the \texttt{JordanWignerMapper} to the $H_2$ fermionic Hamiltonian obtained in the previous section, the resulting qubit Hamiltonian is a sum of 15 Pauli strings:
+\begin{lstlisting}[language=Python]
+from qiskit_nature.second_q.mappers import JordanWignerMapper
+H2_qubit_JW_op = JordanWignerMapper().map(H2_fermionic_op)
+print(H2_qubit_JW_op)
+\end{lstlisting}
+\begin{lstlisting}
+Number of items in the JWT Pauli list: 15
+-0.8105479805373275 * IIII
++ 0.1721839326191556 * IIIZ
+- 0.2257534922240239 * IIZI
+...
++ 0.12091263261776629 * ZIZI
+\end{lstlisting}
+However, by finding the $Z_2$ symmetries of this $H_2$ problem, we can dramatically reduce the length of the string and the number of qubits required from 4 qubits down to just 2 qubits:
+\begin{lstlisting}
+Number of items in the JWM Z2 Pauli list: 3
+-1.041093141516624 * I
+- 0.7958748496863585 * Z
++ 0.18093119978423122 * X
+\end{lstlisting}
 
 \end{document}
