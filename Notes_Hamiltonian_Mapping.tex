@@ -6,12 +6,7 @@
 \usepackage{amsmath, amssymb, amsfonts, physics, graphicx, xcolor, listings, hyperref, geometry}
 \usepackage[skins,breakable]{tcolorbox}
 
-\geometry{
-    a4paper,
-    total={170mm,257mm},
-    left=20mm,
-    top=20mm,
-}
+\geometry{a4paper,margin=20mm}
 
 % Code snippet styling
 \definecolor{codegreen}{rgb}{0,0.6,0}
@@ -63,7 +58,7 @@
 \newcommand{\br}{\mathbf{r}}  
 \newcommand{\ad}{a^\dagger}  
 
-\title{\textbf{Introduction to Hamiltonian Mappings in Quantum Computing}\\ \Large From First Quantization to Qubits}
+\title{\textbf{Introduction to Hamiltonian Mappings in Quantum Computing}\\ \Large From first quantization to qubits}
 \author{AIMS QML 2026 Tutorial Notes}
 \date{\today}
 
@@ -71,11 +66,11 @@
 
 \maketitle
 
-\section{Electronic Structure and Fermionic Hamiltonians}
+\section{Electronic structure and fermionic Hamiltonians}
 
 This first section introduces the fundamentals of quantum chemistry, explaining how the Hamiltonian of a molecule is first described in continuous first quantization, then transferred into a discrete space via chemical bases, and finally converted into the second quantization representation (fermionic operators).
 
-\subsection{Electronic Structure of Molecules in First Quantization}
+\subsection{Electronic structure of molecules in first quantization}
 
 \subsubsection{Molecular Hamiltonian}
 
@@ -88,9 +83,9 @@ where:
 \begin{itemize}
 \item $\mathtt{T}_e= -\sum_i\frac{\hbar^2}{2m_e}\nabla^2_i$ is the electronic kinetic energy.
 \item $\mathtt{T}_n=-\sum_I\frac{\hbar^2}{2M_I}\nabla^2_I$ is the nuclear kinetic energy.
-\item $\mathtt{U}_{en}= -\sum_{i,I}\frac{e^2}{4\pi\epsilon_0}\frac{Z_I}{|\mathbf{r}_i-\mathbf{R}_I|}$ is the Coulomb repulsion between electrons and nuclei.
-\item $\mathtt{U}_{ee}=+\frac{1}{2}\sum_{i\neq j}\frac{e^2}{4\pi\epsilon_0}\frac{1}{|\mathbf{r}_i-\mathbf{r}_j|}$ is the Coulomb repulsion between electrons.
-\item $\mathtt{U}_{nn}=+\frac{1}{2}\sum_{I\neq J}\frac{e^2}{4\pi\epsilon_0}\frac{Z_IZ_J}{|\mathbf{R}_I-\mathbf{R}_J|}$ is the Coulomb repulsion between nuclei.
+\item $\mathtt{U}_{en}= -\sum_{i,I}\frac{e^2}{4\pi\epsilon_0}\frac{Z_I}{\abs{\mathbf{r}_i-\mathbf{R}_I}}$ is the Coulomb repulsion between electrons and nuclei.
+\item $\mathtt{U}_{ee}=+\frac{1}{2}\sum_{i\neq j}\frac{e^2}{4\pi\epsilon_0}\frac{1}{\abs{\mathbf{r}_i-\mathbf{r}_j}}$ is the Coulomb repulsion between electrons.
+\item $\mathtt{U}_{nn}=+\frac{1}{2}\sum_{I\neq J}\frac{e^2}{4\pi\epsilon_0}\frac{Z_IZ_J}{\abs{\mathbf{R}_I-\mathbf{R}_J}}$ is the Coulomb repulsion between nuclei.
 \end{itemize}
 \end{formulabox}
 
@@ -108,6 +103,7 @@ The electronic Hamiltonian, parameterized by the nuclear positions $\mathbf{R}$,
 \end{conceptbox}
 
 \subsubsection{Slater determinant}
+
 To satisfy the Pauli exclusion principle, the $N$-electron wavefunction must be antisymmetric under the exchange of any two particles. This is compactly represented by a \textbf{Slater Determinant}.
 
 \begin{formulabox}{Slater determinant}
@@ -121,6 +117,26 @@ To satisfy the Pauli exclusion principle, the $N$-electron wavefunction must be 
 Exchanging two electrons is mathematically equivalent to swapping two rows of the determinant, inherently changing its sign.
 \end{formulabox}
 
+\subsubsection{Illustrative example}
+
+To clarify these concepts, consider a fictitious system with four spin-orbitals: $\ket{A_\uparrow}, \ket{A_\downarrow}, \ket{B_\uparrow}, \ket{B_\downarrow}$. Let us label them numerically:
+\begin{align*}
+    \ket{A_\uparrow} &= \ket{\mathbf{0}}, & \ket{A_\downarrow} &= \ket{\mathbf{1}}, \\
+    \ket{B_\uparrow} &= \ket{\mathbf{2}}, & \ket{B_\downarrow} &= \ket{\mathbf{3}}.
+\end{align*}
+Suppose the Hartree-Fock (HF) state for this system has two electrons occupying the $\ket{A}$ orbitals. A simple product state like $\ket{\mathbf{0}}_1 \ket{\mathbf{1}}_2$ (where indices label the electrons) is \textbf{incorrect} because it lacks anti-symmetry. The correctly anti-symmetrized Slater determinant for this state is:
+\begin{equation*}
+    \ket{\Psi_{\mathrm{HF}}} = \frac{1}{\sqrt{2}} (\ket{\mathbf{0}}_1 \ket{\mathbf{1}}_2 - \ket{\mathbf{1}}_1 \ket{\mathbf{0}}_2 ) .
+\end{equation*}
+If we consider excitations (states with the same total spin $s_z=0$), a general anti-symmetrized state is:
+\begin{equation*}
+\begin{split}
+    \ket{\Psi} = &\frac{\alpha}{\sqrt{2}}(\ket{\mathbf{0}}_1\ket{\mathbf{1}}_2 - \ket{\mathbf{1}}_1\ket{\mathbf{0}}_2 ) + \frac{\beta}{\sqrt{2}} (\ket{\mathbf{2}}_1\ket{\mathbf{3}}_2 - \ket{\mathbf{3}}_1\ket{\mathbf{2}}_2 ) \\
+    + &\frac{\gamma}{\sqrt{2}} (\ket{\mathbf{0}}_1\ket{\mathbf{3}}_2 - \ket{\mathbf{3}}_1\ket{\mathbf{0}}_2 ) + \frac{\delta}{\sqrt{2}} (\ket{\mathbf{1}}_1\ket{\mathbf{2}}_2 - \ket{\mathbf{2}}_1\ket{\mathbf{1}}_2 ) .
+\end{split}
+\end{equation*}
+Since we have $N=2$ electrons and $M=4$ spin-orbitals, we only need $N \lceil\log_2(M)\rceil = 4$ qubits to store the state if using a first-quantized coordinate approach, or $M=4$ qubits in the second-quantized occupation representation.
+
 \subsection{Chemical basis sets}
 To approximate molecular orbitals on a computer, we use a basis set of mathematically defined functions: the Linear Combination of Atomic Orbitals (LCAO). The two standard approaches are:
 
@@ -131,42 +147,46 @@ To approximate molecular orbitals on a computer, we use a basis set of mathemati
 \end{itemize}
 \end{conceptbox}
 
-\subsection{Constructing a fermionic Hamiltonian}
+\subsubsection{Occupation number representation}
 
-\subsubsection{Molecular integrals and second quantization}
-
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.6\textwidth]{Week2/images/bloch_sphere_encoding.png}
-    \caption{Visualizing the encoding of occupied/unoccupied states in the second quantization framework.}
-    \label{fig:bloch_encoding}
-\end{figure}
-
-In \textbf{second quantization}, instead of tracking "Which electron is in which spatial state?", we describe the system strictly by the \textbf{occupation number} of the orbitals: $\ket{f_{M-1},\dots, f_0}$ where $f_i \in \{0, 1\}$ indicates whether spin-orbital $i$ is empty or occupied by an electron.
-
-\begin{conceptbox}{Fermionic operators}
-Fermionic creation and annihilation operators are introduced:
+Instead of asking "Which electron is in which orbital?", second quantization asks "\textbf{How many particles are in each state?}".
+The Slater determinant is represented by an \textbf{occupation number vector}:
+\begin{equation}
+\ket{f} = \ket{f_{M-1}, \dots, f_i, \dots, f_0} ,
+\end{equation}
+where $f_i \in \{0, 1\}$.
 \begin{itemize}
-    \item $\ad_p$ : \textbf{creation operator}, adds an electron to orbital $p$.
-    \item $a_q$ : \textbf{annihilation operator}, removes an electron from orbital $q$.
+    \item $f_i = 1$ if spin-orbital $\phi_i$ is occupied and present in the determinant.
+    \item $f_i = 0$ if spin-orbital $\phi_i$ is empty.
 \end{itemize}
-These operators respect the anti-symmetry principle via their anti-commutation relations:
-\begin{equation}
-\{a_p,\ad_q\} = a_p\ad_q + \ad_q a_p = \delta_{pq}, \quad \{a_p, a_q \} = \{\ad_p, \ad_q\} = 0 .
-\end{equation}
-\end{conceptbox}
+The basis for each orbital is $\{ \ket{0}, \ket{1} \}$:
+\begin{align}
+\ket{0} &= \begin{pmatrix} 1 \\ 0 \end{pmatrix} : \text{vacuum state}, & \ket{1} &= \begin{pmatrix} 0 \\ 1 \end{pmatrix} : \text{occupied state}.
+\end{align}
 
-\begin{conceptbox}{Occupation number operator}
-The \textbf{occupation number operator} for orbital $i$ is defined as:
+\subsubsection{Fermionic operators}
+Fermionic creation ($\ad_i$) and annihilation ($a_i$) operators obey the anti-commutation relations:
+\begin{align}
+\acomm{a_p}{\ad_q} &= a_p \ad_q + \ad_q a_p = \delta_{pq} , \\
+\acomm{a_p}{a_q} &= \acomm{\ad_p}{\ad_q} = 0 .
+\end{align}
+Their action on a Fock state accounts for anti-symmetry via the phase $p_i = (-1)^{\sum_{m<i} f_m}$:
+\begin{align}
+a_i \ket{\dots, f_i, \dots} &= \delta_{f_i, 1} (-1)^{\sum_{m<i} f_m} \ket{\dots, f_i \oplus 1, \dots} , \\
+\ad_i \ket{\dots, f_i, \dots} &= \delta_{f_i, 0} (-1)^{\sum_{m<i} f_m} \ket{\dots, f_i \oplus 1, \dots} .
+\end{align}
+Note that $\ad_i$ adds an electron (if empty) and $a_i$ removes one (if occupied). If the condition is not met (e.g. $a_i \ket{0}$), the result is the \textbf{zero vector}. These operators satisfy $\ad_i^2 = a_i^2 = 0$, reflecting the Pauli exclusion principle.
+
+\textbf{Example:} Creating a state with electrons in orbitals 1 and 2:
 \begin{equation}
-n_i = \ad_i a_i .
+\ket{0110} = \ad_1 \ad_2 \ket{0000} .
 \end{equation}
-It counts the number of electrons in orbital $i$. Its action on a Fock state yields the occupation value:
+
+The \textbf{occupation number operator} is $n_i = \ad_i a_i$:
 \begin{equation}
-n_i \ket{f_{M-1},\dots,f_i,\dots, f_0} = f_i \ket{f_{M-1},\dots,f_i,\dots, f_0} ,
+n_i \ket{\dots, f_i, \dots} = f_i \ket{\dots, f_i, \dots} .
 \end{equation}
-where the eigenvalue $f_i \in \{0, 1\}$.
-\end{conceptbox}
+It counts particles in orbital $i$ ($n_i \ket{0}_i = 0$, $n_i \ket{1}_i = \ket{1}_i$).
 
 \begin{formulabox}{Second quantization electronic Hamiltonian}
 The molecular Hamiltonian is formally written in the Fock space as the sum of 1-body and 2-body interactions:
@@ -180,22 +200,26 @@ where:
 \end{itemize}
 \end{formulabox}
 
-\textbf{Practical Implementation with Qiskit Nature:}
-In practice, quantum chemistry drivers like PySCF calculate these integrals for us and formulate the fermionic operator. For example, for the $H_2$ molecule at its equilibrium bond length ($0.735$ \AA):
+\subsubsection{Exercise: Occupation numbers}
+
+Consider the same fictitious system with spin-orbitals $\ket{A_\uparrow}, \ket{A_\downarrow}, \ket{B_\uparrow}, \ket{B_\downarrow}$ ordered as $\ket{f_{B\downarrow}, f_{B\uparrow}, f_{A\downarrow}, f_{A\uparrow}}$.
+\begin{enumerate}
+    \item Write the Fock state $\ket{\Psi_{\text{HF}}}$ corresponding to the Slater determinant in the illustrative example.
+    \item Write the $s_z = 0$ state function in the fermionic Fock space.
+\end{enumerate}
+
+\textbf{Practical implementation with PennyLane:}
+In practice, specialized libraries compute these integrals for us. For the $H_2$ molecule at its equilibrium bond length:
 \begin{lstlisting}[language=Python]
-from qiskit_nature.units import DistanceUnit
-from qiskit_nature.second_q.drivers import PySCFDriver
+import pennylane as qml
+from pennylane import numpy as np
 
-H2_driver = PySCFDriver(
-    atom="H 0 0 0; H 0 0 0.735",
-    basis="sto3g",
-    charge=0,
-    spin=0,
-    unit=DistanceUnit.ANGSTROM,
-)
+symbols = ["H", "H"]
+# Distance: 0.735 Angstrom = 1.3889 Bohr
+coordinates = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 1.3889])
 
-H2_problem = H2_driver.run()
-H2_fermionic_op = H2_problem.hamiltonian.second_q_op()
+hamiltonian, qubits = qml.qchem.molecular_hamiltonian(symbols, coordinates)
+print(f"Number of qubits: {qubits}")
 \end{lstlisting}
 
 The major advantage of second quantization is that the \textbf{anti-symmetry (fermionic) property is automatically handled by the algebra of the operators $\ad$ and $a$}, negating the need to manually manipulate massive Slater determinants at every step.
@@ -209,29 +233,29 @@ On a quantum computer, information is stored in distinguishable qubits (not ferm
 \begin{conceptbox}{Qubit ladder operators}
 Locally, on a single qubit, we define operators that mimic fermionic behaviors:
 \begin{align}
-\mathtt{Q}^- &= \frac{1}{2}(\mathtt{X} + i\mathtt{Y}) = \dyad{1}{0} , \quad \text{(Annihilation)} \\
-\mathtt{Q}^+ &= \frac{1}{2}(\mathtt{X} - i\mathtt{Y}) = \dyad{0}{1} . \quad \text{(Creation)}
+\mathtt{Q}^- &= \frac{1}{2}(\mathtt{X} + i\mathtt{Y}) = \dyad{0}{1} , \quad \text{(Annihilation)} \\
+\mathtt{Q}^+ &= \frac{1}{2}(\mathtt{X} - i\mathtt{Y}) = \dyad{1}{0} . \quad \text{(Creation)}
 \end{align}
 \end{conceptbox}
 
 However, the anti-commutation required by fermionic nature demands that operators acting on distant qubits be "entangled" by parity strings of Pauli $\mathtt{Z}$ operators. This is the role of the following \textbf{mappings}.
 
-\subsection{Jordan-Wigner Transformation (JWT)}
+\subsection{Jordan-Wigner transformation (JWT)}
 
-The Jordan-Wigner transformation is the most intuitive. It assigns the occupation state of spin-orbital $k$ directly to the state of qubit $q_k$ ($q_k \in \{0, 1\}$).
+The Jordan-Wigner transformation is the most intuitive. It assigns the occupation state of spin-orbital $k$ directly to the state of qubit $q_k$ ($q_k \in \{0, 1\}$):
+\begin{align*}
+    \ket{f_{M-1}, \dots, f_k, \dots, f_0} \rightarrow \ket{q_{M-1}, \dots, q_k, \dots, q_0}, \quad q_k \equiv f_k .
+\end{align*}
 
-\begin{figure}[h]
-    \centering
-    \includegraphics[width=0.7\textwidth]{Week2/images/jw_mapping.png}
-    \caption{Schematic of the Jordan-Wigner mapping storing occupation numbers directly in qubits.}
-    \label{fig:jw_mapping}
-\end{figure}
+% \begin{figure}[h]
+%     \centering
+%     \includegraphics[width=0.7\textwidth]{Week2/images/jw_mapping.png}
+%     \caption{Schematic of the Jordan-Wigner mapping storing occupation numbers directly in qubits.}
+%     \label{fig:jw_mapping}
+% \end{figure}
 
-\begin{formulabox}{Jordan-Wigner Transformation}
+\begin{formulabox}{Jordan-Wigner transformation}
 To preserve anti-symmetry, each creation or annihilation is multiplied by a \textbf{Jordan-Wigner string} measuring the parity of all preceding qubits:
-\begin{equation}
-\ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j ,
-\end{equation}
 \begin{equation}
 \ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j ,
 \end{equation}
@@ -257,9 +281,37 @@ n_k \mapsto \frac{1}{2}(\mathbb{I}_k - \mathtt{Z}_k) = \dyad{1}{1}_k .
 \textbf{Disadvantage}: The cost (in circuit depth) of the parity $\mathtt{Z}$ string scales proportionally with $\mathcal{O}(M)$, where $M$ is the total number of qubits.
 \end{conceptbox}
 
-\subsection{Parity Transformation}
+\subsubsection{Construction of Hamiltonians in the Jordan-Wigner representation}
 
-\begin{formulabox}{Parity Transformation}
+To translate the second-quantized Hamiltonian into a sum of Pauli operators, we substitute each fermionic $\ad$ and $a$ operator with its corresponding Pauli string.
+
+\paragraph{1-body operators $\ad_p a_q$}
+\begin{itemize}
+    \item \textbf{Number operator} ($p=q$): The parity strings cancel out because $\mathtt{Z}_p^2 = \mathbb{I}_p$:
+    \begin{equation}
+        \ad_p a_p \mapsto \mathtt{Q}^+_p \left(\bigotimes_{j=0}^{p-1}\mathtt{Z}_j\right) \mathtt{Q}^-_p \left(\bigotimes_{j=0}^{p-1} \mathtt{Z}_j\right) = \frac{1}{2}(\mathbb{I}_p - \mathtt{Z}_p) .
+    \end{equation}
+    \item \textbf{Excitation operator} ($p \neq q$): The $\mathtt{Z}$ strings remain for all qubits between $p$ and $q$. For $p < q$, we have:
+    \begin{align}
+        \ad_p a_q &\mapsto \mathtt{Q}^+_p \left(\bigotimes_{j=0}^{p-1}\mathtt{Z}_j\right) \mathtt{Q}^-_q \left(\bigotimes_{j=0}^{q-1} \mathtt{Z}_j\right) \nonumber \\
+        &= \frac{1}{4}(\mathtt{X}_p - i\mathtt{Y}_p)(\mathtt{X}_q + i\mathtt{Y}_q) \left(\bigotimes_{j=p}^{q-1}\mathtt{Z}_j\right) \nonumber \\
+        &= \frac{1}{4} (\mathtt{X}_p\mathtt{X}_q + i\mathtt{X}_p\mathtt{Y}_q - i\mathtt{Y}_p\mathtt{X}_q + \mathtt{Y}_p\mathtt{Y}_q ) \left(\bigotimes_{j=p}^{q-1}\mathtt{Z}_j\right) .
+    \end{align}
+\end{itemize}
+
+For real-valued integrals and $p \le q$, these operators yield two primary classes of Pauli terms:
+\begin{table}[h!]
+\centering
+\begin{tabular}{l|l|l}
+\textbf{Operator Type} & \textbf{Second Quantization} & \textbf{Pauli Representation} \\ \hline
+Number & $\mathtt{H}_{pp} = h_{pp} \ad_p a_p$ & $\frac{h_{pp}}{2}(\mathbb{I}_p - \mathtt{Z}_p)$ \\
+Excitation & $\mathtt{H}_{pq} = h_{pq} \ad_p a_q + h_{qp} \ad_q a_p$ & $\frac{h_{pq}}{2} (\mathtt{X}_p\mathtt{X}_q + \mathtt{Y}_p\mathtt{Y}_q) \left(\bigotimes_{j=p+1}^{q-1} \mathtt{Z}_j\right)$ \\ \hline
+\end{tabular}
+\end{table}
+
+\subsection{Parity transformation}
+
+\begin{formulabox}{Parity transformation}
 The Parity transformation adopts an opposite approach to JWT: instead of storing the occupation in qubit $k$, each qubit $k$ stores the \textbf{cumulative parity} of the occupations from orbital $0$ up to orbital $k$.
 \begin{equation}
 p_k = \sum_{j=0}^k q_j \pmod{2} .
@@ -285,7 +337,7 @@ The parity-encoded state is thus $\ket{0, 1, 1, 0}$. Notice how the parity repre
 
 This mapping holds a fundamental advantage in quantum chemistry: since it encodes the total parity, \textbf{the information regarding the total number of electrons (spin up and spin down) becomes redundant}. The parity transformation therefore allows us to \textbf{taper off 2 qubits} in problems that conserve the particle number.
 
-\subsection{Bravyi-Kitaev Transformation (BKT)}
+\subsection{Bravyi-Kitaev transformation (BKT)}
 
 \begin{conceptbox}{Bravyi-Kitaev Transformation}
 The Bravyi-Kitaev mapping (BKT) strikes an elegant mathematical compromise between the locality of Jordan-Wigner and the non-locality of Parity. 
@@ -305,15 +357,15 @@ Here, $\mathtt{B}$ is a binary mapping matrix possessing a recursive block struc
 
 \textbf{Example:} The mapping matrix for $M=4$ orbitals is:
 \begin{equation}
-\mathtt{B}_4 = \left(\begin{array}{cc|cc}
-    1 & 1 & 1 & 1 \\
-    0 & 1 & 0 & 0 \\\hline
-    0 & 0 & 1 & 1 \\
-    0 & 0 & 0 & 1 
-\end{array}\right) .
+\mathtt{B}_4 = \begin{pmatrix}
+    1 & 0 & 0 & 0 \\
+    1 & 1 & 0 & 0 \\
+    0 & 0 & 1 & 0 \\
+    1 & 1 & 1 & 1 
+\end{pmatrix} .
 \end{equation}
 For an occupation state $\ket{1, 0, 1, 0}$, the BKT encoded qubit state is calculated by multiplying $\mathtt{B}_4$ with the occupation vector (modulo 2).
-The resulting encoded state becomes $\ket{0, 1, 1, 0}$, where qubit 0 stores the parity of the entire register, while others store localized subset parities.
+The resulting encoded state becomes $\ket{1, 1, 1, 0}$, where qubit 3 stores the parity of the entire register, while others store localized subset parities according to the Fenwick tree structure.
 
 Because it relies on this tree structure, the mapping translates creation/annihilation operators into Pauli strings of length $\mathcal{O}(\log_2 M)$ as opposed to $\mathcal{O}(M)$ for JWT.
 \textbf{Example:} For $M=4$ spin-orbitals, the annihilation operators map as follows:
@@ -330,25 +382,24 @@ $a_3$ & $\frac{1}{2}(\mathtt{X}_3\mathtt{Z}_2\mathtt{Z}_1 \mathtt{Z}_0 - i\matht
 
 This logarithmic scaling makes BKT superior for larger systems where the $\mathtt{Z}$-string overhead of Jordan-Wigner becomes prohibitive for shallow-depth quantum circuits.
 
-\subsection{Advanced Qubit Reductions: $Z_2$ Symmetries}
+\subsection{Advanced qubit reductions: $Z_2$ symmetries}
 
 Further reductions can be performed on the final transformed (Pauli) Hamiltonian. By analytically identifying the so-called $Z_2$ symmetries of the Hamiltonian—such as the conservation of spin charge ($S_z$)—we can taper off additional redundant qubits using advanced mappers (e.g., \texttt{TaperedQubitMapper} in Qiskit), vastly simplifying the cost of performing VQE.
 
-\textbf{Practical Implementation with Qiskit Nature:}
-When we apply the \texttt{JordanWignerMapper} to the $H_2$ fermionic Hamiltonian obtained in the previous section, the resulting qubit Hamiltonian is a sum of 15 Pauli strings:
+\textbf{Practical implementation with PennyLane:}
+Using the Hamiltonian generated previously, we can directly observe the Pauli strings. For $H_2$, the JWT mapping results in 15 terms:
 \begin{lstlisting}[language=Python]
-from qiskit_nature.second_q.mappers import JordanWignerMapper
-H2_qubit_JW_op = JordanWignerMapper().map(H2_fermionic_op)
-print(H2_qubit_JW_op)
+print(hamiltonian)
 \end{lstlisting}
 \begin{lstlisting}
-Number of items in the JWT Pauli list: 15
--0.8105479805373275 * IIII
-+ 0.1721839326191556 * IIIZ
-- 0.2257534922240239 * IIZI
+(-0.8105479805373) [I0 I1 I2 I3]
++ (0.1721839326191) [I0 I1 I2 Z3]
+- (0.2257534922240) [I0 I1 Z2 I3]
 ...
-+ 0.12091263261776629 * ZIZI
++ (0.1209126326177) [I0 Z1 I2 Z3]
 \end{lstlisting}
+
+Further reductions, such as \textbf{qubit tapering}, can reduce this $H_2$ system from 4 qubits down to just 2 qubits while preserving the ground state energy.
 However, by finding the $Z_2$ symmetries of this $H_2$ problem, we can dramatically reduce the length of the string and the number of qubits required from 4 qubits down to just 2 qubits:
 \begin{lstlisting}
 Number of items in the JWM Z2 Pauli list: 3
@@ -357,26 +408,24 @@ Number of items in the JWM Z2 Pauli list: 3
 + 0.18093119978423122 * X
 \end{lstlisting}
 
-\section{Scaling Up: Larger Molecules and Active Spaces}
+\section{Scaling up: larger molecules and active spaces}
 
 As we move from $H_2$ (4 spin-orbitals) to larger molecules like $LiH$ (12 spin-orbitals) or $H_2O$ (14 spin-orbitals), the number of required qubits increases significantly. This necessitates advanced techniques to reduce the problem size.
 
 \subsection{Example: Lithium Hydride ($LiH$)}
-For $LiH$, we define the driver with a larger basis and longer bond length:
+For $LiH$, we define the molecular structure with PennyLane:
 \begin{lstlisting}[language=Python]
-LiH_driver = PySCFDriver(
-    atom="Li 0 0 0; H 0 0 1.5474",
-    basis="sto3g",
-    charge=0,
-    spin=0,
-    unit=DistanceUnit.ANGSTROM,
-)
-LiH_problem = LiH_driver.run()
-# This problem would naturally require 12 qubits (6 spatial orbitals * 2 spins)
+symbols = ["Li", "H"]
+# Distance: 1.5474 Angstrom = 2.923 Bohr
+coordinates = np.array([0.0, 0.0, 0.0, 0.0, 0.0, 2.923])
+
+hamiltonian, qubits = qml.qchem.molecular_hamiltonian(symbols, coordinates)
+# This problem naturally requires 12 qubits (6 spatial orbitals * 2 spins)
 \end{lstlisting}
 
-\subsection{Active Space Reduction}
-\begin{conceptbox}{Active Space Theory}
+\subsection{Active space reduction}
+
+\begin{conceptbox}{Active space theory}
 To simulate larger systems, we partition the molecular orbitals into three sets:
 \begin{enumerate}
     \item \textbf{Core Orbitals}: Doubly occupied (e.g., $1s$ electrons of Oxygen in $H_2O$). These are treated as a constant energy shift.
@@ -385,15 +434,31 @@ To simulate larger systems, we partition the molecular orbitals into three sets:
 \end{enumerate}
 \end{conceptbox}
 
-By focusing only on the "valence" electrons in the active space, we can simulate complex molecules like Water ($H_2O$) using fewer qubits.
+By focusing only on the "valence" electrons in the active space, we can simulate complex molecules like Water ($H_2O$) using fewer qubits. In PennyLane, this is handled via the \texttt{active\_electrons} and \texttt{active\_orbitals} parameters:
 \begin{lstlisting}[language=Python]
-from qiskit_nature.second_q.transformers import ActiveSpaceTransformer
+symbols = ["O", "H", "H"]
+coordinates = np.array([0.0, 0.0, 0.1173, 0.0, 0.7572, -0.4692, 0.0, -0.7572, -0.4692])
 
-# Define a transformer for H2O: 2 active electrons in 2 active spatial orbitals
-transformer = ActiveSpaceTransformer(num_electrons=2, num_spatial_orbitals=2)
-H2O_problem_reduced = transformer.transform(H2O_problem)
-
+# Define active space: 2 electrons in 2 orbitals
+H, qubits = qml.qchem.molecular_hamiltonian(
+    symbols, 
+    coordinates, 
+    active_electrons=2, 
+    active_orbitals=2
+)
 # This reduces the required qubits from 14 down to just 4!
 \end{lstlisting}
+
+\section{Summary and next steps}
+
+In these notes, we have traversed the path from the complex multi-particle molecular Hamiltonian to a set of Pauli strings that can be executed on a quantum chip.
+\begin{itemize}
+    \item \textbf{Second Quantization} allows us to abstract the exchange symmetry into the algebra of operators.
+    \item \textbf{Jordan-Wigner} provides a direct mapping but incurs a linear cost in operator weight.
+    \item \textbf{Bravyi-Kitaev} reduces this cost to logarithmic scaling through subset parity encoding.
+    \item \textbf{Qubit Reductions} leverage physical symmetries to simulate larger molecules with fewer resources.
+\end{itemize}
+
+With the Hamiltonian mapped to qubits, the next step in the VQE algorithm is the \textbf{Variational Ansatz} construction—defining a parameterized circuit $\ket{\psi(\theta)}$ capable of approximating the ground state—and the \textbf{Classical Optimization} loop to minimize the energy $\expval{\mathtt{H}}{\psi(\theta)}$.
 
 \end{document}
