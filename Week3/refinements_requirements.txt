@@ -1,5 +1,0 @@
-torch
-pennylane
-numpy
-matplotlib
-scikit-learn

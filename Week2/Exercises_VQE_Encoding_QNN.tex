@@ -26,8 +26,8 @@
 \newtcolorbox{hintbox}{colback=green!5, colframe=green!60, title=\textbf{Hint}, fonttitle=\bfseries}
 \newtcolorbox{labbox}{colback=orange!5, colframe=orange!60, title=\textbf{Lab reference}, fonttitle=\bfseries}
 
-\title{\textbf{Quantum Machine Learning - PennyLane Exercises}\\[0.4em]
-\large VQE, Data Encoding, and QNNs\\[0.2em]
+\title{\textbf{Quantum Machine Learning}\\[0.4em]
+\large PennyLane Exercises - VQE, Data Encoding, and QNNs\\[0.2em]
 \normalsize AIMS Quantum Machine Learning 2026 - Week 2 - March 4, 2026}
 
 \author{}
@@ -153,13 +153,13 @@ In Practice, constructing molecular Hamiltonians by hand is tedious. PennyLane's
 \textbf{Tasks}:
 \begin{enumerate}
     \item Use \texttt{qml.qchem.molecular\_hamiltonian} to generate the $H_2$ Hamiltonian. Use the symbols \texttt{["H", "H"]} and coordinates \texttt{np.array([[0.0, 0.0, -0.6614], [0.0, 0.0, 0.6614]])}.
-    \item \textbf{Initial State}: For $H_2$ in a minimal basis set (4 qubits), the Hartree-Fock state $\ket{HF}$ represents the lowest energy state of the non-interacting system. It serves as a \textbf{reference state} for our variational optimization. Use \texttt{qml.qchem.hf\_state} to generate this state.
+    \item \textbf{Initial state}: For $H_2$ in a minimal basis set (4 qubits), the Hartree-Fock state $\ket{HF}$ represents the lowest energy state of the non-interacting system. It serves as a \textbf{reference state} for our variational optimization. Use \texttt{qml.qchem.hf\_state} to generate this state.
     \item Explain why the automated $H_2$ Hamiltonian requires 4 qubits while the version in Exercise 1 only required 2. (Hint: Think about spin orbitals and the Jordan-Wigner mapping).
     \item \textbf{Ansatz}: Implement a QNode using \texttt{qml.SingleExcitation} and \texttt{qml.DoubleExcitation} gates starting from the Hartree-Fock state. These gates apply "excitations" to the reference state, allowing the circuit to find the true (interacting) ground state.
 \end{enumerate}
 
 \begin{hintbox}
-The Hartree-Fock state for $H_2$ with 2 electrons and 4 spin orbitals is typically $\ket{1100}$.
+The Hartree-Fock state for $H_2$ with 2 electrons and 4 spin orbitals is typically $\ket{0011}$ (mapping spin orbitals to qubits 0 and 1).
 \end{hintbox}
 
 %-------------------------------------------------------
@@ -168,7 +168,7 @@ The Hartree-Fock state for $H_2$ with 2 electrons and 4 spin orbitals is typical
 
 \textbf{Learning objective (Lab 21)}: Compare Angle and Amplitude encoding strategies. Understand how different mappings affect both the number of qubits (spatial resources) and the circuit depth (temporal resources).
 
-Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$. In Quantum Machine Learning, we often view data encoding as a **Feature Map** $\phi: \mathbf{x} \to \ket{\psi(\mathbf{x})}$, which embeds classical data into a high-dimensional Hilbert space where linear separators can be used to solve non-linear problems.
+Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$. In Quantum Machine Learning, we often view data encoding as a \textbf{Feature Map} $\phi: \mathbf{x} \to \ket{\psi(\mathbf{x})}$, which embeds classical data into a high-dimensional Hilbert space where linear separators can be used to solve non-linear problems.
 
 \begin{center}
     \includegraphics[width=0.4\textwidth]{bloch_sphere_encoding.png}
@@ -177,14 +177,14 @@ Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$.
 
 \textbf{Tasks}:
 \begin{enumerate}
-    \item \textbf{Angle encoding.} How many qubits are needed? If you use \texttt{RY} rotations, what is the resulting state $\ket{\psi_{angle}}$ if $\mathbf{x} = [\pi, 0, \pi, 0]$?
+    \item \textbf{Angle encoding.} How many qubits are needed? If you use $\mathtt{RY}$ rotations, what is the resulting state $\ket{\psi_{angle}}$ if $\mathbf{x} = [\pi, 0, \pi, 0]$ (where $x_1$ maps to qubit 0, $x_2$ to qubit 1, etc.)?
     \item \textbf{Amplitude encoding.} How many qubits are needed? If you encode the normalised vector $\mathbf{x}_{norm} = [0.5, 0.5, 0.5, 0.5]$, what is the resulting state $\ket{\psi_{amp}}$?
-    \item \textbf{Geometry.} On the Bloch sphere of a single qubit, where does the feature $x = \pi/2$ land after an \texttt{RY} rotation? (North pole, South pole, or Equator?)
-    \item \textbf{Discussion.} Why is the periodicity of rotation gates ($x \equiv x + 2\pi$) a critical consideration when scaling features for Angle Encoding? Why is $[0, \pi]$ often preferred over $[0, 2\pi]$ for amplitude-sensitive measurements?
+    \item \textbf{Geometry.} On the Bloch sphere of a single qubit, where does the feature $x = \pi/2$ land after an $\mathtt{RY}$ rotation? (North pole, South pole, or Equator?)
+    \item \textbf{Discussion.} Why is the periodicity of rotation gates ($x \equiv x + 2\pi$) a critical consideration when scaling features for angle encoding? Why is $[0, \pi]$ often preferred over $[0, 2\pi]$ for amplitude-sensitive measurements?
 \end{enumerate}
 
 %-------------------------------------------------------
-\section*{Exercise 4 -- Ansatz expressivity [5 points]}
+\section*{Exercise 4 -- \textit{Ansatz} expressivity [5 points]}
 %-------------------------------------------------------
 
 \textbf{Learning objective (Lab 22)}: Understand the structure and parameter count of Hardware-Efficient Ansatzes (HEA).
@@ -203,7 +203,7 @@ Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$.
     \end{minipage}
 \end{center}
 
-The \textbf{Ansatz expressivity} refers to the ability of a parameterized quantum circuit to explore the Hilbert space and approximate a wide range of quantum states. A \textbf{Hardware-Efficient Ansatz (HEA)} is a specific circuit design optimized for near-term (NISQ) devices, characterized by alternating layers of single-qubit rotations and entangling gates (like CNOTs) that match the native connectivity of the hardware.
+The \textbf{\textit{Ansatz} expressivity} refers to the ability of a parameterized quantum circuit to explore the Hilbert space and approximate a wide range of quantum states. A \textbf{Hardware-Efficient Ansatz (HEA)} is a specific circuit design optimized for near-term (NISQ) devices, characterized by alternating layers of single-qubit rotations and entangling gates (like CNOTs) that match the native connectivity of the hardware.
 
 \textbf{Advantages of HEA}:
 \begin{itemize}
@@ -246,7 +246,6 @@ In a \textbf{Hybrid Quantum-Classical (HQC)} model, we combine the strengths of 
 To integrate a PennyLane QNode into a PyTorch model, we use \texttt{qml.qnn.TorchLayer}. This wrapper allows PyTorch to treat the quantum circuit as a standard \texttt{nn.Module}, enabling end-to-end backpropagation through both classical and quantum components.
 
 You are given a QNode \texttt{qfunc(inputs, weights)} that takes 4 inputs and has 2 layers of weights.
-% \newpage
 
 \begin{lstlisting}
 n_qubits = 4

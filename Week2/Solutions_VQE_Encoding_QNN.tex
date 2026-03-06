@@ -2,12 +2,7 @@
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2cm]{geometry}
 \usepackage{amsmath, amsfonts, amssymb, physics}
-\usepackage{hyperref}
-\usepackage{xcolor}
-\usepackage{graphicx}
-\usepackage{caption}
-\usepackage{listings}
-\usepackage{tcolorbox}
+\usepackage{hyperref,listings,tcolorbox,xcolor,tikz,graphicx,caption}
 \tcbuselibrary{skins, breakable}
 
 % Style for PennyLane code snippets
@@ -28,24 +23,25 @@
 % Colored boxes for solutions
 \newtcolorbox{solbox}{colback=blue!5, colframe=blue!60, title=\textbf{Solution}, fonttitle=\bfseries, breakable}
 
-\title{\textbf{PennyLane Quantum Machine Learning}\\[0.4em]
-\large Solutions: VQE, Data Encoding, and QNNs\\[0.2em]
-\normalsize AIMS Quantum Machine Learning 2026}
+\title{\textbf{Quantum Machine Learning}\\[0.4em]
+\large Solutions PennyLane Exercises - VQE, Data Encoding, and QNNs\\[0.2em]
+\normalsize AIMS Quantum Machine Learning 2026 - Week 2 - March 4, 2026}
 \author{}
-\date{March 4, 2026}
+\date{}
 
 \begin{document}
 
 \maketitle
 
 %-------------------------------------------------------
-\section*{Exercise 1 -- VQE Hamiltonian Construction}
+\section*{Exercise 1 -- VQE Hamiltonian construction}
 %-------------------------------------------------------
 
 \begin{solbox}
 \textbf{1. Hamiltonian Definition}:
 \begin{lstlisting}
 import pennylane as qml
+from pennylane import numpy as np
 
 hamiltonian = (
     -1.2 * qml.Identity(0) @ qml.Identity(1) +
@@ -57,7 +53,7 @@ hamiltonian = (
 \end{lstlisting}
 \textit{Note: The constant term -1.2 represents the nuclear repulsion energy, which is a constant shift and doesn't affect the gradient.}
 
-\textbf{2 \& 3. Ansatz and QNode}:
+\textbf{2 \& 3. \textit{ansatz} and QNode}:
 \begin{lstlisting}
 dev = qml.device("default.qubit", wires=2)
 
@@ -66,18 +62,23 @@ def vqe_circuit(theta):
     qml.RY(theta, wires=1)
     qml.RY(theta, wires=0)
     return qml.expval(hamiltonian)
+
+# Calculation for theta = 0
+theta = 0.0
+energy = vqe_circuit(theta)
+print(f"Expectation value at theta=0: {energy}")
 \end{lstlisting}
 
 \textbf{4. Calculation for $\theta = 0$}:
-At $\theta = 0$, the state is $\ket{00}$.
+At $\theta = 0$, the $RY$ gates do nothing, so the state remains in the initial ground state $\ket{00}$. We calculate the expectation value of each term in $\mathtt{H}$ individually:
 \begin{itemize}
-    \item $\bra{00} \mathtt{I} \ket{00} = 1 \Rightarrow -1.2$
-    \item $\bra{00} \mathtt{Z_1} \ket{00} = 1 \Rightarrow -0.5$
-    \item $\bra{00} \mathtt{Z_0} \ket{00} = 1 \Rightarrow +0.5$
-    \item $\bra{00} \mathtt{X_1 X_0} \ket{00} = 0$
-    \item $\bra{00} \mathtt{Y_1 Y_0} \ket{00} = 0$
+    \item $\bra{00} \mathtt{I} \ket{00} = 1$: The Identity does nothing, so the weight is simply $-1.2$.
+    \item $\bra{00} \mathtt{Z_1} \ket{00} = 1$: Since qubit 1 is in state $\ket{0}$, its $Z$ eigenvalue is $+1$. So, $-0.5 \times 1 = -0.5$.
+    \item $\bra{00} \mathtt{Z_0} \ket{00} = 1$: Similarly, for qubit 0, $+0.5 \times 1 = +0.5$.
+    \item $\bra{00} \mathtt{X_1 X_0} \ket{00} = 0$: The $X$ gates flip $\ket{0} \to \ket{1}$. Thus, $\mathtt{X_1 X_0}\ket{00} = \ket{11}$. Since $\ket{11}$ is orthogonal to $\ket{00}$ (different states), the overlap is $0$.
+    \item $\bra{00} \mathtt{Y_1 Y_0} \ket{00} = 0$: Similarly, $Y$ flips states and adds a phase, resulting in zero overlap with the original state.
 \end{itemize}
-Sum: $-1.2 - 0.5 + 0.5 + 0 + 0 = \mathbf{-1.2}$.
+Summing these gives: $-1.2 - 0.5 + 0.5 + 0 + 0 = \mathbf{-1.2}$.
 
 \begin{center}
     \includegraphics[width=0.6\textwidth]{images/VQE_overview.png}
@@ -90,74 +91,119 @@ Sum: $-1.2 - 0.5 + 0.5 + 0 + 0 = \mathbf{-1.2}$.
 %-------------------------------------------------------
 
 \begin{solbox}
-\textbf{1. Automated Hamiltonian}:
+\textbf{1. Automated Hamiltonian.}
 \begin{lstlisting}
 symbols = ["H", "H"]
 coordinates = np.array([[0.0, 0.0, -0.6614], [0.0, 0.0, 0.6614]])
 H, qubits = qml.qchem.molecular_hamiltonian(symbols, coordinates)
 \end{lstlisting}
 
-\textbf{2. Hartree-Fock State}:
+\textbf{2. Hartree-Fock state.}
 \begin{lstlisting}
 electrons = 2
-hf = qml.qchem.hf_state(electrons, qubits) # Result: [1, 1, 0, 0]
+hf = qml.qchem.hf_state(electrons, qubits) # Result: [1, 1, 0, 0] -> |0011>
 \end{lstlisting}
 
-\textbf{3. Qubit Count Difference}:
-Electronic Hamiltonians represent fermionic orbitals. For $H_2$ in a minimal basis set, we have 2 spatial orbitals, which map to **4 spin orbitals** (2 for spin-up, 2 for spin-down). Exercise 1 used a "down-folded" 2-qubit model, whereas the automated version uses the full 4-qubit mapping (e.g., Jordan-Wigner).
+\textbf{3. Qubit count difference.} 
+Electronic Hamiltonians represent fermionic orbitals. For $H_2$ in a minimal basis set, we have 2 spatial orbitals, which map to \textbf{4 spin orbitals} (2 for spin-up, 2 for spin-down). Exercise 1 used a "down-folded" 2-qubit model, whereas the automated version uses the full 4-qubit mapping (e.g., Jordan-Wigner).
 
-\textbf{4. Ansatz with Excitations}:
+\textbf{Concept spotlight: Jordan-Wigner transformation}
+The Jordan-Wigner transformation is a mapping that encodes fermionic occupation and parity into qubit states. Since fermions are anti-symmetric, swapping two particles must pick up a $-1$ phase. JW achieves this by following the \textbf{Little-Endian convention} ($Q_{n-1} \otimes \dots \otimes Q_0$), trailing creators/annihilators with a "Z-string" ($\sigma_i^{\pm} \otimes \mathtt{Z}_{i-1} \otimes \dots \otimes \mathtt{Z}_0$) that counts the parity of preceding orbitals.
+
+\textit{Example}: To create an electron in orbital $i=2$ for a 4-orbital system, we don't just apply $\sigma_2^+$. We apply $\sigma_2^+ \otimes \mathtt{Z}_1 \otimes \mathtt{Z}_0$. The $Z$ gates "sense" how many electrons were already there to determine the correct sign.
+
+\begin{center}
+    \includegraphics[width=0.7\textwidth]{images/jordan_wigner_mapping_le.png}
+    \captionof{figure}{Jordan-Wigner Map: Translating from the fermionic Fock space to the qubit Hilbert space using Little-Endian Pauli strings.}
+\end{center}
+
+\textbf{4. \textit{ansatz} with excitations.}
 \begin{lstlisting}
-@qml.qnode(dev)
+dev_4 = qml.device("default.qubit", wires=qubits)
+
+@qml.qnode(dev_4)
 def circuit(params, hf_state):
-    qml.BasisState(hf_state, wires=range(4))
+    qml.BasisState(hf_state, wires=range(qubits))
     qml.DoubleExcitation(params[0], wires=[0, 1, 2, 3])
     return qml.expval(H)
 \end{lstlisting}
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Exercise 3 -- Encoding Efficiency and Geometry}
+\section*{Exercise 3 -- Encoding efficiency and geometry}
 %-------------------------------------------------------
 
 \begin{solbox}
-\textbf{1. Angle Encoding}:
+\textbf{1. Angle encoding.}
 \begin{itemize}
     \item \textbf{Qubits}: 4 qubits (one per feature).
-    \item \textbf{State}: $\mathbf{x} = [\pi, 0, \pi, 0] \Rightarrow \ket{\psi} = \ket{1010}$ (assuming RY($\pi$) maps $\ket{0} \to \ket{1}$).
+    \item \textbf{State}: $\mathbf{x} = [\pi, 0, \pi, 0] \to \ket{\psi} = \ket{0101}$.
+    \item \textbf{Little-Endian Mapping}: Following the convention $\ket{j_3 j_2 j_1 j_0}$ where $x_1$ maps to $Q_0$:
+    \begin{center}
+    \begin{tabular}{|c|c|c|c|}
+    \hline
+    Feature & Qubit & Angle & Bit ($j_i$) \\ \hline
+    $x_1 = \pi$ & $Q_0$ & $\pi$ & $j_0 = 1$ \\ \hline
+    $x_2 = 0$ & $Q_1$ & $0$ & $j_1 = 0$ \\ \hline
+    $x_3 = \pi$ & $Q_2$ & $\pi$ & $j_2 = 1$ \\ \hline
+    $x_4 = 0$ & $Q_3$ & $0$ & $j_3 = 0$ \\ \hline
+    \end{tabular}
+    \end{center}
+    Resulting string $|j_3 j_2 j_1 j_0\rangle = |0101\rangle$.
 \end{itemize}
 
-\textbf{2. Amplitude Encoding}:
+\textbf{2. Amplitude encoding.}
 \begin{itemize}
     \item \textbf{Qubits}: $\log_2(4) = 2$ qubits.
-    \item \textbf{State}: $x_{norm} = [0.5, 0.5, 0.5, 0.5] \Rightarrow \ket{\psi} = \frac{1}{2}(\ket{00} + \ket{01} + \ket{10} + \ket{11}) = \ket{++}$.
+    \item \textbf{State}: $x = [0.5, 0.5, 0.5, 0.5] \to \ket{\psi} = \frac{1}{2}(\ket{00} + \ket{01} + \ket{10} + \ket{11}) = \ket{++}$.
+    \item \textit{Pedagogical Note}: Notice that the sum of the squares of the features is $0.5^2 \times 4 = 1$. This is because quantum state functions must be normalized. If your input vector $[1, 2, 3, 4]$ does not have a norm of 1, you must scale it first $(\mathbf{x} / ||\mathbf{x}||)$ before encoding.
 \end{itemize}
 
-\textbf{3. Geometry}:
-An \texttt{RY} rotation of $\pi/2$ maps $\ket{0}$ to $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$, which lies on the **equator** of the Bloch sphere.
+\textbf{3. Geometry.}
+An $\mathtt{RY}$ rotation of $\pi/2$ maps $\ket{0}$ to $\ket{+} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1})$. On the Bloch sphere, the North Pole is $\ket{0}$ and the South Pole is $\ket{1}$. A $\pi/2$ rotation (90 degrees) pushes the vector to the \textbf{equator}.
 
 \begin{center}
     \includegraphics[width=0.5\textwidth]{images/bloch_sphere_encoding.png}
     \captionof{figure}{Angle encoding as a rotation on the Bloch sphere.}
 \end{center}
 
-\textbf{4. Discussion}:
+\textbf{4. Discussion.}
 Periodicity means $x$ and $x + 2\pi$ are indistinguishable. Scaling to $[0, \pi]$ ensures a unique mapping of classical values to quantum states (injectivity) on the half-meridian.
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Exercise 4 -- Ansatz Expressivity}
+\section*{Exercise 4 -- \textit{Ansatz} expressivity}
 %-------------------------------------------------------
 
 \begin{solbox}
-\textbf{1. Circuit Diagram}:
-The diagram shows rotation gates followed by alternating CNOT entanglers. This structure allows the ansatz to explore a large portion of the Hilbert space.
+\textbf{1. Circuit diagram.}
+\begin{lstlisting}
+import pennylane as qml
 
-\textbf{2. Parameter Count}:
-Each \texttt{qml.Rot} gate has 3 parameters. For 3 qubits and 1 layer: $3 \times 3 \times 1 = \mathbf{9}$ parameters.
+dev = qml.device("default.qubit", wires=3)
 
-\textbf{3. Barren Plateau}:
+@qml.qnode(dev)
+def circuit(weights):
+    qml.StronglyEntanglingLayers(weights, wires=range(3))
+    return qml.expval(qml.PauliZ(0))
+
+# 1 layer, 3 qubits, 3 parameters per Rot gate
+weights = np.random.random((1, 3, 3))
+qml.draw_mpl(circuit)(weights)
+\end{lstlisting}
+
+\begin{center}
+    \includegraphics[width=0.8\textwidth]{images/hea_circuit_diagram.png}
+    \captionof{figure}{Detailed 3-qubit, 1-layer Strongly Entangling Layers circuit.}
+\end{center}
+The diagram shows rotation gates followed by alternating CNOT entanglers. This structure allows the \textit{Ansatz} to explore a large portion of the Hilbert space.
+
+\textbf{2. Parameter count.}
+Each \texttt{qml.Rot} gate is a "general rotation" taking 3 parameters ($\phi, \theta, \omega$). For 3 qubits and 1 layer: $3 \times 3 \times 1 = \mathbf{9}$ parameters.
+
+\textbf{3. Barren plateau.}
 As depth increases, the gradient vanishes exponentially, making training difficult.
+\textit{Analogy for beginners}: Imagine trying to find the bottom of a valley while blindfolded. If the landscape is a "Barren Plateau", it's like standing on a perfectly flat desert plain—no matter which way you step, the ground doesn't go up or down. You have no "gradient" to tell you where to go!
 
 \begin{center}
     \includegraphics[width=0.45\textwidth]{images/ansatz_expressivity.png}
@@ -166,42 +212,81 @@ As depth increases, the gradient vanishes exponentially, making training difficu
 \end{solbox}
 
 %-------------------------------------------------------
-\section*{Exercise 5 -- Hybrid Model Integration}
+\section*{Exercise 5 -- Hybrid model integration}
 %-------------------------------------------------------
 
 \begin{solbox}
-\textbf{1. TorchLayer Conversion}:
+\textbf{1. Model setup and TorchLayer conversion.}
 \begin{lstlisting}
+import torch
 import torch.nn as nn
 import pennylane as qml
 
+n_qubits = 4
+dev = qml.device("default.qubit", wires=n_qubits)
+
+@qml.qnode(dev)
+def qfunc(inputs, weights):
+    qml.AngleEmbedding(inputs, wires=range(n_qubits))
+    qml.BasicEntanglerLayers(weights, wires=range(n_qubits))
+    return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
+
+# 1. TorchLayer conversion
+# weight_shapes tells TorchLayer how many trainable parameters the QFunc expects.
 weight_shapes = {"weights": (2, n_qubits)}
 qlayer = qml.qnn.TorchLayer(qfunc, weight_shapes)
 \end{lstlisting}
 
-\textbf{2. HybridNet Definition}:
+\textbf{2. HybridNet definition.}
 \begin{lstlisting}
+# 2. HybridNet definition
 class HybridNet(nn.Module):
     def __init__(self):
         super().__init__()
-        self.clayer1 = nn.Linear(10, 4)
-        self.qlayer  = qlayer
-        self.clayer2 = nn.Linear(4, 2)
+        self.clayer1 = nn.Linear(10, 4) # Classical input compression
+        self.qlayer  = qlayer           # The quantum circuit
+        self.clayer2 = nn.Linear(4, 2)  # Classical output layer
         
     def forward(self, x):
         x = self.clayer1(x)
         x = self.qlayer(x)
         x = self.clayer2(x)
         return x
+
+model = HybridNet()
+print(model)
 \end{lstlisting}
 
-\textbf{3. Gradient Calculation}:
-PennyLane uses the **parameter-shift rule** to calculate exact hardware-compatible gradients by shifting gate parameters by $\pm \pi/2$.
+\textbf{3. Model summary and Visualization.}
+Printing the model gives the structural overview:
+\begin{lstlisting}
+HybridNet(
+  (clayer1): Linear(in_features=10, out_features=4, bias=True)
+  (qlayer): <Quantum Torch Layer: func=qfunc>
+  (clayer2): Linear(in_features=4, out_features=2, bias=True)
+)
+\end{lstlisting}
+
+To visualize the quantum circuit part using \texttt{matplotlib}:
+\begin{lstlisting}
+import matplotlib.pyplot as plt
+import numpy as np
+
+# Dummy inputs for drawing
+inputs = np.random.random(n_qubits)
+weights = np.random.random((2, n_qubits))
+
+qml.draw_mpl(qfunc)(inputs, weights)
+plt.show()
+\end{lstlisting}
 
 \begin{center}
-    \includegraphics[width=0.6\textwidth]{images/hybrid_qnn_model.png}
-    \captionof{figure}{Hybrid Quantum-Classical Architecture integration.}
+    \includegraphics[width=0.7\textwidth]{images/hybrid_qfunc_diagram.png}
+    \captionof{figure}{Quantum circuit component of the Hybrid Model.}
 \end{center}
+
+\textbf{4. Gradient calculation.}
+PennyLane uses the \textbf{parameter-shift rule}. Unlike classical auto-differentiation, which requires knowing internal intermediate states, the parameter-shift rule calculates gradients by running the circuit twice with small shifts ($\pm \pi/2$). This makes it compatible with both simulators and actual quantum hardware.
 \end{solbox}
 
 \end{document}

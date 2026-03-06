@@ -66,7 +66,14 @@ This quiz covers the fundamental concepts of hybrid quantum-classical computing 
 \textbf{Hybrid workflows} leverage classical neural networks to pre-process complex data (like images) into a compressed representation that current noisy, small-scale quantum devices can handle.
 \end{backgroundbox}
 
-\subsection*{Question 1 -- Encoding strategies [7 points]}
+\textbf{Convention.} The representation in quantum circuits used in this quiz follows:
+\begin{align}
+& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
+&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
+\end{align}
+Notice that qubit index 0 is at the right-most position (Little-Endian).
+
+\subsection*{Question 1 -- Encoding strategies [5 points]}
 
 Match the encoding strategy to its defining characteristic:
 \begin{enumerate}
@@ -82,14 +89,24 @@ Match the encoding strategy to its defining characteristic:
     \item[C.] Maps $N$ features into the amplitudes of $\log_2(N)$ qubits.
 \end{enumerate}
 
-\subsection*{Question 2 -- Hybrid workflow [8 points]}
+\subsection*{Question 2 -- Hybrid workflow [5 points]}
 
 In a typical \textbf{hybrid quantum-classical architecture}, what is the primary role of the classical pre-processing layer?
 \begin{enumerate}
     \item[A.] To replace the quantum computer entirely.
     \item[B.] To reduce the dimensionality of high-dimensional data (e.g., images) before quantum encoding.
     \item[C.] To measure the quantum state directly.
-    \item[D.] To calculate the exact wavefunction vector.
+    \item[D.] To calculate the exact state function vector.
+\end{enumerate}
+
+\subsection*{Question 3 -- Barren plateaus [5 points]}
+
+When training deep Quantum Neural Networks, gradients often vanish exponentially, a phenomenon known as a \textbf{Barren plateau}. Which of the following is a potential cause for this?
+\begin{enumerate}
+    \item[A.] The circuit depth is too shallow.
+    \item[B.] The ansatz is too expressive (random) for the global cost function.
+    \item[C.] The hardware has zero noise.
+    \item[D.] The learning rate is too high.
 \end{enumerate}
 
 \hrule\vspace{1em}
@@ -102,7 +119,7 @@ In a typical \textbf{hybrid quantum-classical architecture}, what is the primary
 Different encoding strategies have different \textbf{resource requirements}. \textit{Spatially efficiency} refers to the number of qubits required, while \textit{temporal efficiency} refers to the depth of the circuit (number of gate operations). Understanding these trade-offs is key to designing hardware-efficient quantum algorithms.
 \end{backgroundbox}
 
-\subsection*{Question 3 -- Qubit scaling [10 points]}
+\subsection*{Question 4 -- Qubit scaling [7 points]}
 
 You have a dataset with $N=1024$ features per sample. 
 \begin{enumerate}
@@ -111,15 +128,22 @@ You have a dataset with $N=1024$ features per sample.
     \item Which method is more "spatially efficient" (uses fewer qubits)?
 \end{enumerate}
 
-\subsection*{Question 4 -- State preparation [10 points]}
+\subsection*{Question 5 -- State preparation [7 points]}
 
 Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = \pi$ using \textbf{angle encoding} with an $\mathtt{RY}$ gate: $\ket{\psi(x)} = \mathtt{RY}(x)\ket{0}$.
 \begin{enumerate}
-    \item Write down the resulting state vector (use the formula $\mathtt{RY}(\theta)\ket{0} = \cos(\theta/2)\ket{0} + \sin(\theta/2)\ket{1}$).
+    \item Write down the resulting state vector.
     \item Where does this state land on the Bloch sphere (North Pole, South Pole, or Equator)?
 \end{enumerate}
 
-\newpage
+\subsection*{Question 6 -- Amplitude encoding calculation [6 points]}
+
+Consider the classical feature vector $\mathbf{x} = [3, 0, 0, 4]$. We wish to encode this into a quantum state $\ket{\psi}$ using \textbf{amplitude encoding}.
+\begin{enumerate}
+    \item How many qubits are required for this encoding?
+    \item Calculate the normalization factor and write down the resulting state $\ket{\psi}$ as a linear combination of computational basis states.
+\end{enumerate}
+
 %-------------------------------------------------------
 \section*{Section 3: Implementation and VQE [15 points]}
 %-------------------------------------------------------
@@ -128,15 +152,12 @@ Consider a single qubit in the initial state $\ket{0}$. We apply a feature $x = 
 The \textbf{Variational Quantum Eigensolver (VQE)} is a noise-resilient hybrid algorithm for finding the ground state energy of a physical system. It computes the expectation value $\expval{\mathtt{H}}$ on a quantum device and uses a classical optimizer to update the circuit parameters.
 \end{backgroundbox}
 
-\subsection*{Question 5 -- PennyLane syntax and debugging [7 points]}
+\subsection*{Question 7 -- PennyLane syntax and debugging [7 points]}
 
 \begin{minipage}[t]{0.65\textwidth}
 The figure to the right represents a target quantum circuit. However, the implementation provided below contains \textbf{several errors} (syntax, API usage, and logic). 
 
-\begin{enumerate}[label=\alph*., itemsep=0pt, topsep=0pt]
-    \item Identify at least three (3) errors in the code below.
-    \item Write the \textbf{entire correct code} snippet that accurately implements the circuit shown in Figure 1.
-\end{enumerate}
+Write the \textbf{entire correct code} snippet that accurately implements the circuit shown in Figure 1.
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.3\textwidth}
@@ -145,6 +166,8 @@ The figure to the right represents a target quantum circuit. However, the implem
     \includegraphics[width=\textwidth]{images/quiz_circuit_5.png}
     \captionof{figure}{Target circuit.}
 \end{minipage}
+
+\vspace{0.5cm}
 
 \begin{lstlisting}
 import pennylane as qml
@@ -163,10 +186,15 @@ def my_circuit(inputs, weights):
     return expval(PauliZ(0))
 \end{lstlisting}
 
-\subsection*{Question 6 -- VQE Hamiltonian [8 points]}
+\subsection*{Question 8 -- VQE Hamiltonian [8 points]}
 
-Write the PennyLane code to define the Hamiltonian:
+Consider the Hamiltonian:
 $$ \mathtt{H} = 0.5 \cdot \mathtt{Z}_0 + 0.5 \cdot \mathtt{Z}_1 - 2.0 \cdot (\mathtt{X}_1 \otimes \mathtt{X}_0) $$
+
+\begin{enumerate}
+    \item Write the PennyLane code to define this Hamiltonian. [4 points]
+    \item \textbf{Question}: Calculate the expectation value $\bra{00} \mathtt{H} \ket{00}$. Show your steps. [4 points]
+\end{enumerate}
 
 \vfill
 \hrule

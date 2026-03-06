@@ -43,11 +43,13 @@
 Week 3 explores the synthesis of advanced classical machine learning with quantum systems. We shift from using quantum circuits as simple classifiers to using them as components of larger physical simulations and applying classical deep learning to solve quantum many-body problems.
 
 \begin{tipbox}
-\textbf{1. Neural Quantum States (NQS).} Instead of representing a wavefunction $\Psi$ as a massive vector in Hilbert space (which scales as $2^N$), we treat it as an output of a Neural Network: $\Psi(S) = \text{NN}(S; \theta)$. Restricted Boltzmann Machines (RBM) are a common choice for this.
+\textbf{1. Neural Quantum States (NQS).} Instead of representing a state function $\Psi$ as a massive vector in Hilbert space (which scales as $2^N$), we treat it as an output of a Neural Network: $\Psi(S) = \text{NN}(S; \theta)$. Restricted Boltzmann Machines (RBM) are a common choice for this.
 
 \textbf{2. Hybrid Model Depth.} In hybrid models, we often use classical layers to pre-process high-dimensional "big data" (like images) into a lower-dimensional latent space that the quantum computer can handle.
 
 \textbf{3. QCNN.} Quantum Convolutional Neural Networks utilize weight sharing (translational invariance) and pooling (dimension reduction) to process quantum data efficiently, avoiding the Barren Plateau problem.
+
+\textbf{4. Qubit Ordering.} Consistent with the course standard, we use \textbf{Little-Endian} notation ($Q_{n-1} \otimes \dots \otimes Q_0$). Wire $i$ corresponds to qubit $Q_i$.
 \end{tipbox}
 
 \begin{labbox}
@@ -97,7 +99,7 @@ A Restricted Boltzmann Machine (RBM) used as an NQS consists of a visible layer 
 \textbf{Tasks}:
 \begin{enumerate}
     \item In the context of NQS, the state of the visible layer $\mathbf{v} = (s_1, s_2, \dots, s_N)$ corresponds to what?
-    \item The RBM "energy" function is given by $E(\mathbf{v}, \mathbf{h}) = - \sum a_i v_i - \sum b_j h_j - \sum v_i W_{ij} h_j$. How is the wavefunction coefficient $\Psi(\mathbf{v})$ calculated from this?
+    \item The RBM "energy" function is given by $E(\mathbf{v}, \mathbf{h}) = - \sum a_i v_i - \sum b_j h_j - \sum v_i W_{ij} h_j$. How is the state function coefficient $\Psi(\mathbf{v})$ calculated from this?
     \item Why is the RBM "Restricted"? (Hint: Look at the connections in the diagram).
 \end{enumerate}
 

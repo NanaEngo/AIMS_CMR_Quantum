@@ -20,7 +20,7 @@
   numberstyle=\tiny\color{gray},
 }
 
-\newtcolorbox{solbox}{colback=green!5, colframe=green!60, title=\textbf{Solution Key}, fonttitle=\bfseries}
+\newtcolorbox{solbox}{colback=blue!5, colframe=blue!60, title=\textbf{Solution key}, fonttitle=\bfseries}
 
 \title{\textbf{AIMS Quantum Machine Learning - Mid-Course Quiz}\\[0.4em]
 \large Hybrid models and data encoding - SOLUTIONS\\[0.2em]
@@ -35,11 +35,17 @@
 
 \hrule\vspace{1em}
 
-%-------------------------------------------------------
+\textbf{Convention.} The representation in quantum circuits used in this quiz follows:
+\begin{align}
+& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
+&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
+\end{align}
+Notice that qubit index 0 is at the right-most position (Little-Endian).
+
 \section*{Section 1: Conceptual foundations [15 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 1 -- Encoding strategies [7 points]}
+\subsection*{Question 1 -- Encoding strategies [5 points]}
 \begin{solbox}
 \begin{enumerate}
     \item \textbf{Angle encoding} $\to$ \textbf{B} (Rotations)
@@ -48,29 +54,46 @@
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 2 -- Hybrid workflow [8 points]}
+\subsection*{Question 2 -- Hybrid workflow [5 points]}
 \begin{solbox}
 \textbf{Answer: B.} The role of classical pre-processing is primarily to reduce the dimensionality of data so it fits on limited NISQ hardware.
+\end{solbox}
+
+\subsection*{Question 3 -- Barren plateaus [5 points]}
+\begin{solbox}
+\textbf{Answer: B.} The phenomenon of Barren Plateaus is often caused by an ansatz that is too expressive (approaching a 2-design) or when using global cost functions, leading to exponentially vanishing gradients.
 \end{solbox}
 
 %-------------------------------------------------------
 \section*{Section 2: Calculations and scaling [20 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 3 -- Qubit scaling [10 points]}
+\subsection*{Question 4 -- Qubit scaling [7 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{Angle encoding}: 1024 qubits (1 per feature). [3.5 pts]
-    \item \textbf{Amplitude encoding}: $\log_2(1024) = 10$ qubits. [3.5 pts]
-    \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [3 pts]
+    \item \textbf{Angle encoding}: 1024 qubits (1 per feature). [2.5 pts]
+    \item \textbf{Amplitude encoding}: $\log_2(1024) = 10$ qubits. [2.5 pts]
+    \item \textbf{Method}: Amplitude encoding is significantly more spatially efficient. [2 pts]
 \end{enumerate}
 \end{solbox}
 
-\subsection*{Question 4 -- State preparation [10 points]}
+\subsection*{Question 5 -- State preparation [7 points]}
 \begin{solbox}
 \begin{enumerate}
-    \item \textbf{State vector}: $\mathtt{RY}(\pi)\ket{0} = \cos(\pi/2)\ket{0} + \sin(\pi/2)\ket{1} = 0\ket{0} + 1\ket{1} = \ket{1}$. [5 pts]
-    \item \textbf{Bloch Sphere}: The state $\ket{1}$ is on the \textbf{South Pole}. [5 pts]
+    \item \textbf{State vector}: $\mathtt{RY}(\pi)\ket{0} = \cos(\pi/2)\ket{0} + \sin(\pi/2)\ket{1} = 0\ket{0} + 1\ket{1} = \ket{1}$. [3.5 pts]
+    \item \textbf{Bloch Sphere}: The state $\ket{1}$ is on the \textbf{South Pole}. [3.5 pts]
+\end{enumerate}
+\end{solbox}
+
+\subsection*{Question 6 -- Amplitude encoding calculation [6 points]}
+\begin{solbox}
+\begin{enumerate}
+    \item \textbf{Qubits}: For a 4D vector, we need $\log_2(4) = 2$ qubits. [2 pts]
+    \item \textbf{Calculation}:
+    \begin{itemize}
+        \item Norm $\|\mathbf{x}\| = \sqrt{3^2 + 0^2 + 0^2 + 4^2} = \sqrt{9 + 16} = 5$. [2 pts]
+        \item State $\ket{\psi}$ = $\frac{3}{5}\ket{00} + \frac{0}{5}\ket{01} + \frac{0}{5}\ket{10} + \frac{4}{5}\ket{11} = \frac{3}{5}\ket{00} + \frac{4}{5}\ket{11}$. [2 pts]
+    \end{itemize}
 \end{enumerate}
 \end{solbox}
 
@@ -78,7 +101,7 @@
 \section*{Section 3: Implementation and VQE [15 points]}
 %-------------------------------------------------------
 
-\subsection*{Question 5 -- PennyLane syntax and debugging [7 points]}
+\subsection*{Question 7 -- PennyLane syntax and debugging [7 points]}
 \begin{solbox}
 \textbf{Errors identified}:
 \begin{enumerate}
@@ -107,11 +130,19 @@ def my_circuit(inputs, weights):
 \end{lstlisting}
 \end{solbox}
 
-\subsection*{Question 6 -- VQE Hamiltonian [8 points]}
+\subsection*{Question 8 -- VQE Hamiltonian [8 points]}
 \begin{solbox}
+\begin{enumerate}
+    \item \textbf{PennyLane code} [4 pts]:
 \begin{lstlisting}
 H = 0.5 * qml.PauliZ(0) + 0.5 * qml.PauliZ(1) - 2.0 * (qml.PauliX(1) @ qml.PauliX(0))
 \end{lstlisting}
+    \item \textbf{Expectation value} [4 pts]:
+    $\bra{00} \mathtt{H} \ket{00} = 0.5\bra{00}\mathtt{Z}_0\ket{00} + 0.5\bra{00}\mathtt{Z}_1\ket{00} - 2.0\bra{00}\mathtt{X}_1\mathtt{X}_0\ket{00}$.
+    Since $\ket{0}$ is an eigenstate of $\mathtt{Z}$ with eigenvalue $+1$: $0.5(1) + 0.5(1) = 1.0$.
+    Since $\mathtt{X}_1\mathtt{X}_0\ket{00} = \ket{11}$, the overlap $\bra{00}\ket{11} = 0$.
+    \textbf{Result} = $1.0 + 0 = 1.0$.
+\end{enumerate}
 \end{solbox}
 
 \end{document}
