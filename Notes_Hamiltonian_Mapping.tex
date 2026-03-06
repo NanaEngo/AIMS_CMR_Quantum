@@ -2,14 +2,9 @@
 
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[french]{babel}
-\usepackage{amsmath, amssymb, amsfonts}
-\usepackage{physics}
-\usepackage{graphicx}
-\usepackage{hyperref}
-\usepackage{geometry}
-\usepackage{listings}
-\usepackage{xcolor}
+\usepackage[english]{babel}
+\usepackage{amsmath, amssymb, amsfonts, physics, graphicx, xcolor, listings, hyperref, geometry}
+\usepackage[skins,breakable]{tcolorbox}
 
 \geometry{
     a4paper,
@@ -44,10 +39,31 @@
 }
 \lstset{style=mystyle}
 
+% TColorBox Styles
+\newtcolorbox{conceptbox}[1]{
+    colback=blue!5!white,
+    colframe=blue!75!black,
+    fonttitle=\bfseries,
+    title=#1,
+    breakable,
+    enhanced,
+    boxrule=1pt,
+    drop fuzzy shadow
+}
+
+\newtcolorbox{formulabox}[1]{
+    colback=red!5!white,
+    colframe=red!75!black,
+    fonttitle=\bfseries,
+    title=#1,
+    boxrule=1pt,
+    drop fuzzy shadow
+}
+
 \newcommand{\br}{\mathbf{r}}  
 \newcommand{\ad}{a^\dagger}  
 
-\title{\textbf{Introduction aux Mappings Hamiltoniens en Informatique Quantique}\\ \Large De la Première Quantification aux Qubits}
+\title{\textbf{Introduction to Hamiltonian Mappings in Quantum Computing}\\ \Large From First Quantization to Qubits}
 \author{AIMS QML 2026 Tutorial Notes}
 \date{\today}
 
@@ -57,120 +73,206 @@
 \tableofcontents
 \newpage
 
-\section{Structure électronique et Hamiltonien Fermionique}
+\section{Electronic Structure and Fermionic Hamiltonians}
 
-Cette première section introduit les bases de la chimie quantique, expliquant comment l'Hamiltonien d'une molécule est décrit d'abord en première quantification continue, puis transféré dans un espace discret via des bases chimiques, et enfin converti en représentation de seconde quantification (opérateurs fermioniques).
+This first section introduces the fundamentals of quantum chemistry, explaining how the Hamiltonian of a molecule is first described in continuous first quantization, then transferred into a discrete space via chemical bases, and finally converted into the second quantization representation (fermionic operators).
 
-\subsection{Structure électronique des molécules en première quantification}
+\subsection{Electronic Structure of Molecules in First Quantization}
 
-\subsubsection{Hamiltonien d'une molécule}
-L'Hamiltonien d'une molécule constituée de $K$ noyaux et $N$ électrons est donné par :
+\subsubsection{Molecular Hamiltonian}
+
+\begin{formulabox}{Molecular Hamiltonian}
+The Hamiltonian of a molecule consisting of $K$ nuclei and $N$ electrons is given by:
 \begin{equation}
-\mathtt{H}=\mathtt{T}_e+\mathtt{T}_n+\mathtt{U}_{en}+\mathtt{U}_{ee}+\mathtt{U}_{nn}
+\mathtt{H}=\mathtt{T}_e+\mathtt{T}_n+\mathtt{U}_{en}+\mathtt{U}_{ee}+\mathtt{U}_{nn} ,
 \end{equation}
-où:
+where:
 \begin{itemize}
-\item $\mathtt{T}_e= -\sum_i\frac{\hbar^2}{2m_e}\nabla^2_i$ est l'énergie cinétique électronique.
-\item $\mathtt{T}_n=-\sum_I\frac{\hbar^2}{2M_I}\nabla^2_I$ est l'énergie cinétique nucléaire.
-\item $\mathtt{U}_{en}= -\sum_{i,I}\frac{e^2}{4\pi\epsilon_0}\frac{Z_I}{|\mathbf{r}_i-\mathbf{R}_I|}$ est la répulsion coulombienne électrons/noyaux.
-\item $\mathtt{U}_{ee}=+\frac{1}{2}\sum_{i\neq j}\frac{e^2}{4\pi\epsilon_0}\frac{1}{|\mathbf{r}_i-\mathbf{r}_j|}$ est la répulsion coulombienne entre les électrons.
-\item $\mathtt{U}_{nn}=+\frac{1}{2}\sum_{I\neq J}\frac{e^2}{4\pi\epsilon_0}\frac{Z_IZ_J}{|\mathbf{R}_I-\mathbf{R}_J|}$ est la répulsion coulombienne entre les noyaux.
+\item $\mathtt{T}_e= -\sum_i\frac{\hbar^2}{2m_e}\nabla^2_i$ is the electronic kinetic energy.
+\item $\mathtt{T}_n=-\sum_I\frac{\hbar^2}{2M_I}\nabla^2_I$ is the nuclear kinetic energy.
+\item $\mathtt{U}_{en}= -\sum_{i,I}\frac{e^2}{4\pi\epsilon_0}\frac{Z_I}{|\mathbf{r}_i-\mathbf{R}_I|}$ is the Coulomb repulsion between electrons and nuclei.
+\item $\mathtt{U}_{ee}=+\frac{1}{2}\sum_{i\neq j}\frac{e^2}{4\pi\epsilon_0}\frac{1}{|\mathbf{r}_i-\mathbf{r}_j|}$ is the Coulomb repulsion between electrons.
+\item $\mathtt{U}_{nn}=+\frac{1}{2}\sum_{I\neq J}\frac{e^2}{4\pi\epsilon_0}\frac{Z_IZ_J}{|\mathbf{R}_I-\mathbf{R}_J|}$ is the Coulomb repulsion between nuclei.
 \end{itemize}
+\end{formulabox}
 
-En travaillant en unités atomiques (longueur $a_0 = 1$ Bohr, masse $m_e$, énergie 1 Hartree), cet Hamiltonien se simplifie.
+Working in atomic units (length $a_0 = 1$ Bohr, mass $m_e$, energy 1 Hartree) simplifies this Hamiltonian significantly.
 
-\subsubsection{Approximation de Born-Oppenheimer}
-Comme la masse des noyaux est bien plus grande que celle des électrons ($M' \sim 10^3$), nous appliquons l'\textbf{approximation de Born-Oppenheimer}. Nous traitons les noyaux comme des charges ponctuelles fixes. L'énergie cinétique nucléaire $\mathtt{T}_n$ est négligée, et la répulsion nucléaire $\mathtt{U}_{nn}(\mathbf{R})$ devient une constante. L'Hamiltonien électronique, paramétré par la position des noyaux $\mathbf{R}$, s'écrit:
+\subsubsection{Born-Oppenheimer approximation}
+
+\begin{conceptbox}{Born-Oppenheimer Approximation}
+Since the mass of nuclei is much larger than that of electrons ($M' \sim 10^3$), we apply the Born-Oppenheimer Approximation. We treat nuclei as fixed point charges. The nuclear kinetic energy $\mathtt{T}_n$ is neglected, and the nuclear repulsion $\mathtt{U}_{nn}(\mathbf{R})$ becomes a constant. 
+
+The electronic Hamiltonian, parameterized by the nuclear positions $\mathbf{R}$, is written as:
 \begin{equation}
-\mathtt{H}(\mathbf{R}) = \mathtt{U}_{nn}+\underset{\text{1-corps}}{\sum_i h(i)} + \underset{\text{2-corps}}{\sum_{i\ne j}v(i, j)}
+\mathtt{H}(\mathbf{R}) = \mathtt{U}_{nn}+\underset{\text{1-body}}{\sum_i h(i)} + \underset{\text{2-body}}{\sum_{i\ne j}v(i, j)} .
 \end{equation}
+\end{conceptbox}
 
-\subsubsection{Déterminant de Slater}
-Pour satisfaire le principe d'exclusion de Pauli, la fonction d'onde à $N$ électrons doit être anti-symétrique lors de l'échange de deux particules. Cela est représenté de manière compacte par un \textbf{Déterminant de Slater} :
+\subsubsection{Slater determinant}
+To satisfy the Pauli exclusion principle, the $N$-electron wavefunction must be antisymmetric under the exchange of any two particles. This is compactly represented by a \textbf{Slater Determinant}.
+
+\begin{formulabox}{Slater determinant}
 \begin{equation}
-|\phi_{M-1},\dots, \phi_0 \rangle =   \frac{1}{\sqrt{N!}}
+\ket{\phi_{M-1},\dots, \phi_0} =   \frac{1}{\sqrt{N!}}
 \begin{vmatrix} \phi_0(\br_0) & \cdots & \phi_{M-1}(\br_0) \\
       \vdots & \ddots & \vdots \\
       \phi_0(\br_{N-1})  & \cdots & \phi_{M-1}(\br_{N-1})
-\end{vmatrix}
+\end{vmatrix} .
 \end{equation}
-L'échange de deux électrons équivaut à échanger deux lignes du déterminant, changeant ainsi son signe.
+Exchanging two electrons is mathematically equivalent to swapping two rows of the determinant, inherently changing its sign.
+\end{formulabox}
 
-\subsection{Bases chimiques}
-Pour approcher les orbitales moléculaires sur un ordinateur, nous utilisons une base de fonctions définies mathématiquement : la Combinaison Linéaire d'Orbitales Atomiques (LCAO). Les deux approches courantes sont :
+\subsection{Chemical basis sets}
+To approximate molecular orbitals on a computer, we use a basis set of mathematically defined functions: the Linear Combination of Atomic Orbitals (LCAO). The two standard approaches are:
+
+\begin{conceptbox}{Chemical basis sets}
 \begin{itemize}
-    \item \textbf{STO (Slater-Type Orbitals)} : Reproduisent bien la décroissance exponentielle ($e^{-\zeta r}$) de la fonction d'onde près du noyau, mais rendent les intégrales complexes à calculer.
-    \item \textbf{GTO (Gaussian-Type Orbitals)} : Utilisent des fonctions de la forme $e^{-\alpha r^2}$. Les calculs intégraux sur les Gaussiennes sont analytiquement simples. En pratique, on utilise la méthode \textbf{STO-nG}, où on approxime une orbitale de Slater par une somme de $n$ fonctions Gaussiennes.
+    \item \textbf{STO (Slater-Type Orbitals)}: These closely match the exponential decay ($e^{-\zeta r}$) of the wavefunction near the nucleus, but multi-center integrals are mathematically challenging to compute.
+    \item \textbf{GTO (Gaussian-Type Orbitals)}: These use functions of the form $e^{-\alpha r^2}$. Integral calculations over Gaussians are analytically straightforward. In practice, we use the \textbf{STO-$n$G} method, approximating one Slater orbital with a linear combination of $n$ Gaussian functions.
 \end{itemize}
+\end{conceptbox}
 
-\subsection{Construction d'un opérateur Hamiltonien Fermionique}
+\subsection{Constructing a fermionic Hamiltonian}
 
-\subsubsection{Génération des intégrales moléculaires et 2\textsuperscript{ème} Quantification}
-En \textbf{seconde quantification}, au lieu de se demander "Quel électron est dans quel état spatial ?", on décrit le système par le \textbf{nombre d'occupation} des orbitales : $|f_{M-1},\dots, f_0\rangle$ où $f_i \in \{0, 1\}$ indique si l'orbitale de spin $i$ est vide ou occupée par un électron.
+\subsubsection{Molecular integrals and second quantization}
 
-Par conséquent, les opérateurs fermioniques sont introduits :
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.6\textwidth]{Week2/images/bloch_sphere_encoding.png}
+    \caption{Visualizing the encoding of occupied/unoccupied states in the second quantization framework.}
+    \label{fig:bloch_encoding}
+\end{figure}
+
+In \textbf{second quantization}, instead of tracking "Which electron is in which spatial state?", we describe the system strictly by the \textbf{occupation number} of the orbitals: $\ket{f_{M-1},\dots, f_0}$ where $f_i \in \{0, 1\}$ indicates whether spin-orbital $i$ is empty or occupied by an electron.
+
+\begin{conceptbox}{Fermionic operators}
+Fermionic creation and annihilation operators are introduced:
 \begin{itemize}
-    \item $\ad_p$ : \textbf{opérateur de création}, ajoute un électron dans l'orbitale $p$.
-    \item $a_q$ : \textbf{opérateur d'annihilation}, retire un électron de l'orbitale $q$.
+    \item $\ad_p$ : \textbf{Creation operator}, adds an electron to orbital $p$.
+    \item $a_q$ : \textbf{Annihilation operator}, removes an electron from orbital $q$.
 \end{itemize}
-Ces opérateurs respectent le principe d'anti-symétrie par leurs règles d'anti-commutation :
+These operators respect the anti-symmetry principle via their anti-commutation relations:
 \begin{equation}
-\{a_p,\ad_q\} = a_p\ad_q + \ad_q a_p = \delta_{pq}, \quad \{a_p, a_q \} = \{\ad_p, \ad_q\} = 0
+\{a_p,\ad_q\} = a_p\ad_q + \ad_q a_p = \delta_{pq}, \quad \{a_p, a_q \} = \{\ad_p, \ad_q\} = 0 .
 \end{equation}
+\end{conceptbox}
 
-L'Hamiltonien moléculaire s'écrit alors formellement dans l'espace fockien comme la somme des interactions à 1-corps et 2-corps :
+\begin{formulabox}{Second quantization electronic Hamiltonian}
+The molecular Hamiltonian is formally written in the Fock space as the sum of 1-body and 2-body interactions:
 \begin{equation}
-\mathtt{H}_{elec}=\sum_{pq} h_{pq} \ad_p a_q + \frac{1}{2} \sum_{pqrs} h_{pqrs} \ad_p \ad_q a_r a_s
+\mathtt{H}_{elec}=\sum_{pq} h_{pq} \ad_p a_q + \frac{1}{2} \sum_{pqrs} h_{pqrs} \ad_p \ad_q a_r a_s ,
 \end{equation}
-où:
+where:
 \begin{itemize}
-    \item $\ad_p a_q$ décrit le saut ou l'excitation d'un électron de l'orbitale $q$ vers l'orbitale $p$.
-    \item $h_{pq}$ et $h_{pqrs}$ sont les \textbf{intégrales électroniques à 1 et 2 corps} pré-calculées par des méthodes classiques comme Hartree-Fock.
+    \item $\ad_p a_q$ describes the hopping or excitation of an electron from orbital $q$ to orbital $p$.
+    \item $h_{pq}$ and $h_{pqrs}$ are the \textbf{1-body and 2-body electronic integrals} pre-calculated by classical methods like Hartree-Fock.
 \end{itemize}
+\end{formulabox}
 
-L'avantage majeur de la seconde quantification est que la \textbf{propriété d'anti-symétrie (fermionique) est automatiquement gérée par l'algèbre des opérateurs $\ad$ et $a$}, sans que nous ayons besoin d'utiliser formellement d'énormes déterminants de Slater à chaque étape.
+The major advantage of second quantization is that the \textbf{anti-symmetry (fermionic) property is automatically handled by the algebra of the operators $\ad$ and $a$}, negating the need to manually manipulate massive Slater determinants at every step.
 
-\end{document}
+\section{Fermion-to-qubit mappings}
 
-\section{Correspondance (Mapping) Fermion-Qubit}
+On a quantum computer, information is stored in distinguishable qubits (not fermions). Therefore, we must encode each creation operator $\ad_k$ and annihilation operator $a_k$ using combinations of \textbf{Pauli matrices} ($\mathtt{X}, \mathtt{Y}, \mathtt{Z}, \mathbb{I}$).
 
-Sur un ordinateur quantique, l'information est stockée dans des qubits (et non des fermions). Ainsi, nous devons encoder chaque opérateur de création $\ad_k$ et d'annihilation $a_k$ par des combinaisons de \textbf{matrices de Pauli} ($\mathtt{X}, \mathtt{Y}, \mathtt{Z}, \mathbb{I}$).
+\subsection{Fundamental principles: Qubit ladder operators}
 
-\subsection{Principes fondamentaux : Opérateurs d'échelle qubit}
-Localement, sur un seul qubit, nous définissons des opérateurs qui rappellent les comportements fermioniques :
+\begin{conceptbox}{Qubit ladder operators}
+Locally, on a single qubit, we define operators that mimic fermionic behaviors:
 \begin{align}
-\mathtt{Q}^- &= \frac{1}{2}(\mathtt{X} + i\mathtt{Y}) = |1\rangle\langle0| \quad \text{(Annihilation)} \\
-\mathtt{Q}^+ &= \frac{1}{2}(\mathtt{X} - i\mathtt{Y}) = |0\rangle\langle1| \quad \text{(Création)}
+\mathtt{Q}^- &= \frac{1}{2}(\mathtt{X} + i\mathtt{Y}) = \dyad{1}{0} , \quad \text{(Annihilation)} \\
+\mathtt{Q}^+ &= \frac{1}{2}(\mathtt{X} - i\mathtt{Y}) = \dyad{0}{1} . \quad \text{(Creation)}
 \end{align}
-Cependant, l'anti-commutation exigée par la nature fermionique nécessite que les opérateurs agissant sur des qubits lointains soient "intriqués" par des chaînes d'opérateurs de Pauli $\mathtt{Z}$. C'est le rôle des \textbf{transformations} suivantes.
+\end{conceptbox}
 
-\subsection{Transformation de Jordan-Wigner (JWT)}
-La transformation de Jordan-Wigner est la plus directe. Elle attribue l'état d'occupation de la spin-orbite $k$ à l'état du qubit $q_k$ ($q_k \in \{0, 1\}$).
-Pour préserver l'anti-symétrie, chaque création ou annihilation est multipliée par une \textbf{chaîne de Jordan-Wigner} mesurant la parité de tous les qubits précédents :
+However, the anti-commutation required by fermionic nature demands that operators acting on distant qubits be "entangled" by parity strings of Pauli $\mathtt{Z}$ operators. This is the role of the following \textbf{mappings}.
+
+\subsection{Jordan-Wigner Transformation (JWT)}
+
+The Jordan-Wigner transformation is the most intuitive. It assigns the occupation state of spin-orbital $k$ directly to the state of qubit $q_k$ ($q_k \in \{0, 1\}$).
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=0.7\textwidth]{Week2/images/jw_mapping.png}
+    \caption{Schematic of the Jordan-Wigner mapping storing occupation numbers directly in qubits.}
+    \label{fig:jw_mapping}
+\end{figure}
+
+\begin{formulabox}{Jordan-Wigner Transformation}
+To preserve anti-symmetry, each creation or annihilation is multiplied by a \textbf{Jordan-Wigner string} measuring the parity of all preceding qubits:
 \begin{equation}
-\ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j
+\ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j ,
 \end{equation}
 \begin{equation}
-a_k \mapsto \mathtt{Q}^-_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k + i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j
+\ad_k \mapsto \mathtt{Q}^+_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k - i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j ,
 \end{equation}
-\textbf{Avantage} : Simple à comprendre et stocke exactement 1 occupation par qubit.
-\textbf{Inconvénient} : Le coût (en profondeur de circuit) de la chaîne $\mathtt{Z}$ est proportionnel à $\mathcal{O}(M)$, le nombre de qubits total.
-
-\subsection{Transformation de Parité}
-La transformation de Parité adopte une approche opposée à la JWT : au lieu de stocker l'occupation dans le qubit $k$, chaque qubit $k$ stocke la \textbf{parité cumulée} des occupations de l'orbitale $0$ jusqu'à l'orbitale $k$.
 \begin{equation}
-p_k = \sum_{j=0}^k q_j \pmod{2}
+a_k \mapsto \mathtt{Q}^-_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k + i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j .
 \end{equation}
-Ce mapping possède un avantage fondamental en chimie quantique : puisqu'il encode la parité totale, \textbf{l'information des électrons (spin up et spin down) devient redondante}. La transformation de parité permet donc de \textbf{réduire la simulation de 2 qubits} dans les problèmes conservant le nombre de particules.
+\end{formulabox}
 
-\subsection{Transformation de Bravyi-Kitaev (BKT)}
-La transformation de Bravyi-Kitaev (BKT) trouve un compromis mathématique élégant entre la localisation de Jordan-Wigner et la non-localisation de la Parité. 
-Elle utilise une structure arborescente (Binary Fenwick Tree) de sorte qu'un qubit ne stocke que des sommes partielles de sous-ensembles d'orbitales.
+\textbf{Example:} Let us map the operators for a 4-qubit system. Since $\mathtt{Z}_k^2 = \mathbb{I}_k$, we find:
+\begin{itemize}
+    \item $a_0 \mapsto \mathtt{Q}^-_0 = \frac{1}{2}(\mathtt{X}_0 + i\mathtt{Y}_0)$
+    \item $a_1 \mapsto \mathtt{Q}^-_1 \mathtt{Z}_0 = \frac{1}{2}(\mathtt{X}_1 + i\mathtt{Y}_1)\mathtt{Z}_0$
+    \item $a_2 \mapsto \mathtt{Q}^-_2 \mathtt{Z}_1 \mathtt{Z}_0 = \frac{1}{2}(\mathtt{X}_2 + i\mathtt{Y}_2)\mathtt{Z}_1\mathtt{Z}_0$
+    \item $a_3 \mapsto \mathtt{Q}^-_3 \mathtt{Z}_2 \mathtt{Z}_1 \mathtt{Z}_0 = \frac{1}{2}(\mathtt{X}_3 + i\mathtt{Y}_3)\mathtt{Z}_2\mathtt{Z}_1\mathtt{Z}_0$
+\end{itemize}
 
-Le coût d'implémentation (longueur des chaînes de Pauli $\mathcal{Z}$) passe drastiquement de $\mathcal{O}(M)$ à $\mathcal{O}(\log_2 M)$. Cela permet un codage \textbf{extrêmement économique} pour les ordinateurs quantiques limités par le niveau de bruit. 
-Toutefois, cette méthode ne s'applique aisément que lorsque le nombre de spin-orbitales $M$ est une puissance de 2.
+\begin{conceptbox}{JWT: Pros and Cons}
+\textbf{Advantage}: Simple to comprehend and stores exactly 1 occupation per qubit. \\
+\textbf{Disadvantage}: The cost (in circuit depth) of the parity $\mathtt{Z}$ string scales proportionally with $\mathcal{O}(M)$, where $M$ is the total number of qubits.
+\end{conceptbox}
 
-\subsection{Réductions de Qubits Avancées : $Z_2$ Symmetries}
-Des réductions supplémentaires peuvent être effectuées sur l'Hamiltonien transformé final (Pauli). En identifiant analytiquement les symétries dites $Z_2$ de l'Hamiltonien — telles que la conservation de la charge de spin ($S_z$) —, nous pouvons retirer des qubits redondants supplémentaires avec des mappers avancés (`TaperedQubitMapper` dans Qiskit), simplifiant grandement le coût du VQE.
+\subsection{Parity Transformation}
+
+\begin{formulabox}{Parity Transformation}
+The Parity transformation adopts an opposite approach to JWT: instead of storing the occupation in qubit $k$, each qubit $k$ stores the \textbf{cumulative parity} of the occupations from orbital $0$ up to orbital $k$.
+\begin{equation}
+p_k = \sum_{j=0}^k q_j \pmod{2} .
+\end{equation}
+\end{formulabox}
+
+\textbf{Example:} Consider a state where the occupations are $\ket{1, 0, 1, 0}$.
+\begin{itemize}
+    \item Orbitals $q_0 = 0$, $q_1 = 1$, $q_2 = 0$, $q_3 = 1$.
+    \item For the parity basis:
+    \begin{itemize}
+        \item $p_0 = q_0 = 0$
+        \item $p_1 = q_0 + q_1 \equiv 1 \pmod 2$
+        \item $p_2 = q_0 + q_1 + q_2 \equiv 1 \pmod 2$
+        \item $p_3 = q_0 + q_1 + q_2 + q_3 \equiv 0 \pmod 2$
+    \end{itemize}
+\end{itemize}
+The parity-encoded state is thus $\ket{0, 1, 1, 0}$. Notice how the parity representation flips whenever an occupied orbital is encountered.
+
+This mapping holds a fundamental advantage in quantum chemistry: since it encodes the total parity, \textbf{the information regarding the total number of electrons (spin up and spin down) becomes redundant}. The parity transformation therefore allows us to \textbf{taper off 2 qubits} in problems that conserve the particle number.
+
+\subsection{Bravyi-Kitaev Transformation (BKT)}
+
+\begin{conceptbox}{Bravyi-Kitaev Transformation}
+The Bravyi-Kitaev mapping (BKT) strikes an elegant mathematical compromise between the locality of Jordan-Wigner and the non-locality of Parity. 
+It utilizes a tree structure (Binary Fenwick Tree) so that a given qubit only stores partial sums of subsets of orbitals.
+
+The implementation cost (the length of the Pauli $\mathtt{Z}$ strings) drops drastically from $\mathcal{O}(M)$ to $\mathcal{O}(\log_2 M)$. This enables highly \textbf{economical operator encodings} for near-term noise-limited quantum computers. \\
+\textit{Limitation}: This method is most naturally applied when the number of spin-orbitals $M$ is a power of 2.
+\end{conceptbox}
+
+\textbf{Example:} The mapping matrix for $M=4$ orbitals is a binary tree structure:
+\begin{equation}
+\mathtt{B}_4 = \left(\begin{array}{cc|cc}
+    1 & 1 & 1 & 1 \\
+    0 & 1 & 0 & 0 \\\hline
+    0 & 0 & 1 & 1 \\
+    0 & 0 & 0 & 1 
+\end{array}\right)
+\end{equation}
+For an occupation state $\ket{1, 0, 1, 0}$, the BKT encoded qubit state is calculated by multiplying $\mathtt{B}_4$ with the occupation vector (modulo 2).
+The resulting encoded state becomes $\ket{0, 1, 1, 0}$, where qubit 0 stores the parity of the entire register, while others store localized subset parities.
+
+\subsection{Advanced Qubit Reductions: $Z_2$ Symmetries}
+
+Further reductions can be performed on the final transformed (Pauli) Hamiltonian. By analytically identifying the so-called $Z_2$ symmetries of the Hamiltonian—such as the conservation of spin charge ($S_z$)—we can taper off additional redundant qubits using advanced mappers (e.g., \texttt{TaperedQubitMapper} in Qiskit), vastly simplifying the cost of performing VQE.
 
 \end{document}
