@@ -70,8 +70,6 @@
 \begin{document}
 
 \maketitle
-\tableofcontents
-\newpage
 
 \section{Electronic Structure and Fermionic Hamiltonians}
 
@@ -318,13 +316,19 @@ For an occupation state $\ket{1, 0, 1, 0}$, the BKT encoded qubit state is calcu
 The resulting encoded state becomes $\ket{0, 1, 1, 0}$, where qubit 0 stores the parity of the entire register, while others store localized subset parities.
 
 Because it relies on this tree structure, the mapping translates creation/annihilation operators into Pauli strings of length $\mathcal{O}(\log_2 M)$ as opposed to $\mathcal{O}(M)$ for JWT.
-\textbf{Example:} For $M=4$, mapping the annihilation operators yields:
-\begin{itemize}
-    \item $a_0 \mapsto \frac{1}{2}(\mathtt{X}_0 + i\mathtt{Y}_0)$
-    \item $a_1 \mapsto \frac{1}{2}(\mathtt{X}_1\mathtt{Z}_0 + i\mathtt{Y}_1)$
-    \item $a_2 \mapsto \frac{1}{2}(\mathtt{X}_2\mathtt{Z}_1 + i\mathtt{Y}_2\mathtt{Z}_1)$
-    \item $a_3 \mapsto \frac{1}{2}(\mathtt{X}_3\mathtt{Z}_2\mathtt{Z}_1 - i\mathtt{Y}_3)$
-\end{itemize}
+\textbf{Example:} For $M=4$ spin-orbitals, the annihilation operators map as follows:
+\begin{table}[h!]
+\centering
+\begin{tabular}{c|l}
+\textbf{Fermion} & \textbf{Bravyi-Kitaev Qubit Representation} \\ \hline
+$a_0$ & $\frac{1}{2}(\mathtt{X}_0 + i\mathtt{Y}_0) \mathtt{Z}_1 \mathtt{Z}_3$ \\
+$a_1$ & $\frac{1}{2}(\mathtt{X}_1\mathtt{Z}_0 + i\mathtt{Y}_1) \mathtt{Z}_3$ \\
+$a_2$ & $\frac{1}{2}(\mathtt{X}_2\mathtt{Z}_1 + i\mathtt{Y}_2\mathtt{Z}_1) \mathtt{Z}_3$ \\
+$a_3$ & $\frac{1}{2}(\mathtt{X}_3\mathtt{Z}_2\mathtt{Z}_1 \mathtt{Z}_0 - i\mathtt{Y}_3)$ \\ \hline
+\end{tabular}
+\end{table}
+
+This logarithmic scaling makes BKT superior for larger systems where the $\mathtt{Z}$-string overhead of Jordan-Wigner becomes prohibitive for shallow-depth quantum circuits.
 
 \subsection{Advanced Qubit Reductions: $Z_2$ Symmetries}
 
@@ -351,6 +355,45 @@ Number of items in the JWM Z2 Pauli list: 3
 -1.041093141516624 * I
 - 0.7958748496863585 * Z
 + 0.18093119978423122 * X
+\end{lstlisting}
+
+\section{Scaling Up: Larger Molecules and Active Spaces}
+
+As we move from $H_2$ (4 spin-orbitals) to larger molecules like $LiH$ (12 spin-orbitals) or $H_2O$ (14 spin-orbitals), the number of required qubits increases significantly. This necessitates advanced techniques to reduce the problem size.
+
+\subsection{Example: Lithium Hydride ($LiH$)}
+For $LiH$, we define the driver with a larger basis and longer bond length:
+\begin{lstlisting}[language=Python]
+LiH_driver = PySCFDriver(
+    atom="Li 0 0 0; H 0 0 1.5474",
+    basis="sto3g",
+    charge=0,
+    spin=0,
+    unit=DistanceUnit.ANGSTROM,
+)
+LiH_problem = LiH_driver.run()
+# This problem would naturally require 12 qubits (6 spatial orbitals * 2 spins)
+\end{lstlisting}
+
+\subsection{Active Space Reduction}
+\begin{conceptbox}{Active Space Theory}
+To simulate larger systems, we partition the molecular orbitals into three sets:
+\begin{enumerate}
+    \item \textbf{Core Orbitals}: Doubly occupied (e.g., $1s$ electrons of Oxygen in $H_2O$). These are treated as a constant energy shift.
+    \item \textbf{Active Orbitals}: The primary focus of the simulation. Electrons can move freely between these.
+    \item \textbf{Virtual Orbitals}: Unoccupied high-energy states which are neglected.
+\end{enumerate}
+\end{conceptbox}
+
+By focusing only on the "valence" electrons in the active space, we can simulate complex molecules like Water ($H_2O$) using fewer qubits.
+\begin{lstlisting}[language=Python]
+from qiskit_nature.second_q.transformers import ActiveSpaceTransformer
+
+# Define a transformer for H2O: 2 active electrons in 2 active spatial orbitals
+transformer = ActiveSpaceTransformer(num_electrons=2, num_spatial_orbitals=2)
+H2O_problem_reduced = transformer.transform(H2O_problem)
+
+# This reduces the required qubits from 14 down to just 4!
 \end{lstlisting}
 
 \end{document}
