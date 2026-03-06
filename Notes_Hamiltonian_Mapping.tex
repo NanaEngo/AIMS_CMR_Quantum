@@ -158,6 +158,18 @@ These operators respect the anti-symmetry principle via their anti-commutation r
 \end{equation}
 \end{conceptbox}
 
+\begin{conceptbox}{Occupation number operator}
+The \textbf{occupation number operator} for orbital $i$ is defined as:
+\begin{equation}
+n_i = \ad_i a_i .
+\end{equation}
+It counts the number of electrons in orbital $i$. Its action on a Fock state yields the occupation value:
+\begin{equation}
+n_i \ket{f_{M-1},\dots,f_i,\dots, f_0} = f_i \ket{f_{M-1},\dots,f_i,\dots, f_0} ,
+\end{equation}
+where the eigenvalue $f_i \in \{0, 1\}$.
+\end{conceptbox}
+
 \begin{formulabox}{Second quantization electronic Hamiltonian}
 The molecular Hamiltonian is formally written in the Fock space as the sum of 1-body and 2-body interactions:
 \begin{equation}
@@ -210,6 +222,10 @@ To preserve anti-symmetry, each creation or annihilation is multiplied by a \tex
 \begin{equation}
 a_k \mapsto \mathtt{Q}^-_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\mathtt{X}_k + i\mathtt{Y}_k) \bigotimes_{j=0}^{k-1} \mathtt{Z}_j .
 \end{equation}
+Under this mapping, the \textbf{occupation number operator} $n_k = \ad_k a_k$ collapses into a strictly local form on the qubit register:
+\begin{equation}
+n_k \mapsto \frac{1}{2}(\mathbb{I}_k - \mathtt{Z}_k) = \dyad{1}{1}_k .
+\end{equation}
 \end{formulabox}
 
 \textbf{Example:} Let us map the operators for a 4-qubit system. Since $\mathtt{Z}_k^2 = \mathbb{I}_k$, we find:
@@ -231,6 +247,10 @@ a_k \mapsto \mathtt{Q}^-_k \bigotimes_{j=0}^{k-1} \mathtt{Z}_j = \frac{1}{2}(\ma
 The Parity transformation adopts an opposite approach to JWT: instead of storing the occupation in qubit $k$, each qubit $k$ stores the \textbf{cumulative parity} of the occupations from orbital $0$ up to orbital $k$.
 \begin{equation}
 p_k = \sum_{j=0}^k q_j \pmod{2} .
+\end{equation}
+Consequently, extracting the \textbf{occupation number operator} requires measuring the parity difference between adjacent qubits:
+\begin{equation}
+n_k \mapsto \frac{1}{2}(\mathbb{I}_k - \mathtt{Z}_{k} \mathtt{Z}_{k-1}) \quad \text{for } k > 0, \quad \text{and} \quad n_0 \mapsto \frac{1}{2}(\mathbb{I}_0 - \mathtt{Z}_0) .
 \end{equation}
 \end{formulabox}
 
