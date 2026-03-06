@@ -149,8 +149,8 @@ In \textbf{second quantization}, instead of tracking "Which electron is in which
 \begin{conceptbox}{Fermionic operators}
 Fermionic creation and annihilation operators are introduced:
 \begin{itemize}
-    \item $\ad_p$ : \textbf{Creation operator}, adds an electron to orbital $p$.
-    \item $a_q$ : \textbf{Annihilation operator}, removes an electron from orbital $q$.
+    \item $\ad_p$ : \textbf{creation operator}, adds an electron to orbital $p$.
+    \item $a_q$ : \textbf{annihilation operator}, removes an electron from orbital $q$.
 \end{itemize}
 These operators respect the anti-symmetry principle via their anti-commutation relations:
 \begin{equation}
@@ -279,17 +279,34 @@ The implementation cost (the length of the Pauli $\mathtt{Z}$ strings) drops dra
 \textit{Limitation}: This method is most naturally applied when the number of spin-orbitals $M$ is a power of 2.
 \end{conceptbox}
 
-\textbf{Example:} The mapping matrix for $M=4$ orbitals is a binary tree structure:
+\begin{formulabox}{Bravyi-Kitaev Transformation}
+The BKT maps occupations to carefully defined binary strings:
+\begin{equation}
+\ket{f_{M-1},\dots,f_0} \mapsto \ket{b_{M-1},\dots,b_0} , \quad \text{where} \quad b_k = \sum_{j=0}^k B_{kj} \, f_j \pmod 2 .
+\end{equation}
+Here, $\mathtt{B}$ is a binary mapping matrix possessing a recursive block structure.
+\end{formulabox}
+
+\textbf{Example:} The mapping matrix for $M=4$ orbitals is:
 \begin{equation}
 \mathtt{B}_4 = \left(\begin{array}{cc|cc}
     1 & 1 & 1 & 1 \\
     0 & 1 & 0 & 0 \\\hline
     0 & 0 & 1 & 1 \\
     0 & 0 & 0 & 1 
-\end{array}\right)
+\end{array}\right) .
 \end{equation}
 For an occupation state $\ket{1, 0, 1, 0}$, the BKT encoded qubit state is calculated by multiplying $\mathtt{B}_4$ with the occupation vector (modulo 2).
 The resulting encoded state becomes $\ket{0, 1, 1, 0}$, where qubit 0 stores the parity of the entire register, while others store localized subset parities.
+
+Because it relies on this tree structure, the mapping translates creation/annihilation operators into Pauli strings of length $\mathcal{O}(\log_2 M)$ as opposed to $\mathcal{O}(M)$ for JWT.
+\textbf{Example:} For $M=4$, mapping the annihilation operators yields:
+\begin{itemize}
+    \item $a_0 \mapsto \frac{1}{2}(\mathtt{X}_0 + i\mathtt{Y}_0)$
+    \item $a_1 \mapsto \frac{1}{2}(\mathtt{X}_1\mathtt{Z}_0 + i\mathtt{Y}_1)$
+    \item $a_2 \mapsto \frac{1}{2}(\mathtt{X}_2\mathtt{Z}_1 + i\mathtt{Y}_2\mathtt{Z}_1)$
+    \item $a_3 \mapsto \frac{1}{2}(\mathtt{X}_3\mathtt{Z}_2\mathtt{Z}_1 - i\mathtt{Y}_3)$
+\end{itemize}
 
 \subsection{Advanced Qubit Reductions: $Z_2$ Symmetries}
 
