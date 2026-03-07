@@ -1,6 +1,7 @@
 \documentclass[11pt, a4paper]{article}
 \usepackage[utf8]{inputenc}
 \usepackage{amsmath, amssymb, physics,graphicx, caption, float, xcolor, tcolorbox, hyperref, tikz}
+\usepackage[capitalize,nameinlink]{cleveref}
 \usepackage[compat=0.8]{yquant}
 \tcbuselibrary{breakable,skins}
 \usepackage{geometry}
@@ -83,7 +84,7 @@ A standard QNN comprises three fundamental stages:
 
 Mathematically, the output of a QNN is the expectation value of the observable $\mat{M}$:
 \begin{equation}
-    f(x, \theta) = \ev{\mat{M} \mat{U}(\theta) \mat{E}(x)}{0}
+    \tcbhighmath{f(x, \theta) = \ev{\mat{M} \mat{U}(\theta) \mat{E}(x)}{0}.}
 \end{equation}
 
 \begin{figure}[H]
@@ -100,19 +101,19 @@ Mathematically, the output of a QNN is the expectation value of the observable $
 \begin{enumerate}
     \item \textbf{Encoding (feature map).} Use Angle encoding with RY rotations:
     \begin{equation}
-        \mat{E}(x) = \mat{RY}(x_2)_1 \otimes \mat{RY}(x_1)_0
+        \mat{E}(x) = \mat{RY}(x_2)_1 \otimes \mat{RY}(x_1)_0.
     \end{equation}
     This maps the classical features to rotation angles on the Bloch sphere.
     
     \item \textbf{Variational \textit{ansatz}.} Apply a simple entangling layer:
     \begin{equation}
-        \mat{U}(\theta) = \mat{CNOT}_{0\to 1} \cdot [\mat{RY}(\theta_2)_1 \otimes \mat{RY}(\theta_1)_0]
+        \mat{U}(\theta) = \mat{CNOT}_{0\to 1} \cdot [\mat{RY}(\theta_2)_1 \otimes \mat{RY}(\theta_1)_0].
     \end{equation}
     The CNOT creates entanglement between qubits, enabling the QNN to learn correlations between features.
     
     \item \textbf{Measurement:} Measure the expectation value of $\mat{Z}$ on qubit 0:
     \begin{equation}
-        f(x, \theta) = \ev{\mat{Z}_0} \in [-1, +1]
+        f(x, \theta) = \ev{\mat{Z}_0} \in [-1, +1].
     \end{equation}
     If $f(x,\theta) > 0$, predict ``bound''; otherwise predict ``unbound''.
 \end{enumerate}
@@ -136,7 +137,7 @@ measure q0;
 \textbf{Key insight.} The trainable parameters $\theta_1, \theta_2$ are adjusted during training to minimize classification error, similar to weights in a classical neural network!
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual Checkpoint 1}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual checkpoint 1}, fonttitle=\bfseries]
 \textbf{Question:} Why don't QNNs need explicit non-linear activation functions like ReLU?
 
 \textbf{Answer:} The non-linearity in QNNs comes from two sources:
@@ -147,7 +148,7 @@ measure q0;
 This is fundamentally different from classical NNs, where activation functions are explicitly inserted between linear layers.
 \end{tcolorbox}
 
-\subsection{\textit{Ansatz} Design: The art of circuit architecture}
+\subsection{\textit{Ansatz} design - The art of circuit architecture}
 
 The structure of the trainable unitary $\mat{U}(\theta)$ is called the \textit{Ansatz}. Just as classical ML engineers select between CNNs and Transformers based on their data, QML practitioners must choose an \textit{Ansatz} that balances \textbf{expressibility} (the capacity to represent complex functions) against \textbf{trainability} (the ease of finding the global minimum).
 
@@ -162,7 +163,7 @@ The structure of the trainable unitary $\mat{U}(\theta)$ is called the \textit{A
     \hfill
     \begin{minipage}[b]{0.48\textwidth}
         \centering
-        \includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{images/ansatz_expressivity.png}
+        \includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{images/optimization_vs_expressivity.png}
         \caption{The optimization landscape vs. expressivity.}
         \label{fig:ansatz_exp}
     \end{minipage}
@@ -187,7 +188,15 @@ We primarily distinguish between two families of \textit{ansatzes}:
 
 \textbf{Approach 2: UCCSD \textit{Ansatz} (Problem-Inspired)}
 \begin{itemize}
-    \item \textbf{Structure:} Starts from Hartree-Fock state $\ket{0011}$ (Little-Endian: qubits 0 and 1 occupied), applies single and double excitations
+    \item \textbf{Structure:} Starts from Hartree-Fock state $\ket{\Phi_{HF}} = \ket{0011}$ (Little-Endian: qubits 0 and 1 occupied), applies single and double excitations.
+    \begin{equation*}
+        \ket{\Psi_{UCCSD}} = e^{\mat{T} - \mat{T}^\dagger} \ket{\Phi_{HF}},
+    \end{equation*}
+    Where the cluster operator $\mat{T}$ is the sum of single ($\mat{T}_1$) and double ($\mat{T}_2$) excitations:
+    \begin{itemize}
+        \item \textbf{Singles ($\mat{T}_1$):} $\sum_{ia} \theta_{i}^{a} \mat{a}_a^\dagger \mat{a}_i$ (Moves one electron).
+        \item \textbf{Doubles ($\mat{T}_2$):} $\sum_{ijab} \theta_{ij}^{ab} \mat{a}_a^\dagger \mat{a}_b^\dagger \mat{a}_i \mat{a}_j$ (Moves two electrons).
+    \end{itemize}
     \item \textbf{Parameters:} Only 2 parameters (1 single excitation + 1 double excitation for H$_2$)
     \item \textbf{Advantages:} Guarantees electron number conservation; chemically interpretable parameters
     \item \textbf{Disadvantages:} Deeper circuit; requires fermion-to-qubit mapping (Jordan-Wigner)
@@ -332,7 +341,7 @@ Under random initialization, the circuit explores the vast high-dimensional Hilb
 \begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 4: Barren Plateau Scaling}, fonttitle=\bfseries]
 \textbf{Problem.} Understand how gradient variance decreases with system size.
 
-\textbf{Scenario.} Consider training a deep HEA with random initialization on different numbers of qubits. The table in Figure~\ref{fig:barren_plateau} shows the exponential decay of gradient variance.
+\textbf{Scenario.} Consider training a deep HEA with random initialization on different numbers of qubits. The table in \cref{fig:barren_plateau} shows the exponential decay of gradient variance.
 
 \textbf{Physical interpretation.} For $n=50$ qubits, the Hilbert space has dimension $2^{50} \approx 10^{15}$. Random initialization explores this vast space uniformly, making the expectation value insensitive to any single parameter change.
 
