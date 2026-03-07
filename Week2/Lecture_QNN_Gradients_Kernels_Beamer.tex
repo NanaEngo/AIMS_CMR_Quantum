@@ -15,7 +15,7 @@
 \usepackage[T1]{fontenc}
 \usepackage{amsmath, amssymb, physics,graphicx,tcolorbox,booktabs,tikz,hyperref,caption}
 \usepackage[compat=0.8]{yquant}
-\tcbuselibrary{breakable, skins}
+\tcbuselibrary{breakable, skins, theorems}
 
 %------ Beamer settings --------------------------------------
 \setbeamercovered{transparent}
@@ -106,7 +106,7 @@
     \end{columns}    
     \vspace{0.3cm}
     \begin{columns}
-        \column{0.48\textwidth}
+        \column{0.58\textwidth}
         \textbf{Three fundamental stages.}
         \begin{enumerate}
             \item \alert{Data encoding.} $\mat{E}(x)$ maps classical $\to$ quantum
@@ -114,15 +114,15 @@
             \item \alert{Measurement.} Extract $\ev{\mat{M}}$
         \end{enumerate}
         
-        \column{0.48\textwidth}
+        \column{0.4\textwidth}
         \begin{alertblock}{Mathematical form}
             \begin{equation}
-                f(x, \theta) = \ev{\mat{M} \mat{U}(\theta) \mat{E}(x)}{0}
+                \tcbhighmath{f(x, \theta) = \ev{\mat{M} \mat{U}(\theta) \mat{E}(x)}{0}}
             \end{equation}
         \end{alertblock}
     \end{columns}
     
-    \vspace{0.3cm}
+    \vspace{0.1cm}
     \begin{exampleblock}{Key insight}
         Non-linearity comes from \textbf{measurement} and \textbf{quantum interference}, not explicit activation functions!
     \end{exampleblock}
@@ -276,21 +276,19 @@
         Cannot use classical backpropagation -- measuring intermediate states collapses them!
     \end{block}
     
-    \vspace{0.3cm}
     \begin{columns}
         \column{0.48\textwidth}
     \begin{block}{Solution: Parameter-shift rule}
         \begin{equation}
-            \pdv{f}{\theta_i} = \frac{1}{2} [ f(\theta_i + \frac{\pi}{2}) - f(\theta_i - \frac{\pi}{2}) ]
+            \tcbhighmath{\pdv{f}{\theta_i} = \frac{1}{2} \Bigg[ f(\theta_i + \frac{\pi}{2}) - f(\theta_i - \frac{\pi}{2}) \Bigg]}
         \end{equation}
     \end{block}
     \column{0.48\textwidth}
     \begin{center}
-        \includegraphics[width=\textwidth,height=0.3\textheight,keepaspectratio]{images/parameter_shift_rule.png}
+        \includegraphics[width=\textwidth,height=0.35\textheight,keepaspectratio]{images/parameter_shift_rule.png}
     \end{center}
     \end{columns}
     
-    \vspace{0.3cm}
     \begin{columns}
         \column{0.6\textwidth}
         \begin{itemize}
@@ -303,7 +301,7 @@
         \begin{alertblock}{Computational Cost}
             For $N=10$ parameters:
             \begin{equation}
-                \boxed{2N = 20 \text{ circuits}}
+                \tcbhighmath{2N = 20 \text{ circuits}}
             \end{equation}
         \end{alertblock}
     \end{columns}
@@ -317,20 +315,25 @@
         1-qubit circuit: $f(\theta) = \ev{\mat{RY}^\dagger(\theta) \mat{Z} \mat{RY}(\theta)}{0} = \cos(\theta)$
     \end{block}
     
-    \vspace{0.3cm}
+    \begin{columns}
+    
+    \column{0.38\textwidth}
     \textbf{At $\theta = 0$:}
     \begin{enumerate}
         \item $f(+\pi/2) = \cos(\pi/2) = 0$
         \item $f(-\pi/2) = \cos(-\pi/2) = 0$
-        \item $\pdv{f}{\theta} = \frac{1}{2}[0 - 0] = 0$
+        \begin{equation}
+            \pdv{f}{\theta} = \frac{1}{2}[0 - 0] = 0
+        \end{equation}
     \end{enumerate}
     
-    \vspace{0.3cm}
+    \column{0.58\textwidth}
     \textbf{At $\theta = \pi/4$:}
     \begin{equation}
         \pdv{f}{\theta} = \frac{1}{2}[\cos(3\pi/4) - \cos(-\pi/4)] = -\frac{\sqrt{2}}{2}
     \end{equation}
-    
+     \end{columns}
+
     \vspace{0.3cm}
     \begin{exampleblock}{Verification}
         Analytical: $-\sin(\theta)$. At $\pi/4$: $-\sin(\pi/4) = -\frac{\sqrt{2}}{2}$ \checkmark
@@ -476,7 +479,7 @@
     
     \begin{block}{Quantum Kernel Definition}
         \begin{equation}
-            K(x, x') = |\braket{\Phi(x) | \Phi(x')}|^2 = \ev{\mat{U}^\dagger(x') \mat{U}(x)}{0}
+           \tcbhighmath{ K(x, x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = \ev{\mat{U}^\dagger(x') \mat{U}(x)}{0}}
         \end{equation}
     \end{block}
     
