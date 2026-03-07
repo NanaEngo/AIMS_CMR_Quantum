@@ -88,7 +88,7 @@ Mathematically, the output of a QNN is the expectation value of the observable $
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/hybrid_qnn_model.png}
+    \includegraphics[width=0.65\textwidth]{images/hybrid_qnn_model.png}
     \caption{Hybrid quantum-classical architecture: A classical neural network preprocesses data, feeds it into a parameterized quantum layer, and classical post-processing yields the final prediction.}
     \label{fig:hybrid_qnn}
 \end{figure}
@@ -100,13 +100,13 @@ Mathematically, the output of a QNN is the expectation value of the observable $
 \begin{enumerate}
     \item \textbf{Encoding (feature map).} Use Angle encoding with RY rotations:
     \begin{equation}
-        \mat{E}(x) = \mat{RY}(x_1)_0 \otimes \mat{RY}(x_2)_1
+        \mat{E}(x) = \mat{RY}(x_2)_1 \otimes \mat{RY}(x_1)_0
     \end{equation}
     This maps the classical features to rotation angles on the Bloch sphere.
     
     \item \textbf{Variational \textit{ansatz}.} Apply a simple entangling layer:
     \begin{equation}
-        \mat{U}(\theta) = \mat{CNOT}_{0\to 1} \cdot [\mat{RY}(\theta_1)_0 \otimes \mat{RY}(\theta_2)_1]
+        \mat{U}(\theta) = \mat{CNOT}_{0\to 1} \cdot [\mat{RY}(\theta_2)_1 \otimes \mat{RY}(\theta_1)_0]
     \end{equation}
     The CNOT creates entanglement between qubits, enabling the QNN to learn correlations between features.
     
@@ -171,7 +171,7 @@ The structure of the trainable unitary $\mat{U}(\theta)$ is called the \textit{A
 We primarily distinguish between two families of \textit{ansatzes}:
 \begin{itemize}
     \item \textbf{Hardware-Efficient \textit{Ansatz} (HEA).} Constructed using native gates of the target quantum hardware (e.g., $\mat{RY}$, $\mat{RZ}$, and $\mat{CNOT}$). It is designed to minimize circuit depth and gate noise. However, it often lacks physical intuition and is highly prone to flat optimization landscapes (Barren Plateaus).
-    \item \textbf{Problem-Inspired \textit{Ansatz}.} Incorporates domain-specific knowledge and symmetries. For instance, the Unitary Coupled Cluster (UCCSD) \textit{Ansatz} in quantum chemistry enforces electron conservation. While theoretically robust, these circuits are typically much deeper and harder to implement on near-term hardware.
+    \item \textbf{Problem-Inspired \textit{Ansatz} (PIA).} Incorporates domain-specific knowledge and symmetries. For instance, the Unitary Coupled Cluster (UCCSD) \textit{Ansatz} in quantum chemistry enforces electron conservation. While theoretically robust, these circuits are typically much deeper and harder to implement on near-term hardware.
 \end{itemize}
 
 \begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 2: Comparing \textit{ansatzes} for H$_2$ Molecule}, fonttitle=\bfseries]
