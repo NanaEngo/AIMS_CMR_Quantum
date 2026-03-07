@@ -3,7 +3,7 @@
 \usepackage{amsmath, amssymb, physics,graphicx, caption, float, xcolor, tcolorbox, hyperref, tikz}
 \usepackage[capitalize,nameinlink]{cleveref}
 \usepackage[compat=0.8]{yquant}
-\tcbuselibrary{breakable,skins}
+\tcbuselibrary{breakable,skins, theorems}
 \usepackage{geometry}
 \geometry{a4paper, margin=1in}
 
@@ -251,17 +251,17 @@ The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables ex
 
 \begin{figure}[H]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/parameter_shift_rule.png}
+    \includegraphics[width=0.6\textwidth]{images/parameter_shift_rule.png}
     \caption{The parameter-shift rule: Evaluating the circuit at macroscopic shifts ($+\pi/2$ and $-\pi/2$) yields the exact local gradient.}
     \label{fig:param_shift}
 \end{figure}
 
-\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 3: Computing Gradients with Parameter-Shift Rule}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 3: Computing gradients with parameter-shift rule}, fonttitle=\bfseries]
 \textbf{Problem.} Compute the gradient of a 1-qubit QNN with respect to its parameter.
 
 \textbf{Setup.} Consider a simple circuit with output:
 \begin{equation}
-    f(\theta) = \ev{\mat{RY}^\dagger(\theta) \mat{Z} \mat{RY}(\theta)}{0} = \cos(\theta)
+    f(\theta) = \ev{\mat{RY}^\dagger(\theta) \mat{Z} \mat{RY}(\theta)}{0} = \cos(\theta).
 \end{equation}
 
 \textbf{Analytical gradient.} $\pdv{f}{\theta} = -\sin(\theta)$
@@ -270,17 +270,17 @@ The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables ex
 \begin{enumerate}
     \item \textbf{Evaluate $f(\theta + \pi/2)$:}
     \begin{equation}
-        f(0 + \pi/2) = \cos(\pi/2) = 0
+        f(0 + \pi/2) = \cos(\pi/2) = 0.
     \end{equation}
     
     \item \textbf{Evaluate $f(\theta - \pi/2)$:}
     \begin{equation}
-        f(0 - \pi/2) = \cos(-\pi/2) = 0
+        f(0 - \pi/2) = \cos(-\pi/2) = 0.
     \end{equation}
     
     \item \textbf{Apply parameter-shift formula:}
     \begin{equation}
-        \pdv{f}{\theta}\eval_{\theta=0} = \frac{1}{2}[f(\pi/2) - f(-\pi/2)] = \frac{1}{2}[0 - 0] = 0
+        \pdv{f}{\theta}\eval_{\theta=0} = \frac{1}{2}[f(\pi/2) - f(-\pi/2)] = \frac{1}{2}[0 - 0] = 0.
     \end{equation}
 \end{enumerate}
 
@@ -288,14 +288,14 @@ The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables ex
 
 \textbf{At $\theta = \pi/4$:}
 \begin{equation}
-    \pdv{f}{\theta}\eval_{\theta=\pi/4} = \frac{1}{2}[\cos(3\pi/4) - \cos(-\pi/4)] = \frac{1}{2}[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}] = -\frac{\sqrt{2}}{2}
+    \pdv{f}{\theta}\eval_{\theta=\pi/4} = \frac{1}{2}[\cos(3\pi/4) - \cos(-\pi/4)] = \frac{1}{2}[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}] = -\frac{\sqrt{2}}{2}.
 \end{equation}
 Analytical: $-\sin(\pi/4) = -\frac{\sqrt{2}}{2}$. \checkmark
 
-\textbf{Computational cost.} For a circuit with $N=10$ trainable parameters, computing the full gradient requires $\boxed{2N = 20}$ circuit evaluations!
+\textbf{Computational cost.} For a circuit with $N=10$ trainable parameters, computing the full gradient requires \textcolor{red}{2N = 20} circuit evaluations!
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual Checkpoint 2}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual checkpoint 2}, fonttitle=\bfseries]
 \textbf{Question:} Why can't we use finite differences $\frac{f(\theta+\epsilon) - f(\theta-\epsilon)}{2\epsilon}$ instead?
 
 \textbf{Answer:} Finite differences introduce approximation errors and are sensitive to the choice of $\epsilon$. The parameter-shift rule gives \textbf{exact analytic gradients} (not approximations) because it exploits the specific structure of quantum gates with eigenvalues $\pm 1$. However, it only works for gates of the form $e^{-i\theta P/2}$ where $P$ is a Pauli operator.
@@ -309,39 +309,43 @@ Scaling QNNs to more qubits and deeper layers introduces the \textbf{Barren Plat
 
 In a barren plateau, the optimization landscape becomes exponentially flat in all directions:
 \begin{equation}
-    \text{Var}[\partial_\theta C] \sim \mathcal{O}\left(\frac{1}{2^n}\right)
+    \tcbhighmath{\text{Var}[\partial_\theta C] \sim \mathcal{O}\left(\frac{1}{2^n}\right).}
 \end{equation}
 Under random initialization, the circuit explores the vast high-dimensional Hilbert space so uniformly that small parameter changes produce negligible effects on the global expectation value.
 
 \begin{figure}[H]
     \centering
-    \begin{minipage}[b]{0.55\textwidth}
+    \begin{minipage}[b]{0.48\textwidth}
         \centering
         \includegraphics[width=\textwidth]{images/barren_plateau.png}
         \caption{A Barren plateau: A vast, completely flat landscape with a narrow gorge containing the optimal solution. Random initialization almost guarantees starting in the flat region.}
         \label{fig:barren_plateau}
     \end{minipage}
     \hfill
-    \begin{minipage}[b]{0.42\textwidth}
+    \begin{minipage}[b]{0.48\textwidth}
         \centering
-        \small
-        \textbf{Gradient variance scaling:}
-        \begin{tabular}{|c|c|}
-            \hline
-            \textbf{Qubits $n$} & \textbf{Variance} \\ \hline
-            $n=4$  & $0.0625$ \\ \hline
-            $n=8$  & $0.004$ \\ \hline
-            $n=12$ & $2.4\times 10^{-4}$ \\ \hline
-            $n=20$ & $10^{-6}$ \\ \hline
-            $n=50$ & $10^{-15}$ \\ \hline
-        \end{tabular}
+        \includegraphics[width=\textwidth]{images/ansatz_expressivity.png}
+        \caption{The optimization landscape vs. expressivity. Highly expressive ansatzes lead to flatter landscapes, exacerbating the barren plateau phenomenon.}
+        \label{fig:ansatz_exp_barren}
     \end{minipage}
 \end{figure}
 
-\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 4: Barren Plateau Scaling}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 4: Barren plateau scaling}, fonttitle=\bfseries]
 \textbf{Problem.} Understand how gradient variance decreases with system size.
 
-\textbf{Scenario.} Consider training a deep HEA with random initialization on different numbers of qubits. The table in \cref{fig:barren_plateau} shows the exponential decay of gradient variance.
+\textbf{Scenario.} Consider training a deep HEA with random initialization on different numbers of qubits. The exponential decay of gradient variance is shown below:
+
+\begin{center}
+\begin{tabular}{|c|c|}
+    \hline
+    \textbf{Qubits $n$} & \textbf{Variance} \\ \hline
+    $n=4$  & $0.0625$ \\ \hline
+    $n=8$  & $0.004$ \\ \hline
+    $n=12$ & $2.4\times 10^{-4}$ \\ \hline
+    $n=20$ & $10^{-6}$ \\ \hline
+    $n=50$ & $10^{-15}$ \\ \hline
+\end{tabular}
+\end{center}
 
 \textbf{Physical interpretation.} For $n=50$ qubits, the Hilbert space has dimension $2^{50} \approx 10^{15}$. Random initialization explores this vast space uniformly, making the expectation value insensitive to any single parameter change.
 
@@ -374,21 +378,21 @@ The \textbf{Quantum Natural Gradient (QNG)} corrects for the curvature of Hilber
 
 \textbf{Standard Gradient Descent.}
 \begin{equation}
-    \theta_{t+1} = \theta_t - \eta \pdv{E}{\theta}
+    \theta_{t+1} = \theta_t - \eta \pdv{E}{\theta}.
 \end{equation}
 With learning rate $\eta = 0.1$ and gradient $\nabla E = 0.5$:
 \begin{equation}
-    \theta_{t+1} = \theta_t - 0.1 \times 0.5 = \theta_t - 0.05
+    \theta_{t+1} = \theta_t - 0.1 \times 0.5 = \theta_t - 0.05.
 \end{equation}
 
 \textbf{Quantum Natural Gradient.}
 For a 1-qubit pure state, the Fubini-Study metric tensor is:
 \begin{equation}
-    \mat{g}(\theta) = \frac{1}{4} \quad \Rightarrow \quad \mat{g}^{-1} = 4
+    \mat{g}(\theta) = \frac{1}{4} \quad \Rightarrow \quad \mat{g}^{-1} = 4.
 \end{equation}
 The QNG update becomes:
 \begin{equation}
-    \theta_{t+1} = \theta_t - \eta \cdot \mat{g}^{-1} \cdot \nabla E = \theta_t - 0.1 \times 4 \times 0.5 = \theta_t - 0.2
+    \theta_{t+1} = \theta_t - \eta \cdot \mat{g}^{-1} \cdot \nabla E = \theta_t - 0.1 \times 4 \times 0.5 = \theta_t - 0.2.
 \end{equation}
 
 \textbf{Key insight.} QNG takes a step that is \textbf{4 times larger} in the same direction! This is because the metric tensor accounts for the fact that changes in $\theta$ near the poles of the Bloch sphere have less effect on the quantum state than changes near the equator.
@@ -408,7 +412,7 @@ The QNG update becomes:
 
 The \textbf{Quantum Natural Gradient (QNG)} corrects for the curvature of the quantum state space (Hilbert space) using the Fubini-Study metric tensor $\mat{g}_{ij}$:
 \begin{equation}
-    \theta_{t+1} = \theta_t - \eta \mat{g}^{-1} \nabla C(\theta_t)
+    \tcbhighmath{\theta_{t+1} = \theta_t - \eta \mat{g}^{-1} \nabla C(\theta_t).}
 \end{equation}
 While QNG converges in far fewer optimization steps by taking the "smartest" path, computing the metric tensor $\mat{g}$ introduces additional computational overhead at each step.
 
@@ -423,7 +427,7 @@ Training parameterized QNNs faces significant challenges due to barren plateaus.
 
 We encode data into quantum feature space via a unitary feature map $\mat{U}(x)$. The quantum kernel equals the squared overlap (fidelity) between two encoded states:
 \begin{equation}
-    K(x, x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = \ev{\mat{U}^\dagger(x') \mat{U}(x)}{0}
+   \tcbhighmath{ K(x, x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = \ev{\mat{U}^\dagger(x') \mat{U}(x)}{0}.}
 \end{equation}
 
 \begin{figure}[H]
@@ -453,12 +457,12 @@ Once we compute this $N \times N$ kernel matrix (Gram matrix) using the quantum 
 
 \textbf{Feature map.} Use Angle encoding with RY rotation:
 \begin{equation}
-    \mat{U}(x) = \mat{RY}(x) = e^{-i x \mat{Y} / 2}
+    \mat{U}(x) = \mat{RY}(x) = e^{-i x \mat{Y} / 2}.
 \end{equation}
 
 \textbf{Kernel formula.} For this feature map, the kernel is:
 \begin{equation}
-    K(x, x') = |\mel{0}{\mat{RY}^\dagger(x') \mat{RY}(x)}{0}|^2 = \cos^2\left(\frac{x - x'}{2}\right)
+    K(x, x') = |\mel{0}{\mat{RY}^\dagger(x') \mat{RY}(x)}{0}|^2 = \cos^2\left(\frac{x - x'}{2}\right).
 \end{equation}
 
 \textbf{Computing the kernel matrix.}
@@ -477,29 +481,29 @@ Once we compute this $N \times N$ kernel matrix (Gram matrix) using the quantum 
         1 & 0.5 & 0 \\
         0.5 & 1 & 0.5 \\
         0 & 0.5 & 1
-    \end{pmatrix}
+    \end{pmatrix}.
 \end{equation}
 
 \textbf{Key observations.}
 \begin{itemize}
-    \item $K(x^{(1)}, x^{(3)}) = 0$ means these points are maximally different in the quantum feature space (orthogonal states)
-    \item The kernel matrix is symmetric and positive semi-definite (required for SVM)
-    \item This kernel captures non-linear relationships: $x^{(1)}$ and $x^{(3)}$ are far apart in input space but both belong to Class A
+    \item $K(x^{(1)}, x^{(3)}) = 0$ means these points are maximally different in the quantum feature space (orthogonal states).
+    \item The kernel matrix is symmetric and positive semi-definite (required for SVM).
+    \item This kernel captures non-linear relationships: $x^{(1)}$ and $x^{(3)}$ are far apart in input space but both belong to Class A.
 \end{itemize}
 
 \textbf{SVM classification.} The classical SVM uses $\mathbf{K}$ to find the optimal separating hyperplane in the high-dimensional feature space—without ever explicitly computing the quantum states!
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual Checkpoint 3}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white, colframe=blue!75!black, title=\textbf{Conceptual checkpoint 3}, fonttitle=\bfseries]
 \textbf{Question:} Why do quantum kernels avoid barren plateaus?
 
-\textbf{Answer:} Quantum kernels have \textbf{no trainable quantum parameters} during the kernel evaluation phase! The feature map $\mat{U}(x)$ is fixed. The optimization happens entirely on the classical side (SVM training), which is a convex problem with guaranteed global convergence. The quantum computer only acts as a ``feature extractor'' or similarity measure.
+\textbf{Answer:} Quantum kernels have \textbf{no trainable quantum parameters} during the kernel evaluation phase! The feature map $\mat{U}(x)$ is fixed. The optimization happens entirely on the classical side (SVM training), which is a convex problem with guaranteed global convergence. The quantum computer only acts as a \textit{feature extractor} or similarity measure.
 \end{tcolorbox}
 
 \subsection{Static vs. trainable kernels}
 
 \begin{itemize}
-    \item \textbf{Static kernels.} Use fixed data encoding strategies (e.g., Angle encoding, IQP Embedding). The kernel is strictly determined by the mathematical structure of the chosen gates.
+    \item \textbf{Static kernels.} Use fixed data encoding strategies (e.g., angle encoding, IQP Embedding). The kernel is strictly determined by the mathematical structure of the chosen gates.
     \item \textbf{Trainable kernels (Kernel-Target Alignment).} We can actually optimize the feature map itself. By interleaving data encoding gates with trainable parameters $\theta$, we can warp the Hilbert space. We train $\theta$ to maximize the \textbf{Kernel-Target Alignment (KTA)}, effectively forcing the quantum kernel matrix to align with the ideal target label matrix $y y^\top$.
 \end{itemize}
 
@@ -519,7 +523,7 @@ The success of any Quantum Kernel depends critically on the encoding strategy. T
     where $n = \log_2 N$ qubits and $j_0$ is the least significant bit (qubit 0).
 \end{itemize}
 
-\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 7: Encoding Strategy Comparison}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=yellow!5!white, colframe=orange!75!black, title=\textbf{Example 7: Encoding strategy comparison}, fonttitle=\bfseries]
 \textbf{Problem.} Encode the Iris dataset features for quantum classification.
 
 \textbf{Dataset characteristics:}
@@ -581,7 +585,7 @@ The success of any Quantum Kernel depends critically on the encoding strategy. T
 \end{enumerate}
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,breakable,colback=green!5!white, colframe=green!75!black, title=\textbf{Quick Reference Encoding Selection Guide}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=green!5!white, colframe=green!75!black, title=\textbf{Quick reference encoding selection guide}, fonttitle=\bfseries]
 \begin{center}
 \small
 \begin{tabular}{|l|p{4cm}|p{5cm}|}
@@ -597,7 +601,7 @@ The success of any Quantum Kernel depends critically on the encoding strategy. T
 \end{tcolorbox}
 
 \vspace{0.5cm}
-\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white,colframe=blue!75!black,title=\textbf{Summary and Perspective}, fonttitle=\bfseries]
+\begin{tcolorbox}[enhanced,breakable,colback=blue!5!white,colframe=blue!75!black,title=\textbf{Summary and perspective}, fonttitle=\bfseries]
 Quantum Machine Learning offers two dominant, contrasting paradigms:
 \begin{enumerate}
     \item \textbf{QNNs (Variational models).} Highly flexible, heuristic models. They offer vast representational power but suffer from severe optimization bottlenecks (Barren Plateaus) requiring advanced geometry-aware optimizers (QNG).
@@ -614,13 +618,13 @@ Quantum Machine Learning offers two dominant, contrasting paradigms:
 	Optimization                 & Non-convex                        & Convex (SVM)                         \\ \hline
 	Barren plateau               & High (deep circuits)              & None (no quantum training)           \\ \hline
 	Circuit evals                & $2N$ (gradient)                   & $N_{\text{train}}^2$ (kernel matrix) \\ \hline
-	Optimization type            & Gradient descent                  & Quadratic programming (SVM)          \\ \hline
+	Optimization type            & Gradient Descent                  & Quadratic programming (SVM)          \\ \hline
 	Best for                     & Small datasets                    & Medium datasets                      \\ \hline
 \end{tabular}
 \end{center}
 
 \textbf{Key takeaways from this Lecture.}
-\begin{tcolorbox}[enhanced,breakable,colback=white, colframe=gray!50, title=\textbf{What You Should Now Understand}]
+\begin{tcolorbox}[enhanced,breakable,colback=white, colframe=black!60, title=\textbf{What you should now understand}]
 \begin{itemize}
     \item \textbf{QNN Architecture.} The three-stage pipeline (encode \textrightarrow{} process \textrightarrow{} measure) enables hybrid quantum-classical learning.
     \item \textbf{\textit{Ansatz} selection.} HEA suits hardware efficiency; UCCSD excels for chemistry. Always balance expressivity with trainability.
@@ -642,7 +646,10 @@ Quantum Machine Learning offers two dominant, contrasting paradigms:
 Understanding how to map data, compute gradients, and avoid flat landscapes is the crucial foundation for unlocking quantum advantage in the NISQ era.
 \end{tcolorbox}
 
-\begin{tcolorbox}[enhanced,breakable,colback=purple!5!white, colframe=purple!75!black, title=\textbf{Self-Assessment Questions}, fonttitle=\bfseries]
+%\newpage
+
+\begin{tcolorbox}[enhanced,breakable,colback=purple!5!white, colframe=purple!75!black, title=\textbf{Self-assessment questions}, fonttitle=\bfseries]
+\small
 Test your understanding with these questions:
 \begin{enumerate}
     \item A 5-qubit QNN has 15 trainable parameters. How many circuit evaluations are required to compute one gradient step using the parameter-shift rule?
@@ -655,8 +662,15 @@ Test your understanding with these questions:
     
     \item Explain why the quantum kernel matrix is always symmetric and positive semi-definite.
 \end{enumerate}
-
-\textit{Answers:} (1) $2 \times 15 = 30$ evaluations; (2) Deep circuits explore Hilbert space uniformly, rendering expectation values insensitive to parameter changes; (3) QNNs optimize quantum parameters via gradients (non-convex), whereas kernels use classical SVM (convex); (4) Angle encoding: 64 qubits, Amplitude encoding: 6 qubits; (5) Because $K(x,x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = K(x',x)$ and fidelity is non-negative by definition.
+%
+%\textbf{Answers.} 
+%\begin{enumerate}
+%\item $2 \times 15 = 30$ evaluations; 
+%\item Deep circuits explore Hilbert space uniformly, rendering expectation values insensitive to parameter changes; 
+%\item QNNs optimize quantum parameters via gradients (non-convex), whereas kernels use classical SVM (convex); 
+%\item Angle encoding: 64 qubits, Amplitude encoding: 6 qubits; (5) Because $K(x,x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = K(x',x)$ and fidelity is non-negative by definition.
+%\item 
+%\end{enumerate}
 \end{tcolorbox}
 
 \end{document}

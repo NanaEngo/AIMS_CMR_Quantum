@@ -612,10 +612,10 @@
         \end{exampleblock}
     \end{columns}
 
-    \vspace{0.3cm}
-    \begin{block}{Iris Dataset Example (4 features)}
+%    \vspace{0.3cm}
+    \begin{block}{Iris dataset example (4 features)}
         \centering
-        \small
+        \tiny
         \begin{tabular}{lcc}
         	\toprule
         	                & \textbf{Angle} & \textbf{Amplitude} \\ \midrule
@@ -625,20 +625,21 @@
         \end{tabular}
     \end{block}
 
-    \begin{alertblock}{Rule of thumb}
-        Start with \textbf{Angle Encoding} for NISQ devices. Use \textbf{Amplitude Encoding} when qubit count is the bottleneck.
-    \end{alertblock}
+%    \begin{alertblock}{Rule of thumb}
+%        Start with \textbf{Angle Encoding} for NISQ devices. Use \textbf{Amplitude Encoding} when qubit count is the bottleneck.
+%    \end{alertblock}
 \end{frame}
 
 %==========================================================
 % SUMMARY AND COMPARISON
 %==========================================================
-\section{Summary and Perspective}
+\section{Summary and perspective}
 
-\begin{frame}[fragile]{Summary and Perspective}
-    \framesubtitle{QNNs vs. Quantum Kernels: Comparison}
+\begin{frame}[fragile]{Summary and perspective}
+    \framesubtitle{QNNs vs. Quantum Kernels - Comparison}
     
-        \begin{tabular}{lcc}
+\begin{center}
+        \begin{tabular}{lll}
         	\toprule
         	\textbf{Aspect}          & \textbf{QNNs (VQCs)} & \textbf{Quantum Kernels} \\ \midrule
         	Trainable quantum params &         Yes          &            No            \\
@@ -648,8 +649,8 @@
         	Classical optimization   &   Gradient descent   &  Quadratic programming   \\
         	Best for                 &    Small datasets    &     Medium datasets      \\ \bottomrule
         \end{tabular}
-    
-    \vspace{0.5cm}
+\end{center}    
+
     \begin{columns}
         \column{0.48\textwidth}
         \begin{block}{QNNs}
@@ -672,7 +673,7 @@
 \end{frame}
 
 %-----------------------------------------------------------
-\begin{frame}{Summary and Perspective}
+\begin{frame}{Summary and perspective}
     \framesubtitle{Key takeaways}
     
     \begin{enumerate}
@@ -710,7 +711,13 @@
     \vspace{0.5cm}
     \begin{block}{Answers}
         \tiny
-        (1) 30; (2) Uniform Hilbert space exploration; (3) Non-convex vs. convex; (4) 64 vs. 6 qubits; (5) Fidelity symmetry and non-negativity
+        \begin{itemize}
+        \item (1) 30; 
+        \item (2) Uniform Hilbert space exploration; 
+        \item (3) Non-convex vs. convex; 
+        \item (4) 64 vs. 6 qubits; 
+        \item (5) Fidelity symmetry and non-negativity
+        \end{itemize}
     \end{block}
 \end{frame}
 
