@@ -348,10 +348,10 @@ The QNG update becomes:
 \textbf{Convergence comparison:}
 \begin{center}
 \begin{tabular}{|l|c|c|}
-\hline
-\textbf{Optimizer} & \textbf{Steps to converge} & \textbf{Computational cost per step} \\ \hline
-Standard GD & $\sim 50$ steps & 1 gradient evaluation ($2N$ circuits) \\ \hline
-QNG & $\sim 10$ steps & 1 gradient + metric tensor ($\sim N^2$ circuits) \\ \hline
+	\hline
+	\textbf{Optimizer} & \textbf{Steps to converge} &       \textbf{Computational cost per step}       \\ \hline
+	Standard GD        &      $\sim 50$ steps       &      1 gradient evaluation ($2N$ circuits)       \\ \hline
+	QNG                &      $\sim 10$ steps       & 1 gradient + metric tensor ($\sim N^2$ circuits) \\ \hline
 \end{tabular}
 \end{center}
 
@@ -395,11 +395,11 @@ Once we compute this $N \times N$ kernel matrix (Gram matrix) using the quantum 
 \textbf{Dataset.} Three 1-dimensional points with labels:
 \begin{center}
 \begin{tabular}{|c|c|c|}
-\hline
-\textbf{Point} & \textbf{Feature $x$} & \textbf{Label $y$} \\ \hline
-$x^{(1)}$ & $0$ & $+1$ (Class A) \\ \hline
-$x^{(2)}$ & $\pi/2$ & $-1$ (Class B) \\ \hline
-$x^{(3)}$ & $\pi$ & $+1$ (Class A) \\ \hline
+	\hline
+	\textbf{Point} & \textbf{Feature $x$} & \textbf{Label $y$} \\ \hline
+	  $x^{(1)}$    &         $0$          &   $+1$ (Class A)   \\ \hline
+	  $x^{(2)}$    &       $\pi/2$        &   $-1$ (Class B)   \\ \hline
+	  $x^{(3)}$    &        $\pi$         &   $+1$ (Class A)   \\ \hline
 \end{tabular}
 \end{center}
 
@@ -500,13 +500,13 @@ The success of any Quantum Kernel depends critically on the encoding strategy. T
 \textbf{Comparison summary}
 \begin{center}
 \begin{tabular}{|l|c|c|}
-\hline
-\textbf{Criterion} & \textbf{Angle encoding} & \textbf{Amplitude encoding} \\ \hline
-Qubits for 4 features & 4 & 2 \\ \hline
-Circuit depth & Shallow (1 layer) & Deep (state prep) \\ \hline
-Information preserved & Relative feature values & Feature correlations \\ \hline
-Periodicity issue & Yes ($x \equiv x + 2\pi$) & No \\ \hline
-Hardware-friendly & \textbf{Yes} & No (deep circuits) \\ \hline
+	\hline
+	\textbf{Criterion}    &  \textbf{Angle encoding}  & \textbf{Amplitude encoding} \\ \hline
+	Qubits for 4 features &             4             &              2              \\ \hline
+	Circuit depth         &     Shallow (1 layer)     &      Deep (state prep)      \\ \hline
+	Information preserved &  Relative feature values  &    Feature correlations     \\ \hline
+	Periodicity issue     & Yes ($x \equiv x + 2\pi$) &             No              \\ \hline
+	Hardware-friendly     &       \textbf{Yes}        &     No (deep circuits)      \\ \hline
 \end{tabular}
 \end{center}
 
