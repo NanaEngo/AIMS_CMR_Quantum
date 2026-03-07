@@ -92,7 +92,7 @@ Mathematically, the output of a QNN is the expectation value of the observable $
     
     \item \textbf{Variational \textit{Ansatz}:} Apply a simple entangling layer:
     \begin{equation}
-        \mathtt{U}(\theta) = \mathtt{CNOT}_{0\to 1} \cdot \[\mathtt{RY}(\theta_1)_0 \otimes \mathtt{RY}(\theta_2)_1\]
+        \mathtt{U}(\theta) = \mathtt{CNOT}_{0\to 1} \cdot [\mathtt{RY}(\theta_1)_0 \otimes \mathtt{RY}(\theta_2)_1]
     \end{equation}
     The CNOT creates entanglement between qubits, enabling the QNN to learn correlations between features.
     
@@ -210,7 +210,7 @@ Training a QNN requires optimizing its parameters $\theta$ via gradient descent 
 The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables exact analytic gradient computation by executing the same circuit twice with shifted parameter values.
 
 \begin{equation}
-    \pdv{f}{\theta_i} = \frac{1}{2} \[ f\left(\theta_i + \frac{\pi}{2}\right) - f\left(\theta_i - \frac{\pi}{2}\right) \]
+    \pdv{f}{\theta_i} = \frac{1}{2} [ f\left(\theta_i + \frac{\pi}{2}\right) - f\left(\theta_i - \frac{\pi}{2}\right) ]
 \end{equation}
 
 \begin{figure}[H]
@@ -244,7 +244,7 @@ The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables ex
     
     \item \textbf{Apply parameter-shift formula:}
     \begin{equation}
-        \pdv{f}{\theta}\eval_{\theta=0} = \frac{1}{2}\[f(\pi/2) - f(-\pi/2)\] = \frac{1}{2}[0 - 0] = 0
+        \pdv{f}{\theta}\eval_{\theta=0} = \frac{1}{2}[f(\pi/2) - f(-\pi/2)] = \frac{1}{2}[0 - 0] = 0
     \end{equation}
 \end{enumerate}
 
@@ -252,7 +252,7 @@ The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables ex
 
 \textbf{At $\theta = \pi/4$:}
 \begin{equation}
-    \pdv{f}{\theta}\eval_{\theta=\pi/4} = \frac{1}{2}\[\cos(3\pi/4) - \cos(-\pi/4)\] = \frac{1}{2}\[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}\] = -\frac{\sqrt{2}}{2}
+    \pdv{f}{\theta}\eval_{\theta=\pi/4} = \frac{1}{2}[\cos(3\pi/4) - \cos(-\pi/4)] = \frac{1}{2}[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}] = -\frac{\sqrt{2}}{2}
 \end{equation}
 Analytical: $-\sin(\pi/4) = -\frac{\sqrt{2}}{2}$. \checkmark
 
@@ -292,13 +292,13 @@ Under random initialization, the circuit explores the vast high-dimensional Hilb
 \textbf{Gradient variance scaling.}
 \begin{center}
 \begin{tabular}{|c|c|c|}
-\hline
-\textbf{Number of Qubits $n$} & \textbf{Gradient Variance} & \textbf{Interpretation} \\ \hline
-$n=4$ & $\text{Var} \sim 1/2^4 = 1/16 = 0.0625$ & Manageable gradients \\ \hline
-$n=8$ & $\text{Var} \sim 1/2^8 = 1/256 \approx 0.004$ & Small gradients \\ \hline
-$n=12$ & $\text{Var} \sim 1/2^{12} = 1/4096 \approx 2.4\times 10^{-4}$ & Very flat landscape \\ \hline
-$n=20$ & $\text{Var} \sim 1/2^{20} \approx 10^{-6}$ & \textbf{Barren plateau!} \\ \hline
-$n=50$ & $\text{Var} \sim 1/2^{50} \approx 10^{-15}$ & \textbf{Completely flat} \\ \hline
+	\hline
+	\textbf{Number of Qubits $n$} &                  \textbf{Gradient Variance}                   & \textbf{Interpretation}  \\ \hline
+	            $n=4$             &            $\text{Var} \sim 1/2^4 = 1/16 = 0.0625$            &   Manageable gradients   \\ \hline
+	            $n=8$             &         $\text{Var} \sim 1/2^8 = 1/256 \approx 0.004$         &     Small gradients      \\ \hline
+	           $n=12$             & $\text{Var} \sim 1/2^{12} = 1/4096 \approx 2.4\times 10^{-4}$ &   Very flat landscape    \\ \hline
+	           $n=20$             &          $\text{Var} \sim 1/2^{20} \approx 10^{-6}$           & \textbf{Barren plateau!} \\ \hline
+	           $n=50$             &          $\text{Var} \sim 1/2^{50} \approx 10^{-15}$          & \textbf{Completely flat} \\ \hline
 \end{tabular}
 \end{center}
 
