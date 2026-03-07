@@ -474,16 +474,19 @@
     \framesubtitle{Kernel trick (1/2)}
     
     \begin{block}{Key idea}
-        Bypass QNN training difficulties entirely! Use quantum computer only to evaluate \textbf{similarity} between data points.
+        \begin{itemize}
+        \item Bypass QNN training difficulties entirely! 
+        \item Use quantum computer only to evaluate \textbf{similarity} between data points
+        \end{itemize}
     \end{block}
     
-    \begin{block}{Quantum Kernel Definition}
+    \begin{block}{Quantum Kernel definition}
         \begin{equation}
            \tcbhighmath{ K(x, x') = |\braket{\Phi(x)}{\Phi(x')}|^2 = \ev{\mat{U}^\dagger(x') \mat{U}(x)}{0}}
         \end{equation}
     \end{block}
     
-    \begin{alertblock}{Why This Works}
+    \begin{alertblock}{Why this works?}
         \begin{itemize}
             \item $x = x' \Rightarrow K = 1$
             \item $x \neq x' \Rightarrow K < 1$
@@ -496,26 +499,28 @@
     \framesubtitle{Kernel trick (2/2)}
     
     \begin{columns}
-        \column{0.5\textwidth}
-        \textbf{Workflow:}
-        \begin{enumerate}
-            \item Encode $x$ and $x'$ via $\mat{U}(x)$
-            \item Measure overlap (fidelity)
-            \item Build $N \times N$ kernel matrix
-            \item Classical SVM optimization
-        \end{enumerate}
-        
-        \column{0.48\textwidth}
+        \column{0.6\textwidth}
+        \begin{block}{Workflow}
+	        \begin{enumerate}
+	            \item Encode $x$ and $x'$ via $\mat{U}(x)$
+	            \item Measure overlap (fidelity)
+	            \item Build $N \times N$ kernel matrix
+	            \item Classical SVM optimization
+	        \end{enumerate}
+    	\end{block}
+    \begin{block}{Key takeaway}
+        \begin{itemize}
+        \item The quantum computer acts as a \textbf{feature extractor}
+        \item While the classical computer handles the robust optimization
+        \end{itemize}
+    \end{block}
+\column{0.38\textwidth}
         \begin{figure}
             \centering
-            \includegraphics[width=0.9\textwidth,height=0.4\textheight,keepaspectratio]{images/quantum_kernel.png}
+            \includegraphics[width=\textwidth,height=0.6\textheight,keepaspectratio]{images/quantum_kernel.png}
         \end{figure}
     \end{columns}
-    
-    \begin{block}{Key takeaway}
-        The quantum computer acts as a \textbf{feature extractor}, while the classical computer handles the robust optimization.
-    \end{block}
-\end{frame}
+    \end{frame}
 
 %-----------------------------------------------------------
 \begin{frame}[fragile]{Quantum Kernels and SVMs}
