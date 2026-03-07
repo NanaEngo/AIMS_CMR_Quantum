@@ -511,7 +511,7 @@
 \end{frame}
 
 %-----------------------------------------------------------
-\begin{frame}{3.3 Encoding Strategies}
+\begin{frame}{3.3 Encoding strategies}
     \frametitle{Angle vs. Amplitude encoding}
     
     \begin{columns}
@@ -541,13 +541,11 @@
         \begin{table}
             \tiny
             \begin{tabular}{lcc}
-                \toprule
-                & \textbf{Angle} & \textbf{Amplitude} \\
-                \midrule
-                Qubits & 4 & 2 \\
-                Depth & 1 layer & State prep \\
-                Recommended & \checkmark & -- \\
-                \bottomrule
+            	\toprule
+            	            & \textbf{Angle} & \textbf{Amplitude} \\ \midrule
+            	Qubits      &       4        &         2          \\
+            	Depth       &    1 layer     &     State prep     \\
+            	Recommended &   \checkmark   &         --         \\ \bottomrule
             \end{tabular}
         \end{table}
     \end{block}
@@ -569,16 +567,14 @@
     \begin{table}
         \footnotesize
         \begin{tabular}{lcc}
-            \toprule
-            \textbf{Aspect} & \textbf{QNNs (VQCs)} & \textbf{Quantum Kernels} \\
-            \midrule
-            Trainable quantum params & Yes & No \\
-            Optimization landscape & Non-convex & Convex (SVM) \\
-            Barren plateau risk & High & None \\
-            Circuit evals per step & $2N$ & $N_{\text{train}}^2$ \\
-            Classical optimization & Gradient descent & Quadratic programming \\
-            Best for & Small datasets & Medium datasets \\
-            \bottomrule
+        	\toprule
+        	\textbf{Aspect}          & \textbf{QNNs (VQCs)} & \textbf{Quantum Kernels} \\ \midrule
+        	Trainable quantum params &         Yes          &            No            \\
+        	Optimization landscape   &      Non-convex      &       Convex (SVM)       \\
+        	Barren plateau risk      &         High         &           None           \\
+        	Circuit evals per step   &         $2N$         &   $N_{\text{train}}^2$   \\
+        	Classical optimization   &   Gradient descent   &  Quadratic programming   \\
+        	Best for                 &    Small datasets    &     Medium datasets      \\ \bottomrule
         \end{tabular}
     \end{table}
     
