@@ -76,7 +76,7 @@
             
             \item \textbf{Quantum kernels.} Construct kernel matrices and explain SVM integration
             
-            \item \textbf{Encoding strategies.} Compare angle vs. amplitude encoding trade-offs
+            \item \textbf{encoding strategies.} Compare angle vs. amplitude encoding trade-offs
         \end{enumerate}
     \end{block}
     
@@ -135,7 +135,7 @@
     \begin{columns}
         \column{0.6\textwidth}
         \begin{enumerate}
-            \item \alert{Encoding.} Angle encoding
+            \item \alert{encoding.} Angle encoding
             \begin{equation*}
                 \mathtt{E}(x) = \mathtt{RY}(x_1)_0 \otimes \mathtt{RY}(x_2)_1
             \end{equation*}
@@ -355,17 +355,17 @@
 \end{frame}
 
 %-----------------------------------------------------------
-\begin{frame}{Mitigating Barren Plateaus}
-    \frametitle{Strategies for Trainable QNNs}
+\begin{frame}{Mitigating Barren plateaus}
+    \frametitle{Strategies for trainable QNNs}
     
     \begin{columns}
         \column{0.48\textwidth}
-        \begin{block}{1. Local Cost Functions}
+        \begin{block}{1. Local cost functions}
             Measure $\mathtt{Z}_0$ instead of $\mathtt{Z}^{\otimes n}$
         \end{block}
         
         \column{0.48\textwidth}
-        \begin{block}{2. Identity Initialization}
+        \begin{block}{2. Identity initialization}
             Initialize so layers $\to \mathtt{I}$, keeping circuit shallow initially
         \end{block}
     \end{columns}
@@ -373,7 +373,7 @@
     \vspace{0.3cm}
     \begin{columns}
         \column{0.48\textwidth}
-        \begin{block}{3. Layerwise Training}
+        \begin{block}{3. Layerwise training}
             Train one layer at a time, add depth progressively
         \end{block}
         
@@ -384,21 +384,21 @@
     \end{columns}
     
     \vspace{0.3cm}
-    \begin{alertblock}{Best Practice}
+    \begin{alertblock}{Best practice}
         Start shallow, increase expressivity only if model underfits
     \end{alertblock}
 \end{frame}
 
 %-----------------------------------------------------------
 \begin{frame}{2.3 Quantum Natural Gradient}
-    \frametitle{Geometry-Aware Optimization}
+    \frametitle{Geometry-aware optimization}
     
-    \begin{block}{The Problem with Standard GD}
+    \begin{block}{Problem with standard GD}
         Euclidean geometry misrepresents quantum state distances. Moving near Bloch sphere poles $\neq$ moving along equator.
     \end{block}
     
     \vspace{0.3cm}
-    \begin{block}{QNG Solution}
+    \begin{block}{QNG solution}
         \begin{equation}
             \theta_{t+1} = \theta_t - \eta \, \mathtt{g}^{-1} \nabla C(\theta_t)
         \end{equation}
@@ -408,7 +408,7 @@
     \vspace{0.3cm}
     \begin{columns}
         \column{0.5\textwidth}
-        \textbf{1-Qubit Example:}
+        \textbf{1-Qubit example:}
         \begin{itemize}
             \item $g = 1/4 \Rightarrow g^{-1} = 4$
             \item QNG step is \alert{4$\times$ larger}
@@ -418,12 +418,10 @@
         \begin{table}
             \tiny
             \begin{tabular}{lcc}
-                \toprule
-                \textbf{Optimizer} & \textbf{Steps} & \textbf{Cost/Step} \\
-                \midrule
-                Standard GD & $\sim 50$ & $2N$ circuits \\
-                QNG & $\sim 10$ & $\sim N^2$ circuits \\
-                \bottomrule
+            	\toprule
+            	\textbf{Optimizer} & \textbf{Steps} & \textbf{Cost/Step}  \\ \midrule
+            	Standard GD        &   $\sim 50$    &    $2N$ circuits    \\
+            	QNG                &   $\sim 10$    & $\sim N^2$ circuits \\ \bottomrule
             \end{tabular}
         \end{table}
     \end{columns}
@@ -439,10 +437,10 @@
 %==========================================================
 \section{Quantum Kernels and SVMs}
 
-\begin{frame}{3.1 The Kernel Trick}
-    \frametitle{Quantum Kernel Methods}
+\begin{frame}{3.1 Kernel trick}
+    \frametitle{Quantum Kernel methods}
     
-    \begin{block}{Key Idea}
+    \begin{block}{Key idea}
         Bypass QNN training difficulties entirely! Use quantum computer only to evaluate \textbf{similarity} between data points.
     \end{block}
     
@@ -476,18 +474,16 @@
 \end{frame}
 
 %-----------------------------------------------------------
-\begin{frame}{Example 6: Kernel Matrix Computation}
-    \frametitle{3-Point Classification}
+\begin{frame}{Example 6: Kernel matrix computation}
+    \frametitle{3-Point classification}
     
     \begin{block}{Dataset}
         \begin{tabular}{ccc}
-            \toprule
-            \textbf{Point} & \textbf{Feature $x$} & \textbf{Label} \\
-            \midrule
-            $x^{(1)}$ & $0$ & $+1$ (Class A) \\
-            $x^{(2)}$ & $\pi/2$ & $-1$ (Class B) \\
-            $x^{(3)}$ & $\pi$ & $+1$ (Class A) \\
-            \bottomrule
+        	\toprule
+        	\textbf{Point} & \textbf{Feature $x$} & \textbf{Label} \\ \midrule
+        	  $x^{(1)}$    &         $0$          & $+1$ (Class A) \\
+        	  $x^{(2)}$    &       $\pi/2$        & $-1$ (Class B) \\
+        	  $x^{(3)}$    &        $\pi$         & $+1$ (Class A) \\ \bottomrule
         \end{tabular}
     \end{block}
     
@@ -516,11 +512,11 @@
 
 %-----------------------------------------------------------
 \begin{frame}{3.3 Encoding Strategies}
-    \frametitle{Angle vs. Amplitude Encoding}
+    \frametitle{Angle vs. Amplitude encoding}
     
     \begin{columns}
         \column{0.48\textwidth}
-        \begin{block}{Angle Encoding}
+        \begin{block}{Angle encoding}
             \begin{itemize}
                 \item $N$ features $\to$ $N$ qubits
                 \item Depth: $\mathcal{O}(1)$
@@ -530,7 +526,7 @@
         \end{block}
         
         \column{0.48\textwidth}
-        \begin{block}{Amplitude Encoding}
+        \begin{block}{Amplitude encoding}
             \begin{itemize}
                 \item $N$ features $\to$ $\log_2 N$ qubits
                 \item Depth: $\mathcal{O}(N)$
@@ -619,7 +615,7 @@
         \item \textbf{Barren Plateaus:} Exponential flattening; mitigate with local costs
         \item \textbf{QNG:} Accounts for Hilbert space curvature
         \item \textbf{Quantum Kernels:} Fixed maps + SVM = convex optimization
-        \item \textbf{Encoding:} Angle (shallow) vs. Amplitude (compact)
+        \item \textbf{encoding:} Angle (shallow) vs. Amplitude (compact)
     \end{enumerate}
     
     \vspace{0.5cm}
