@@ -521,13 +521,13 @@ The success of any Quantum Kernel depends critically on the encoding strategy. T
 \begin{tcolorbox}[enhanced,breakable,colback=green!5!white, colframe=green!75!black, title=\textbf{Quick Reference encoding Selection Guide}, fonttitle=\bfseries]
 \begin{center}
 \begin{tabular}{|l|l|l|}
-\hline
-\textbf{Scenario} & \textbf{Recommended encoding} & \textbf{Reason} \\ \hline
-Few features ($< 16$) & Angle encoding & Simple, shallow circuits \\ \hline
-Many features ($> 100$) & Amplitude encoding & Exponential compression \\ \hline
-Image data (28×28 pixels) & Amplitude encoding & 784 features → 10 qubits \\ \hline
-Molecular descriptors & Angle/IQP encoding & Preserves physical meaning \\ \hline
-Time series data & Amplitude + HEA & Captures temporal correlations \\ \hline
+	\hline
+	\textbf{Scenario}         & \textbf{Recommended encoding} & \textbf{Reason}                \\ \hline
+	Few features ($< 16$)     & Angle encoding                & Simple, shallow circuits       \\ \hline
+	Many features ($> 100$)   & Amplitude encoding            & Exponential compression        \\ \hline
+	Image data (28×28 pixels) & Amplitude encoding            & 784 features → 10 qubits       \\ \hline
+	Molecular descriptors     & Angle/IQP encoding            & Preserves physical meaning     \\ \hline
+	Time series data          & Amplitude + HEA               & Captures temporal correlations \\ \hline
 \end{tabular}
 \end{center}
 \end{tcolorbox}
