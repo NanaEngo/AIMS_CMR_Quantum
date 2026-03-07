@@ -524,37 +524,42 @@
 
 %-----------------------------------------------------------
 \begin{frame}[fragile]{Quantum Kernels and SVMs}
-    \framesubtitle{Example - Kernel matrix computation (1/2)}
+    \framesubtitle{Example - Kernel matrix computation}
+    \textbf{Problem.} Classify 3 data points using a quantum kernel SVM.
     
-    \begin{block}{Dataset}
-        \centering
-        \small
-        \begin{tabular}{ccc}
-        	\toprule
-        	\textbf{Point} & \textbf{Feature $x$} & \textbf{Label} \\ \midrule
-        	  $x^{(1)}$    &         $0$          & $+1$ (Class A) \\
-        	  $x^{(2)}$    &       $\pi/2$        & $-1$ (Class B) \\
-        	  $x^{(3)}$    &        $\pi$         & $+1$ (Class A) \\ \bottomrule
-        \end{tabular}
-    \end{block}
-    
-    \textbf{Feature map:} $\mat{U}(x) = \mat{RY}(x) \Rightarrow K(x,x') = \cos^2(\frac{x-x'}{2})$
-    
-    \begin{block}{Kernel matrix}
-        \begin{equation}
-            \mathbf{K} = \begin{pmatrix}
-                1 & 0.5 & 0 \\
-                0.5 & 1 & 0.5 \\
-                0 & 0.5 & 1
-            \end{pmatrix}
-        \end{equation}
-    \end{block}
-\end{frame}
+    \begin{columns}
+        \column{0.33\textwidth}
+		    \begin{block}{Dataset}
+		        \centering
+		        \small
+		        \begin{tabular}{ccc}
+		        	\toprule
+		        	\textbf{Point} & \textbf{Feature $x$} & \textbf{Label} \\ \midrule
+		        	  $x^{(1)}$    &         $0$          & $+1$ (Class A) \\
+		        	  $x^{(2)}$    &       $\pi/2$        & $-1$ (Class B) \\
+		        	  $x^{(3)}$    &        $\pi$         & $+1$ (Class A) \\ \bottomrule
+		        \end{tabular}
+		    \end{block}
+		    
+        \column{0.25\textwidth}
+		    \begin{block}{Feature map} 
+		    \centering
+		    $\mat{U}(x) = \mat{RY}(x)\newline \Rightarrow K(x,x') = \cos^2(\frac{x-x'}{2})$
+		    \end{block}
+		    
+        \column{0.33\textwidth}
+		    \begin{block}{Kernel matrix}
+		        \begin{equation}
+		            \mathbf{K} = \begin{pmatrix}
+		                1 & 0.5 & 0 \\
+		                0.5 & 1 & 0.5 \\
+		                0 & 0.5 & 1
+		            \end{pmatrix}
+		        \end{equation}
+		    \end{block}
+    \end{columns}
 
-\begin{frame}{Quantum Kernels and SVMs}
-    \framesubtitle{Example - Kernel matrix computation (2/2)}
-    
-    \begin{exampleblock}{Key Observations}
+    \begin{exampleblock}{Key bservations}
         \begin{itemize}
             \item $K(x^{(1)}, x^{(3)}) = 0$: orthogonal states (maximally different)
             \item Symmetric and positive semi-definite \checkmark
@@ -562,7 +567,7 @@
         \end{itemize}
     \end{exampleblock}
     
-    \begin{alertblock}{Convex Optimization}
+    \begin{alertblock}{Convex optimization}
         Unlike QNNs, SVM optimization is \textbf{convex} (no local minima)!
     \end{alertblock}
 \end{frame}
@@ -573,7 +578,7 @@
 
     \begin{columns}
         \column{0.48\textwidth}
-        \begin{block}{\textbf{Angle Encoding}}
+        \begin{block}{\textbf{Angle encoding}}
             \begin{itemize}
                 \item $N$ features $\to$ $N$ qubits
                 \item Depth: $\mathcal{O}(1)$
@@ -581,7 +586,7 @@
                 \item Periodicity: $x \equiv x + 2\pi$
             \end{itemize}
         \end{block}
-        \begin{exampleblock}{Best For}
+        \begin{exampleblock}{Best for}
             \begin{itemize}
                 \item Few features ($< 16$)
                 \item NISQ devices
@@ -590,7 +595,7 @@
         \end{exampleblock}
 
         \column{0.48\textwidth}
-        \begin{block}{\textbf{Amplitude Encoding}}
+        \begin{block}{\textbf{Amplitude encoding}}
             \begin{itemize}
                 \item $N$ features $\to$ $\log_2 N$ qubits
                 \item Depth: $\mathcal{O}(N)$
@@ -598,7 +603,7 @@
                 \item Deep state preparation
             \end{itemize}
         \end{block}
-        \begin{exampleblock}{Best For}
+        \begin{exampleblock}{Best for}
             \begin{itemize}
                 \item Many features ($> 100$)
                 \item Image data (784 $\to$ 10 qubits)
@@ -620,7 +625,7 @@
         \end{tabular}
     \end{block}
 
-    \begin{alertblock}{Rule of Thumb}
+    \begin{alertblock}{Rule of thumb}
         Start with \textbf{Angle Encoding} for NISQ devices. Use \textbf{Amplitude Encoding} when qubit count is the bottleneck.
     \end{alertblock}
 \end{frame}
