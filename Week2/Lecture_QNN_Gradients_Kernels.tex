@@ -543,14 +543,14 @@ Quantum Machine Learning offers two dominant, contrasting paradigms:
 \textbf{Comparative overview.}
 \begin{center}
 \begin{tabular}{|l|p{5.5cm}|p{5.5cm}|}
-\hline
-\textbf{Aspect} & \textbf{QNNs (VQCs)} & \textbf{Quantum Kernels} \\ \hline
-Trainable quantum params & Yes ($\theta$ in \textit{Ansatz}) & No (fixed feature map) \\ \hline
-Optimization landscape & Non-convex (local minima) & Convex (global optimum via SVM) \\ \hline
-Barren plateau risk & High (deep circuits) & None (no quantum training) \\ \hline
-Circuit evaluations per step & $2N$ (gradient) & $N_{\text{train}}^2$ (kernel matrix) \\ \hline
-Classical optimization & Gradient descent & Quadratic programming (SVM) \\ \hline
-Best for & Small datasets, transfer learning & Medium datasets, clear margins \\ \hline
+	\hline
+	\textbf{Aspect}              & \textbf{QNNs (VQCs)}              & \textbf{Quantum Kernels}             \\ \hline
+	Trainable quantum params     & Yes ($\theta$ in \textit{Ansatz}) & No (fixed feature map)               \\ \hline
+	Optimization landscape       & Non-convex (local minima)         & Convex (global optimum via SVM)      \\ \hline
+	Barren plateau risk          & High (deep circuits)              & None (no quantum training)           \\ \hline
+	Circuit evaluations per step & $2N$ (gradient)                   & $N_{\text{train}}^2$ (kernel matrix) \\ \hline
+	Classical optimization       & Gradient descent                  & Quadratic programming (SVM)          \\ \hline
+	Best for                     & Small datasets, transfer learning & Medium datasets, clear margins       \\ \hline
 \end{tabular}
 \end{center}
 
