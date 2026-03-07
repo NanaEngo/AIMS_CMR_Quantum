@@ -246,7 +246,7 @@ Training a QNN requires optimizing its parameters $\theta$ via gradient descent 
 The breakthrough solution is the \textbf{Parameter-Shift Rule}, which enables exact analytic gradient computation by executing the same circuit twice with shifted parameter values.
 
 \begin{equation}
-    \pdv{f}{\theta_i} = \frac{1}{2} [ f\left(\theta_i + \frac{\pi}{2}\right) - f\left(\theta_i - \frac{\pi}{2}\right) ]
+    \tcbhighmath{\pdv{f}{\theta_i} = \frac{1}{2} [ f\left(\theta_i + \frac{\pi}{2}\right) - f\left(\theta_i - \frac{\pi}{2}\right) ].}
 \end{equation}
 
 \begin{figure}[H]
