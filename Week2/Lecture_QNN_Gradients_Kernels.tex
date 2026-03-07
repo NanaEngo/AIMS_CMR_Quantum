@@ -9,14 +9,14 @@
 % --- Custom Commands ---
 \newcommand{\mat}[1]{\mathtt{#1}}
 
-\title{\textbf{Theoretical Lecture note on Quantum Neural Networks, Gradients, and Kernels}}
-\author{\author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana}
+\title{\textbf{Quantum Neural Networks, Gradients, and Kernels}}
+\author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
 \\
     AIMS Quantum Machine Learning - Week 2}
 \date{March 2026}
 
 \begin{document}
-
+\yquantset{operator/separation=4mm}
 \maketitle
 
 \begin{abstract}
@@ -33,7 +33,7 @@ This lecture presents the core concepts of Quantum Machine Learning (QML) from W
 \begin{enumerate}
     \item \textbf{QNN architecture.} Describe the three-stage anatomy of a Quantum Neural Network (encoding, variational processing, measurement) and explain how it differs from classical neural networks.
     
-    \item \textbf{\textit{Ansatz} design.} Distinguish between Hardware-Efficient \textit{ansatzes} (HEA) and Problem-Inspired \textit{ansatzes}, and select an appropriate \textit{Ansatz} for a given problem based on expressivity-trainability trade-offs.
+    \item \textbf{\textit{Ansatz} design.} Distinguish between Hardware-Efficient \textit{Ansatzes} (HEA) and Problem-Inspired \textit{Ansatzes} (PIA), and select an appropriate \textit{Ansatz} for a given problem based on expressivity-trainability trade-offs.
     
     \item \textbf{Parameter-shift rule.} Compute exact analytic gradients of quantum expectation values using the parameter-shift rule, and calculate the computational cost ($2N$ circuit evaluations for $N$ parameters).
     
@@ -43,7 +43,7 @@ This lecture presents the core concepts of Quantum Machine Learning (QML) from W
     
     \item \textbf{Quantum kernels.} Explain the quantum kernel as state fidelity, construct a kernel matrix using quantum circuits, and explain how kernel methods bypass barren plateaus via classical SVM optimization.
     
-    \item \textbf{Encoding strategies.} Compare Angle encoding (qubit-efficient for few features) vs. Amplitude encoding (exponential compression) and select the appropriate strategy for your data.
+    \item \textbf{Encoding strategies.} Compare angle encoding (qubit-efficient for few features) vs. amplitude encoding (exponential compression) and select the appropriate strategy for your data.
     
     \item \textbf{Paradigm comparison.} Articulate the fundamental trade-off: QNNs offer flexibility but suffer from optimization challenges, while quantum kernels provide convex guarantees but scale quadratically.
 \end{enumerate}
@@ -57,12 +57,12 @@ This lecture presents the core concepts of Quantum Machine Learning (QML) from W
     \item Pauli matrices and their properties.
 \end{itemize}
 
-Throughout this lecture, we use the \textbf{Little-Endian} convention (PennyLane standard):
+Throughout this lecture, we use the \textbf{Little-Endian} convention (QC standard):
 \begin{itemize}
-    \item \textbf{Qubit ordering:} Qubit 0 is the \textbf{least significant bit} (rightmost position)
-    \item \textbf{Ket notation:} $\ket{j_{n-1} \dots j_1 j_0}$ where $j_0$ corresponds to wire 0
-    \item \textbf{Tensor products:} $Q_{n-1} \otimes \dots \otimes Q_1 \otimes Q_0$
-    \item \textbf{Example:} $\ket{0011}$ means qubits 0 and 1 are in state $\ket{1}$, qubits 2 and 3 are in state $\ket{0}$
+    \item \textbf{Qubit ordering:} Qubit 0 is the \textbf{least significant bit} (rightmost position).
+    \item \textbf{Ket notation:} $\ket{j_{n-1} \dots j_1 j_0}$ where $j_0$ corresponds to wire 0.
+    \item \textbf{Tensor products:} $Q_{n-1} \otimes \dots \otimes Q_1 \otimes Q_0$.
+    \item \textbf{Example:} $\ket{0011}$ means qubits 0 and 1 are in state $\ket{1}$, qubits 2 and 3 are in state $\ket{0}$.
 \end{itemize}
 
 % ==========================================
