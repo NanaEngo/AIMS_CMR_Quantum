@@ -49,23 +49,15 @@ The three core pillars we explored are:
     \begin{equation}
     E(\theta) = \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}.
     \end{equation}
-    \item \textbf{Data encoding.} The process of mapping classical data $\mathbf{x} \in \mathbb{R}^n$ into a quantum state $\ket{\psi(\mathbf{x})}$. We studied \textit{angle encoding}:
-    \begin{equation}
-    \ket{\psi(\mathbf{x})} = \bigotimes_{i=n-1}^{0} e^{-i \frac{x_i}{2} \mathtt{Y}} \ket{0},
-    \end{equation}
-    and \textit{amplitude encoding}:
-    \begin{equation}
-    \ket{\psi(\mathbf{x})} = \sum_{i=0}^{2^n-1} x_i \ket{i}.
-    \end{equation}
-    \item \textbf{Quantum Neural Networks (QNN).} Variational circuits where the input is a feature map and the parameters are trained like weights in a classical neural network, often integrated into hybrid classical-quantum models.
+    \item \textbf{Data encoding.} The process of mapping classical data $\mathbf{x} \in \mathbb{R}^n$ into a quantum state $\ket{\psi(\mathbf{x})}$.
+    \item \textbf{Quantum Neural Networks (QNN).} Variational circuits where the input is a feature map and the parameters are trained like weights in a classical neural network.
 \end{enumerate}
 
-\textbf{Convention.} The representation in quantum circuits used in these exercises follows:
+\textbf{Convention.} The representation in quantum circuits used in these exercises follows the \textbf{Little-Endian} convention:
 \begin{align}
 & \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
 &Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
 \end{align}
-Notice that qubit index 0 is at the right-most position (Little-Endian).
 
 \begin{labbox}
 These exercises are based on:
@@ -74,726 +66,128 @@ These exercises are based on:
     \item \textbf{Lab 21}: Quantum data encoding \& feature maps
     \item \textbf{Lab 22}: Quantum Neural Networks (QNNs)
 \end{itemize}
-Make sure you have reviewed these notebooks. All implementations must use \textbf{PennyLane}.
 \end{labbox}
 
-% \hrule\vspace{1em}
-
-% %-------------------------------------------------------
-% \section*{Marking scheme summary}
-% %-------------------------------------------------------
-
-% Each exercise is worth \textbf{5 points}, for a total of \textbf{25 points}.
-
-% \begin{center}
-% \begin{tabular}{|l|l|c|}
-% \hline
-% \textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
-% Exercise 1 & VQE Hamiltonian construction & 5 \\ \hline
-% Exercise 2 & Encoding efficiency and geometry & 5 \\ \hline
-% Exercise 3 & Ansatz expressivity (Strongly entangling) & 5 \\ \hline
-% Exercise 4 & Hybrid model integration (TorchLayer) & 5 \\ \hline
-% Exercise 5 & Automated VQE and Hartree-Fock & 5 \\ \hline
-% \textbf{Total} & & \textbf{25} \\ \hline
-% \end{tabular}
-% \end{center}
-
-% \vspace{1em}
-% \hrule\vspace{1em}
+\hrule\vspace{1em}
 
 %-------------------------------------------------------
 \section*{Exercise 1 -- VQE Hamiltonian construction}
-
-\begin{center}
-    \includegraphics[width=0.7\textwidth]{VQE_overview.png}
-    \captionof{figure}{Iterative VQE workflow: A classical optimizer adjusts the parameters ($\theta$) of a quantum circuit to minimize the energy expectation value $\langle \mathtt{H} \rangle$ measured on a quantum processor.}
-\end{center}
 %-------------------------------------------------------
 
-\textbf{Real-world context}: In quantum chemistry simulations, the first step is always to construct the molecular Hamiltonian from first principles. This exercise mirrors the workflow used in computational chemistry labs to study small molecules like H$_2$, LiH, or BeH$_2$.
+\begin{center}
+    \includegraphics[width=0.6\textwidth]{images/VQE_overview.png}
+    \captionof{figure}{Iterative VQE workflow: A classical optimizer adjusts the parameters ($\theta$) of a quantum circuit to minimize the energy expectation value $\langle \mathtt{H} \rangle$ measured on a quantum processor.}
+\end{center}
 
-\textbf{Learning objective (Lab 15)}: Transform a mathematical Hamiltonian into a PennyLane operator and evaluate a variational state.
+\textbf{Learning objective}: Transform a mathematical Hamiltonian into a PennyLane operator and evaluate a variational state.
 
 Consider a 2-qubit system representing a simplified molecular Hamiltonian:
 \begin{equation}
 \mathtt{H} = -1.2 \mathtt{I} - 0.5 \mathtt{Z_1} + 0.5 \mathtt{Z_0} + 0.2 (\mathtt{X_1 X_0} + \mathtt{Y_1 Y_0}).
 \end{equation}
 
-In this mathematical representation:
-\begin{itemize}
-    \item The constant term ($-1.2 \mathtt{I}$) corresponds to the \textbf{nuclear repulsion energy} -- the electrostatic repulsion between atomic nuclei.
-    \item The single-qubit terms ($\mathtt{Z}_i$) represent the energy associated with individual orbitals (kinetic energy + electron-nucleus attraction).
-    \item The multi-qubit terms ($\mathtt{X}_i \mathtt{X}_j$, $\mathtt{Y}_i \mathtt{Y}_j$) represent the \textbf{electron-electron interaction} (correlation) -- crucial for accurate chemistry predictions.
-\end{itemize}
+\textbf{Tasks}:
+\begin{enumerate}
+    \item Define this Hamiltonian in PennyLane using operator arithmetic (e.g., \texttt{qml.PauliZ(0)}).
+    \item Create a simple trial ansatz $\ket{\psi(\theta)} = \mathtt{RY}(\theta)_1 \otimes \mathtt{RY}(\theta)_0 \ket{00}$.
+    \item Write a \texttt{QNode} that returns the expectation value $\bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$.
+    \item \textbf{Question}: For $\theta = 0$, what is the expectation value? Show your calculation using the initial state $\ket{00}$.
+\end{enumerate}
+
+\begin{hintbox}
+Recall that $\mathtt{X_1 X_0}$ is written as \texttt{qml.PauliX(1) @ qml.PauliX(0)} in PennyLane.
+\end{hintbox}
+
+%-------------------------------------------------------
+\section*{Exercise 2 -- Automated VQE and Hartree-Fock}
+%-------------------------------------------------------
+
+\textbf{Learning objective}: Use PennyLane's \texttt{qchem} module to build molecular Hamiltonians and understand the Jordan-Wigner mapping.
 
 \textbf{Tasks}:
 \begin{enumerate}
-    \item Define this Hamiltonian in PennyLane using operator arithmetic. This is the foundation for any quantum chemistry calculation.
-    \item Create a simple ansatz $\ket{\psi(\theta)} = \mathtt{RY}(\theta)_1 \otimes \mathtt{RY}(\theta)_0 \ket{00}$. This represents a trial wavefunction for the molecule.
-    \item Write a \texttt{QNode} that returns the expectation value $\bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$. This is the energy that VQE will minimize.
-    \item \textbf{Question}: For $\theta = 0$, what is the expectation value? Show your calculation. This corresponds to the non-interacting reference state.
+    \item Use \texttt{qml.qchem.molecular\_hamiltonian} to generate the H$_2$ Hamiltonian. Use equilibrium geometry (0.74 \AA) and a minimal basis set.
+    \item Generate the Hartree-Fock state using \texttt{qml.qchem.hf\_state}. What is the resulting bitstring (e.g., $\ket{0011}$)?
+    \item \textbf{Concept Discussion}: Explain the Jordan-Wigner transformation. Why does a 2-electron molecule require 4 qubits in a full mapping?
+    \item Implement an ansatz using \texttt{ql.DoubleExcitation} starting from the Hartree-Fock state.
 \end{enumerate}
-
-\begin{hintbox}
-In PennyLane, you can use \texttt{qml.Hamiltonian} or just sum operators: \texttt{0.5 * qml.PauliZ(0) + ...}.
-Recall that $\mathtt{X_1 X_0}$ is written as \texttt{qml.PauliX(1) @ qml.PauliX(0)}.
-\end{hintbox}
 
 \begin{tipbox}
-\textbf{Why this matters:} The ability to construct Hamiltonians from Pauli operators is essential for simulating any quantum system -- from molecules to materials to quantum field theories. This skill transfers directly to research in quantum chemistry and condensed matter physics.
-\end{tipbox}
-
-%-------------------------------------------------------
-\section*{Exercise 2 -- Automated VQE, Active Spaces, and Potential Energy Surfaces}
-%-------------------------------------------------------
-
-\textbf{Real-world context}: In computational chemistry, one of the most important applications of VQE is computing the \textbf{Potential Energy Surface (PES)} -- the energy of a molecule as a function of its nuclear geometry. The PES determines:
-\begin{itemize}
-    \item \textbf{Equilibrium bond lengths:} Where the energy is minimized
-    \item \textbf{Reaction barriers:} Energy maxima along reaction pathways
-    \item \textbf{Vibrational frequencies:} Curvature of the PES near minima
-    \item \textbf{Dissociation energies:} Energy required to break chemical bonds
-\end{itemize}
-
-This exercise walks you through the complete workflow used in quantum chemistry research to study molecular structure and dynamics.
-
-\begin{center}
-    \includegraphics[width=0.5\textwidth]{VQE_H2.png}
-    \captionof{figure}{Potential Energy Surface (PES) for H$_2$: Energy as a function of internuclear distance. The equilibrium bond length occurs at the minimum ($\approx 0.74$ Å). VQE must accurately capture both the short-range (bonded) and long-range (dissociated) limits.}
-\end{center}
-
-\textbf{Learning objectives}:
-\begin{itemize}
-    \item Use PennyLane's \texttt{qchem} module to build molecular Hamiltonians from atomic coordinates
-    \item Understand \textbf{active space theory}: selecting which orbitals to include in the quantum simulation
-    \item Compute the PES by scanning bond lengths
-    \item Connect quantum chemistry concepts (Hartree-Fock, correlation energy) to VQE results
-\end{itemize}
-
-\textbf{Part A: Building the H$_2$ Hamiltonian}
-\begin{enumerate}
-    \item Use \texttt{qml.qchem.molecular\_hamiltonian} to generate the H$_2$ Hamiltonian at equilibrium geometry:
-    \begin{lstlisting}
-symbols = ["H", "H"]
-geometry = np.array([[0.0, 0.0, -0.6614], 
-                     [0.0, 0.0,  0.6614]])  # Angstroms
-
-H, qubits = qml.qchem.molecular_hamiltonian(
-    symbols, 
-    geometry,
-    basis="sto-3g"  # Minimal basis set
-)
-print(f"Number of qubits: {qubits}")
-print(f"Number of Pauli terms: {len(H.ops)}")
-    \end{lstlisting}
-    How many qubits and Pauli terms does PennyLane produce? Why does a 2-electron molecule require 4 qubits?
-
-    \item \textbf{Hartree-Fock reference state}: Generate and analyze the HF state:
-    \begin{lstlisting}
-electrons = 2
-hf_state = qml.qchem.hf_state(electrons, qubits)
-print("HF state:", hf_state)
-    \end{lstlisting}
-    The HF state represents the \textbf{non-interacting} ground state. Explain the qubit ordering (which qubits are occupied?) and confirm it matches the expected $\ket{0011}$ configuration.
-\end{enumerate}
-
-\textbf{Part B: Active Space Reduction}
-
-\begin{tipbox}
-\textbf{Why active spaces matter:} For larger molecules (e.g., caffeine with 114 spin-orbitals), we cannot simulate all electrons on near-term quantum computers. \textbf{Active space theory} allows us to focus computational resources on the chemically relevant orbitals (typically the valence shell), while treating core and virtual orbitals classically.
-\end{tipbox}
-
-\begin{enumerate}
-    \setcounter{enumi}{2}
-    \item For H$_2$ in a minimal basis, all orbitals are typically included. However, for larger molecules, use the \texttt{active\_electrons} and \texttt{active\_orbitals} parameters:
-    \begin{lstlisting}
-# Example for larger molecule (e.g., LiH)
-H_active, qubits_active = qml.qchem.molecular_hamiltonian(
-    symbols=["Li", "H"],
-    geometry=...,
-    active_electrons=2,  # Only valence electrons
-    active_orbitals=2    # Only relevant orbitals
-)
-print(f"Reduced from 12 qubits to {qubits_active} qubits!")
-    \end{lstlisting}
-    For H$_2$, verify that using \texttt{active\_electrons=2, active\_orbitals=2} still produces 4 qubits (all orbitals are "active" in this minimal case).
-\end{enumerate}
-
-\textbf{Part C: Computing the Potential Energy Surface}
-
-\begin{enumerate}
-    \setcounter{enumi}{3}
-    \item Scan the bond length from 0.5 Å to 2.0 Å and compute the ground state energy at each geometry:
-    \begin{lstlisting}
-bond_lengths = np.linspace(0.5, 2.0, 16)  # 16 geometries
-energies_vqe = []
-energies_hf = []
-
-for r in bond_lengths:
-    geometry = np.array([[0, 0, -r/2], [0, 0, r/2]])
-    H, _ = qml.qchem.molecular_hamiltonian(["H", "H"], geometry)
-    
-    # VQE optimization (simplified)
-    params = np.random.normal(0.01, 0.1, required_params)
-    energy = optimize_vqe(H, params)  # Your VQE function
-    energies_vqe.append(energy)
-    
-    # Hartree-Fock energy (for comparison)
-    hf_energy = compute_hf_energy(H, hf_state)
-    energies_hf.append(hf_energy)
-
-# Plot the PES
-plt.figure(figsize=(10, 6))
-plt.plot(bond_lengths, energies_vqe, 'o-', label='VQE (UCCSD)')
-plt.plot(bond_lengths, energies_hf, 's--', label='Hartree-Fock')
-plt.axhline(y=-1.1372, color='r', linestyle=':', label='Exact Full-CI')
-plt.xlabel('Bond Length (Å)')
-plt.ylabel('Energy (Hartree)')
-plt.title('H$_2$ Potential Energy Surface')
-plt.legend()
-plt.grid(alpha=0.3)
-plt.show()
-    \end{lstlisting}
-    
-    \item \textbf{Analysis questions}:
-    \begin{enumerate}
-        \item At what bond length does the PES reach its minimum? Compare with the experimental value (0.74 Å).
-        \item What is the \textbf{dissociation energy} $D_e = E(r \to \infty) - E(r_{eq})$? How does VQE compare to Hartree-Fock?
-        \item At large bond lengths ($r > 1.5$ Å), Hartree-Fock fails to describe the dissociation correctly. Why? (Hint: Think about electron correlation and the single-determinant approximation.)
-        \item Compute the \textbf{correlation energy} $E_{corr} = E_{VQE} - E_{HF}$ at equilibrium. What percentage of the total energy does correlation represent?
-    \end{enumerate}
-\end{enumerate}
-
-\begin{hintbox}
-\textbf{Physical insight:} At large separations, the two hydrogen atoms become independent. Hartree-Fock incorrectly predicts an ionic dissociation (H$^+$ + H$^-$) because it cannot represent the multi-configurational nature of the true wavefunction. VQE with UCCSD ansatz captures the correct dissociation limit (H + H) by including excited determinants.
-\end{hintbox}
-
-\begin{tipbox}
-\textbf{Why this matters:} Computing accurate PES is essential for:
-\begin{itemize}
-    \item \textbf{Drug design:} Predicting binding affinities between molecules
-    \item \textbf{Catalysis:} Finding transition states and reaction barriers
-    \item \textbf{Materials science:} Understanding phase transitions and mechanical properties
-    \item \textbf{Astrochemistry:} Modeling molecular formation in interstellar clouds
-\end{itemize}
-VQE offers a path to chemically accurate PES on quantum hardware, potentially outperforming classical methods for strongly correlated systems.
+\textbf{Jordan-Wigner Spotlight:} The Jordan-Wigner transformation is a mapping that encodes fermionic occupation and parity into qubit states. It follows the \textbf{Little-Endian convention} ($Q_{n-1} \otimes \dots \otimes Q_0$).
 \end{tipbox}
 
 %-------------------------------------------------------
 \section*{Exercise 3 -- Encoding efficiency and geometry}
 %-------------------------------------------------------
 
-\textbf{Real-world context}: Data encoding is the critical first step in any quantum machine learning pipeline. The choice of encoding strategy determines:
-\begin{itemize}
-    \item \textbf{Hardware requirements:} How many qubits you need (expensive on NISQ devices!)
-    \item \textbf{Circuit depth:} How long your computation runs before decoherence destroys the state
-    \item \textbf{Model capacity:} How complex patterns the quantum computer can learn
-\end{itemize}
-
-This exercise explores the fundamental trade-offs that quantum ML engineers face when designing algorithms for real applications like image classification, molecular property prediction, or financial modeling.
-
-\textbf{Learning objective (Lab 21)}: Compare Angle and Amplitude encoding strategies. Understand how different mappings affect both the number of qubits (spatial resources) and the circuit depth (temporal resources).
-
-Suppose you have a classical feature vector $\mathbf{x} = [x_1, x_2, x_3, x_4]$. In Quantum Machine Learning, we often view data encoding as a \textbf{Feature Map} $\phi: \mathbf{x} \to \ket{\psi(\mathbf{x})}$, which embeds classical data into a high-dimensional Hilbert space where linear separators can be used to solve non-linear problems.
-
 \begin{center}
-    \includegraphics[width=0.4\textwidth]{bloch_sphere_encoding.png}
-    \captionof{figure}{Angle encoding visualization on the Bloch sphere. A classical feature $x$ is mapped to a rotation angle $\theta$, transforming the initial state $|0\rangle$ into a unique point on the sphere surface.}
+    \includegraphics[width=0.45\textwidth]{images/bloch_sphere_encoding.png}
+    \captionof{figure}{Visualizing data as a rotation on the Bloch sphere.}
 \end{center}
+
+\textbf{Learning objective}: Compare spatial vs. temporal resources for data encoding Feature Maps.
 
 \textbf{Tasks}:
 \begin{enumerate}
-    \item \textbf{Angle encoding.} How many qubits are needed? If you use $\mathtt{RY}$ rotations, what is the resulting state $\ket{\psi_{angle}}$ if $\mathbf{x} = [\pi, 0, \pi, 0]$ (where $x_1$ maps to qubit 0, $x_2$ to qubit 1, etc.)?
-    
-    \item \textbf{Amplitude encoding.} How many qubits are needed? If you encode the normalised vector $\mathbf{x}_{norm} = [0.5, 0.5, 0.5, 0.5]$, what is the resulting state $\ket{\psi_{amp}}$?
-    
-    \item \textbf{Geometry.} On the Bloch sphere of a single qubit, where does the feature $x = \pi/2$ land after an $\mathtt{RY}$ rotation? (North pole, South pole, or Equator?)
-    
-    \item \textbf{Discussion.} Why is the periodicity of rotation gates ($x \equiv x + 2\pi$) a critical consideration when scaling features for angle encoding? Why is $[0, \pi]$ often preferred over $[0, 2\pi]$ for amplitude-sensitive measurements?
+    \item \textbf{Angle encoding}: If you have 4 features and use one qubit per feature, how many qubits are needed? Write down the resulting state if the features are $[\pi, 0, \pi, 0]$.
+    \item \textbf{Amplitude encoding}: How many qubits are needed to encode 4 features? What is the resulting state for the normalised vector $[0.5, 0.5, 0.5, 0.5]$?
+    \item \textbf{Geometry}: On the Bloch sphere of a single qubit, where does the feature $x = \pi/2$ land after an \texttt{RY} rotation from $\ket{0}$?
+    \item \textbf{Injectivity}: Why is it standard practice to scale features to the interval $[0, \pi]$ for angle encoding rather than $[0, 2\pi]$?
 \end{enumerate}
-
-\begin{tipbox}
-\textbf{Practical guidance:}
-\begin{itemize}
-    \item \textbf{Use Angle Encoding when:} You have few features ($< 16$), need shallow circuits, or work on noisy hardware
-    \item \textbf{Use Amplitude Encoding when:} You have many features (images, molecular descriptors) and qubit count is the bottleneck
-    \item \textbf{Real-world example:} Classifying 28×28 pixel images (784 features) requires 784 qubits with angle encoding, but only 10 qubits with amplitude encoding!
-\end{itemize}
-\end{tipbox}
 
 %-------------------------------------------------------
 \section*{Exercise 4 -- \textit{Ansatz} expressivity}
 %-------------------------------------------------------
 
-\textbf{Real-world context}: The ansatz (variational circuit architecture) is the "heart" of any quantum algorithm. Just as neural network architecture determines what patterns a classical deep learning model can learn, the ansatz determines what quantum states your circuit can prepare.
-
-In practice, choosing the right ansatz is critical for:
-\begin{itemize}
-    \item \textbf{VQE success:} Can the ansatz represent the true ground state?
-    \item \textbf{Training efficiency:} Will gradient descent find the optimum, or get stuck?
-    \item \textbf{Hardware compatibility:} Does the circuit match your device's connectivity?
-\end{itemize}
-
-This exercise teaches you to analyze ansatzes like a quantum algorithm designer -- balancing expressivity against trainability.
-
-\textbf{Learning objective (Lab 22)}: Understand the structure and parameter count of Hardware-Efficient Ansatzes (HEA).
-
 \begin{center}
-    \begin{minipage}{0.48\textwidth}
-        \centering
-        \includegraphics[width=.52\textwidth]{ansatz_expressivity.png}
-        \captionof{figure}{Optimization landscape of a variational circuit. Effective training avoids 'Barren Plateaus'.}
-    \end{minipage}
-    \hfill
-    \begin{minipage}{0.48\textwidth}
-        \centering
-        \includegraphics[width=.6\textwidth]{hea_circuit_pedagogical.png}
-        \captionof{figure}{HEA circuit diagram: 3-qubit, 1-layer \texttt{StronglyEntanglingLayers}.}
-    \end{minipage}
+    \includegraphics[width=0.45\textwidth]{images/ansatz_expressivity.png}
+    \captionof{figure}{The exponential vanishing of gradients, known as a 'Barren Plateau', in a deep variational landscape.}
 \end{center}
 
-The \textbf{\textit{Ansatz} expressivity} refers to the ability of a parameterized quantum circuit to explore the Hilbert space and approximate a wide range of quantum states. A \textbf{Hardware-Efficient Ansatz (HEA)} is a specific circuit design optimized for near-term (NISQ) devices, characterized by alternating layers of single-qubit rotations and entangling gates (like CNOTs) that match the native connectivity of the hardware.
+\textbf{Learning objective}: Analyze hardware-efficient ansatzes and identify potential optimization failures.
 
-\textbf{Advantages of HEA}:
-\begin{itemize}
-    \item \textbf{Low overhead.} By respecting hardware connectivity, it minimizes the need for costly SWAP gates.
-    \item \textbf{Shallow depth.} Its simple structure allows for shorter circuits, reducing the impact of quantum noise (decoherence).
-    \item \textbf{Versatility.} It is widely used in Variational Quantum Eigensolver (VQE) and Quantum Neural Networks (QNN) when the exact structure of the optimal state is unknown.
-\end{itemize}
-
-The \texttt{qml.StronglyEntanglingLayers} template is a popular HEA. Consider a 3-qubit circuit with one layer of this template.
+The \texttt{qml.StronglyEntanglingLayers} template is a popular Hardware-Efficient Ansatz (HEA).
 
 \textbf{Tasks}:
 \begin{enumerate}
-    \item Draw the circuit diagram for a 3-qubit, 1-layer \texttt{StronglyEntanglingLayers}.
-    \item How many trainable parameters (angles) are in this 1-layer, 3-qubit circuit?
-    \item \textbf{Critical question.} Explain the term \textbf{Barren plateau}. How does the depth of the ansatz relate to the risk of encountering one during training?
+    \item Diagram the circuit for a 3-qubit, 1-layer \texttt{StronglyEntanglingLayers}.
+    \item How many trainable parameters (angles) are in a 3-qubit, 1-layer version? (Hint: \texttt{qml.Rot} takes 3 parameters).
+    \item \textbf{Trainability}: Explain the term \textbf{Barren plateau}. How does increasing the circuit depth affect the variance of the gradients?
 \end{enumerate}
-
-\begin{tipbox}
-Each rotation gate in \texttt{StronglyEntanglingLayers} is actually a \texttt{qml.Rot} gate, which takes \textbf{3 parameters} ($\phi, \theta, \omega$).
-\end{tipbox}
 
 %-------------------------------------------------------
 \section*{Exercise 5 -- Hybrid model integration}
 %-------------------------------------------------------
 
-\textbf{Real-world context}: Most practical quantum machine learning applications use \textbf{hybrid quantum-classical architectures}. Pure quantum models are rare because:
-\begin{itemize}
-    \item Classical preprocessing reduces data dimensionality to fit on limited-qubit devices
-    \item Classical postprocessing interprets quantum outputs for specific tasks (classification, regression)
-    \item End-to-end training via backpropagation requires seamless quantum-classical interfaces
-\end{itemize}
-
-Industry applications (finance, drug discovery, materials) all use hybrid models. This exercise teaches you to build production-ready QML pipelines using PyTorch integration.
-
-In a \textbf{Hybrid Quantum-Classical (HQC)} model, we combine the strengths of classical neural networks with the unique processing capabilities of quantum circuits. This modular approach is essential because:
-\begin{enumerate}
-    \item \textbf{Dimensionality reduction.} Classical layers can compress high-dimensional data (like images) into a smaller feature vector suitable for quantum encoding.
-    \item \textbf{Trainable pre-processing.} The classical network learns the optimal representation of data before it enters the quantum circuit.
-    \item \textbf{Post-processing.} Classical layers at the end can map quantum measurement results (expectations) to specific classes or values.
-\end{enumerate}
-
 \begin{center}
-    \includegraphics[width=0.8\textwidth]{hybrid_qnn_model.png}
-    \captionof{figure}{Hybrid Quantum-Classical architecture: Classical data is pre-processed by a neural network, passed into a quantum circuit, and finally interpreted by a classical output layer.}
+    \includegraphics[width=0.6\textwidth]{images/hybrid_qnn_model.png}
+    \captionof{figure}{End-to-end hybrid pipeline: Classical preprocessing, Quantum processing, and Classical postprocessing.}
 \end{center}
 
-To integrate a PennyLane QNode into a PyTorch model, we use \texttt{qml.qnn.TorchLayer}. This wrapper allows PyTorch to treat the quantum circuit as a standard \texttt{nn.Module}, enabling end-to-end backpropagation through both classical and quantum components.
-
-You are given a QNode \texttt{qfunc(inputs, weights)} that takes 4 inputs and has 2 layers of weights.
-
-\begin{lstlisting}
-n_qubits = 4
-dev = qml.device("default.qubit", wires=n_qubits)
-
-@qml.qnode(dev)
-def qfunc(inputs, weights):
-    qml.AngleEmbedding(inputs, wires=range(n_qubits))
-    qml.BasicEntanglerLayers(weights, wires=range(n_qubits))
-    return [qml.expval(qml.PauliZ(i)) for i in range(n_qubits)]
-\end{lstlisting}
+\textbf{Learning objective}: Integrate a PennyLane \texttt{QNode} into a standard PyTorch neural network.
 
 \textbf{Tasks}:
 \begin{enumerate}
-    \item Using \texttt{qml.qnn.TorchLayer}, convert this QNode into a PyTorch layer. Assume the weights shape for \texttt{BasicEntanglerLayers} is \texttt{(n\_layers, n\_qubits)}.
-    \item Define a hybrid PyTorch model \texttt{class HybridNet(nn.Module)} that consists of:
-    \begin{itemize}
-        \item A classical linear layer (10 inputs $\to$ 4 outputs).
-        \item The quantum layer created above.
-        \item A final linear layer (4 inputs $\to$ 2 outputs).
-    \end{itemize}
-    \item \textbf{Question}: During the backward pass, how does PennyLane calculate the gradient of the quantum circuit? Mention the name of the rule used for hardware-compatible gradients.
+    \item Define a \texttt{TorchLayer} from a QNode that uses \texttt{AngleEmbedding} and \texttt{BasicEntanglerLayers}.
+    \item Create a \texttt{class HybridNet(nn.Module)} that sandwiches this quantum layer between two classical linear layers (Compression $\to$ Quantum $\to$ Classification).
+    \item Draw (or describe) the summary of the model indicating the feature dimensions at each stage.
+    \item \textbf{Hardware gradient}: Which rule does PennyLane use to calculate gradients on real hardware? (Parameter-shift vs. Finite-Difference).
 \end{enumerate}
 
-%-------------------------------------------------------
-\section*{Exercise 6 -- Practical: Ising spin chain ground state}
-%-------------------------------------------------------
+\hrule\vspace{1em}
 
-\textbf{Learning objectives (Labs 22--24)}: Apply VQE to a condensed matter physics problem. Understand how quantum phase transitions manifest in variational algorithms.
-
+\section*{Summary table}
 \begin{center}
-    \includegraphics[width=0.6\textwidth]{ising_chain.png}
-    \captionof{figure}{1D Ising spin chain with transverse field. Adjacent spins interact via $ZZ$ coupling, while the transverse field $B$ induces quantum fluctuations.}
-\end{center}
-
-\textbf{Physical Background:} The transverse-field Ising model is a paradigmatic system for studying quantum phase transitions. The Hamiltonian for a 4-spin chain with periodic boundary conditions is:
-\begin{equation}
-\mathtt{H}(B) = -\sum_{i=0}^{3} \mathtt{Z}_i \mathtt{Z}_{i+1} - B \sum_{i=0}^{3} \mathtt{X}_i,
-\end{equation}
-where indices are modulo 4 (periodic), $B$ is the transverse field strength, and we work in units where the coupling $J=1$.
-
-\textbf{Quantum Phase Transition:} At $B_c = 1$, the system undergoes a quantum phase transition from a ferromagnetic phase ($B < 1$) to a paramagnetic phase ($B > 1$).
-
-\textbf{Tasks}:
-\begin{enumerate}
-    \item \textbf{Hamiltonian construction.} Write a Python function that constructs the Ising Hamiltonian for arbitrary $B$:
-    \begin{lstlisting}
-def ising_hamiltonian(B, n_spins=4):
-    """Build transverse-field Ising Hamiltonian.
-    
-    Args:
-        B: Transverse field strength
-        n_spins: Number of spins (default 4)
-    
-    Returns:
-        qml.Hamiltonian object
-    """
-    # YOUR CODE HERE
-    # Hint: Use qml.PauliZ(i) @ qml.PauliZ((i+1)%n_spins) for ZZ interactions
-    # and qml.PauliX(i) for transverse field
-    \end{lstlisting}
-   
-
-    \item \textbf{Ansatz design.} Implement a hardware-efficient ansatz with $L$ layers:
-    \begin{lstlisting}
-def ansatz(params, wires, layers=2):
-    """Hardware-efficient ansatz for Ising model.
-    
-    Args:
-        params: Trainable parameters, shape (layers, len(wires), 3)
-        wires: List of qubit wires
-        layers: Number of repeating layers
-    """
-    for layer in range(layers):
-        # Layer 1: Single-qubit rotations (RY, RZ, RY)
-        for i, wire in enumerate(wires):
-            qml.Rot(params[layer, i, 0], 
-                    params[layer, i, 1], 
-                    params[layer, i, 2], 
-                    wires=wire)
-        
-        # Layer 2: Entangling gates (CNOT chain)
-        # YOUR CODE HERE
-        # Hint: CNOT(i, i+1) for i in range(len(wires)-1)
-    \end{lstlisting}
-    How many trainable parameters for $L=2$ layers and 4 qubits?
-
-    \item \textbf{VQE optimization.} Complete the training loop to find the ground state energy for $B = 0.5$ (ferromagnetic regime):
-    \begin{lstlisting}
-dev = qml.device("default.qubit", wires=4)
-
-@qml.qnode(dev)
-def circuit(params, B):
-    ansatz(params, wires=range(4), layers=2)
-    return qml.expval(ising_hamiltonian(B))
-
-# Optimization
-params = np.random.normal(0.01, 0.1, (2, 4, 3))
-opt = qml.AdamOptimizer(stepsize=0.05)
-
-energies = []
-for step in range(100):
-    params, energy = opt.step_and_cost(circuit, params, B=0.5)
-    energies.append(energy)
-    if step % 20 == 0:
-        print(f"Step {step}: E = {energy:.6f} Ha")
-    \end{lstlisting}
-    The exact ground state energy for $B=0.5$ is $E_0 \approx -4.12$ Ha. Does your VQE converge within chemical accuracy ($1.6 \times 10^{-3}$ Ha)?
-
-    \item \textbf{Phase diagram exploration.} Repeat the optimization for $B \in \{0.1, 0.5, 1.0, 2.0, 5.0\}$ and plot $E_0(B)$ vs. $B$. What happens to the convergence rate near the critical point $B_c = 1$? Explain physically.
-\end{enumerate}
-
-\begin{hintbox}
-Near the quantum critical point, the energy gap closes ($\Delta E \to 0$), making the optimization landscape flatter. This is the condensed-matter analogue of a barren plateau!
-\end{hintbox}
-
-%-------------------------------------------------------
-\section*{Exercise 7 -- Practical: Quantum kernel for phase classification}
-%-------------------------------------------------------
-
-\textbf{Learning objectives (Lab 24)}: Use quantum kernels to classify quantum phases of matter. Compare kernel methods with variational training.
-
-\begin{center}
-    \includegraphics[width=0.7\textwidth]{quantum_kernel_phase.png}
-    \captionof{figure}{Quantum kernel matrix for states from different phases. Blocks of high similarity (yellow) indicate states within the same phase.}
-\end{center}
-
-\textbf{Physical Background:} Consider the task of classifying whether a quantum state belongs to the ferromagnetic or paramagnetic phase of the Ising model. Instead of training a QNN, we use a quantum kernel to measure state similarity.
-
-\textbf{Data Generation:} We generate training data by preparing ground states at different field strengths:
-\begin{itemize}
-    \item \textbf{Class 0 (Ferromagnetic):} States prepared with $B \in [0.1, 0.9]$
-    \item \textbf{Class 1 (Paramagnetic):} States prepared with $B \in [1.1, 5.0]$
-\end{itemize}
-
-\textbf{Tasks}:
-\begin{enumerate}
-    \item \textbf{Feature map design.} Implement a feature map that encodes the transverse field strength $B$ into a 4-qubit state:
-    \begin{lstlisting}
-def phase_feature_map(B, wires):
-    """Encode field strength B into quantum state.
-    
-    Args:
-        B: Transverse field strength (scalar)
-        wires: List of 4 qubit wires
-    
-    Returns:
-        None (applies gates in-place)
-    """
-    # Strategy: Use B to parameterize rotations
-    # Layer 1: Angle encoding
-    for i, wire in enumerate(wires):
-        qml.RY(B / (i + 1), wires=wire)  # Different scale per qubit
-    
-    # Layer 2: Entanglement (creates quantum correlations)
-    for i in range(len(wires) - 1):
-        qml.CNOT(wires=[i, i+1])
-    
-    # Layer 3: Nonlinear feature interaction (IQP-style)
-    # YOUR CODE HERE
-    # Hint: Use qml.IsingZZ or controlled phase gates
-    \end{lstlisting}
-    Why is the entangling layer crucial for kernel expressivity?
-
-    \item \textbf{Kernel evaluation.} Implement the quantum kernel function:
-    \begin{lstlisting}
-dev = qml.device("default.qubit", wires=4)
-
-@qml.qnode(dev)
-def kernel(B1, B2):
-    """Quantum kernel K(B1, B2) = |<phi(B1)|phi(B2)>|^2."""
-    phase_feature_map(B1, wires=range(4))
-    qml.adjoint(phase_feature_map)(B2, wires=range(4))
-    return qml.probs(wires=range(4))
-
-# Kernel value is probability of measuring |0000>
-def kernel_value(B1, B2):
-    return kernel(B1, B2)[0]  # Probability of all-zeros state
-    \end{lstlisting}
-    
-    Compute the kernel matrix for test points $B = [0.2, 0.5, 1.5, 3.0]$:
-    \begin{lstlisting}
-B_test = [0.2, 0.5, 1.5, 3.0]
-K = np.zeros((4, 4))
-for i, B1 in enumerate(B_test):
-    for j, B2 in enumerate(B_test):
-        K[i, j] = kernel_value(B1, B2)
-print("Kernel matrix:")
-print(K)
-    \end{lstlisting}
-    What pattern do you observe in the kernel matrix? How does it reflect the phase structure?
-
-    \item \textbf{SVM classification.} Train a quantum kernel SVM to classify phases:
-    \begin{lstlisting}
-from sklearn.svm import SVC
-
-# Generate training data
-B_train = np.linspace(0.1, 5.0, 50)
-y_train = (B_train > 1.0).astype(int)  # 0 if B<1, 1 if B>1
-
-# Build custom kernel matrix
-def quantum_kernel_matrix(B_list):
-    n = len(B_list)
-    K = np.zeros((n, n))
-    for i in range(n):
-        for j in range(i, n):
-            K[i, j] = kernel_value(B_list[i], B_list[j])
-            K[j, i] = K[i, j]  # Symmetric
-    return K
-
-K_train = quantum_kernel_matrix(B_train)
-
-# Train SVM with precomputed kernel
-svm = SVC(kernel="precomputed")
-svm.fit(K_train, y_train)
-
-# Test on critical region
-B_critical = np.linspace(0.8, 1.2, 20)
-K_test = quantum_kernel_matrix(B_critical)
-y_pred = svm.predict(K_test)
-
-print(f"Predicted critical point: B_c ≈ {B_critical[np.where(y_pred == 1)[0][0]]:.2f}")
-    \end{lstlisting}
-    How accurately does the quantum kernel predict the critical point $B_c = 1$?
-
-    \item \textbf{Comparison with classical kernels.} Compare the quantum kernel performance with a classical RBF kernel:
-    \begin{lstlisting}
-# Classical RBF kernel
-from sklearn.metrics.pairwise import rbf_kernel
-K_rbf = rbf_kernel(B_train.reshape(-1, 1), gamma=1.0)
-svm_rbf = SVC(kernel="rbf", gamma=1.0)
-svm_rbf.fit(B_train.reshape(-1, 1), y_train)
-y_pred_rbf = svm_rbf.predict(B_critical.reshape(-1, 1))
-
-print(f"Quantum kernel accuracy: {accuracy_score(y_true, y_pred):.3f}")
-print(f"RBF kernel accuracy: {accuracy_score(y_true, y_pred_rbf):.3f}")
-    \end{lstlisting}
-    Under what conditions might the quantum kernel outperform the classical RBF kernel? Discuss in terms of feature space dimensionality and entanglement.
-\end{enumerate}
-
-\begin{tipbox}
-\textbf{Why quantum kernels for phase classification?} The quantum feature map can create highly entangled states that capture non-local correlations characteristic of quantum phases. Classical kernels would need exponentially many features to represent these correlations.
-\end{tipbox}
-
-%-------------------------------------------------------
-\section*{Exercise 8 -- Advanced: Barren plateaus in practice}
-%-------------------------------------------------------
-
-\textbf{Learning objective (Lab 23)}: Experimentally observe the barren plateau phenomenon and test mitigation strategies.
-
-\textbf{Background:} As shown in Lab 23, the gradient variance scales as $\text{Var}[\partial_\theta C] \sim \mathcal{O}(2^{-n})$ for deep random circuits. This exercise demonstrates the effect practically.
-
-\textbf{Tasks}:
-\begin{enumerate}
-    \item \textbf{Gradient magnitude vs. qubit count.} For $n \in \{2, 4, 6, 8\}$ qubits, prepare random circuits and measure the gradient magnitude:
-    \begin{lstlisting}
-def random_circuit(params, wires):
-    """Deep random circuit prone to barren plateaus."""
-    n_layers = len(wires)  # Depth scales with width
-    for layer in range(n_layers):
-        for wire in wires:
-            qml.Rot(np.random.uniform(0, 2*np.pi),
-                    np.random.uniform(0, 2*np.pi),
-                    np.random.uniform(0, 2*np.pi),
-                    wires=wire)
-        for i in range(len(wires) - 1):
-            qml.CNOT(wires=[i, i+1])
-    
-    return qml.expval(qml.PauliZ(0))
-
-# Measure gradient for different qubit counts
-n_qubits_list = [2, 4, 6, 8]
-gradient_norms = []
-
-for n in n_qubits_list:
-    dev = qml.device("default.qubit", wires=n)
-    qnode = qml.QNode(random_circuit, dev)
-    
-    # Initialize random parameters
-    params = np.random.normal(0, 0.1, (n, n, 3))
-    
-    # Compute gradient norm
-    grad = qml.grad(qnode)(params)
-    grad_norm = np.sqrt(np.sum(grad**2))
-    gradient_norms.append(grad_norm)
-    print(f"n={n} qubits: |\nablaC| = {grad_norm:.6f}")
-
-# Plot scaling
-plt.figure(figsize=(8, 5))
-plt.semilogy(n_qubits_list, gradient_norms, 'o-', linewidth=2)
-plt.xlabel('Number of qubits')
-plt.ylabel('Gradient norm |\nablaC|')
-plt.title('Barren Plateau: Exponential gradient decay')
-plt.grid(True, alpha=0.3)
-plt.show()
-    \end{lstlisting}
-    Fit the data to $|\nabla C| \sim a \cdot 2^{-bn}$. What is the decay rate $b$?
-
-    \item \textbf{Mitigation: Local cost functions.} Compare global vs. local cost functions:
-    \begin{lstlisting}
-# Global cost: Measure all qubits
-def global_cost(params, wires):
-    random_circuit(params, wires)
-    return qml.expval(qml.PauliZ(0) @ qml.PauliZ(1) @ ... @ qml.PauliZ(n-1))
-
-# Local cost: Measure only first qubit
-def local_cost(params, wires):
-    random_circuit(params, wires)
-    return qml.expval(qml.PauliZ(0))
-
-# Compare gradient norms for n=6 qubits
-n = 6
-dev = qml.device("default.qubit", wires=n)
-params = np.random.normal(0, 0.1, (n, n, 3))
-
-grad_global = qml.grad(qml.QNode(global_cost, dev))(params)
-grad_local = qml.grad(qml.QNode(local_cost, dev))(params)
-
-print(f"Global cost |\nablaC| = {np.sqrt(np.sum(grad_global**2)):.6f}")
-print(f"Local cost |\nablaC| = {np.sqrt(np.sum(grad_local**2)):.6f}")
-print(f"Improvement factor: {np.sqrt(np.sum(grad_local**2)) / np.sqrt(np.sum(grad_global**2)):.2f}x")
-    \end{lstlisting}
-    By what factor does the local cost function improve the gradient?
-
-    \item \textbf{Mitigation: Identity initialization.} Instead of random initialization, initialize parameters to implement the identity circuit:
-    \begin{lstlisting}
-def identity_init_params(layers, wires):
-    """Initialize parameters to implement identity.
-    
-    For Rot(φ,θ,ω), identity is achieved at φ=0, θ=0, ω=0.
-    Add small noise to break symmetry.
-    """
-    params = np.zeros((layers, len(wires), 3))
-    params += np.random.normal(0, 0.01, params.shape)  # Small noise
-    return params
-
-# Compare random vs. identity initialization
-params_random = np.random.normal(0, 0.1, (2, 4, 3))
-params_identity = identity_init_params(2, range(4))
-
-grad_random = qml.grad(qml.QNode(local_cost, dev))(params_random)
-grad_identity = qml.grad(qml.QNode(local_cost, dev))(params_identity)
-
-print(f"Random init |\nablaC| = {np.sqrt(np.sum(grad_random**2)):.6f}")
-print(f"Identity init |\nablaC| = {np.sqrt(np.sum(grad_identity**2)):.6f}")
-    \end{lstlisting}
-    Which initialization strategy yields larger gradients? Why is this advantageous for training?
-\end{enumerate}
-
-\begin{hintbox}
-\textbf{Key insight:} Barren plateaus are not just theoretical—they fundamentally limit the trainability of deep QNNs. Mitigation strategies like local costs and smart initialization are essential for practical QML on NISQ devices.
-\end{hintbox}
-
-%-------------------------------------------------------
-\section*{Summary and Expected Learning Outcomes}
-%-------------------------------------------------------
-
-Upon completion of these exercises, you will have developed practical skills in:
-
-\begin{center}
-\begin{tabular}{|l|l|l|}
+\begin{tabular}{|l|l|c|}
 \hline
-\textbf{Exercise} & \textbf{Topic} & \textbf{Key Competency} \\ \hline
-1 & VQE Hamiltonian construction & Build molecular Hamiltonians from Pauli operators \\ \hline
-2 & Automated VQE, PES, Active spaces & Compute potential energy surfaces; use qchem module \\ \hline
-3 & Encoding efficiency and geometry & Select encoding strategies for real applications \\ \hline
-4 & Ansatz expressivity & Analyze circuit architecture trade-offs \\ \hline
-5 & Hybrid model integration & Build PyTorch-QNN hybrid pipelines \\ \hline
-6 & \textbf{Ising spin chain (Practical)} & Apply VQE to condensed matter problems \\ \hline
-7 & \textbf{Quantum kernel phase classification} & Classify quantum phases with kernel methods \\ \hline
-8 & \textbf{Barren plateaus (Advanced)} & Diagnose and mitigate training failures \\ \hline
+\textbf{Exercise} & \textbf{Topic} & \textbf{Points} \\ \hline
+Exercise 1 & VQE Hamiltonian construction & 5 \\ \hline
+Exercise 2 & Automated VQE and Hartree-Fock & 5 \\ \hline
+Exercise 3 & Encoding efficiency and geometry & 5 \\ \hline
+Exercise 4 & Ansatz expressivity & 5 \\ \hline
+Exercise 5 & Hybrid model integration & 5 \\ \hline
+\textbf{Total} & & \textbf{25} \\ \hline
 \end{tabular}
 \end{center}
-
-\begin{tipbox}
-\textbf{Submission Guidelines:}
-\begin{itemize}
-    \item Submit Jupyter notebooks (.ipynb) with code and written answers
-    \item Include all plots and convergence curves
-    \item For Exercises 6--8: Provide physical interpretation of results
-    \item \textbf{Deadline:} Sunday, March 9, 2026 -- 23:59
-    \item \textbf{Collaboration policy:} Discussion is encouraged, but code must be your own
-\end{itemize}
-\end{tipbox}
-
-\begin{hintbox}
-\textbf{Getting help:}
-\begin{itemize}
-    \item Review Labs 15, 21--24 for code templates
-    \item Consult PennyLane documentation: \url{https://pennylane.ai/qml/}
-    \item Office hours: Tuesday and Thursday, 14:00--16:00
-\end{itemize}
-\end{hintbox}
 
 \end{document}
