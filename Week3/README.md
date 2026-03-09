@@ -37,7 +37,7 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
 
 A dedicated exercise set covers the advanced topics of Week 3:
 - **Hybrid QNNs, NQS, & QCNNs**: Synthesize classical ML and quantum physics.
-  - [Exercises](./Exercises_NQS_QCNN_Hybrid.tex) | [Solutions](./Solutions_NQS_QCNN_Hybrid.tex)
+  - [Exercises](./NQS_QCNN_Hybrid_Exercises.tex) | [Solutions](./NQS_QCNN_Hybrid_Solutions.tex)
 
 ## 🛠️ Setup & Requirements
 
