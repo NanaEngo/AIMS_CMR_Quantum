@@ -35,7 +35,7 @@ This week consists of 5 intensive laboratory sessions:
 
 A dedicated exercise set covers the core topics of Week 2:
 - **VQE, Encoding, & QNNs**: Implementation-focused problems with theoretical depth.
-  - [Exercises](./Exercises_VQE_Encoding_QNN.pdf) | [Solutions](./Solutions_VQE_Encoding_QNN.pdf)
+  - [Exercises](./VQE_Encoding_QNN_Exercises.pdf) | [Solutions](./VQE_Encoding_QNN_Solutions.pdf)
 
 ## 🛠️ Setup & Requirements
 
