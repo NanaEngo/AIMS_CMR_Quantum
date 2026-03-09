@@ -6,44 +6,62 @@
 \tcbuselibrary{breakable,skins,theorems}
 \usepackage{geometry}
 \geometry{a4paper, margin=1in}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% Hyperref configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    filecolor=magenta,
+    urlcolor=cyan!60!black,
+    citecolor=blue!60!black
+}
 
 \definecolor{codegreen}{rgb}{0,0.6,0}
 \definecolor{codegray}{rgb}{0.5,0.5,0.5}
 \definecolor{codepurple}{rgb}{0.58,0,0.82}
 \definecolor{backcolour}{rgb}{0.95,0.95,0.92}
 \lstdefinestyle{mystyle}{
-    backgroundcolor=\color{backcolour},   
+    backgroundcolor=\color{backcolour},
     commentstyle=\color{codegreen},
     keywordstyle=\color{magenta},
     numberstyle=\tiny\color{codegray},
     stringstyle=\color{codepurple},
     basicstyle=\ttfamily\footnotesize,
-    breakatwhitespace=false,         
-    breaklines=true,                 
-    captionpos=b,                    
-    keepspaces=true,                 
-    numbers=left,                    
-    numbersep=5pt,                  
-    showspaces=false,                
+    breakatwhitespace=true,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
     showstringspaces=false,
-    showtabs=false,                  
-    tabsize=2
+    showtabs=false,
+    tabsize=2,
+    prebreak=\textbackslash,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookrightarrow\space}}
 }
 \lstset{style=mystyle}
 
 % --- Custom Commands ---
 \newcommand{\mat}[1]{\mathtt{#1}}
+\newcommand{\ev}[1]{\langle #1 \rangle}
+\newcommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
 
 % Colored boxes for tips and hints
 \newtcolorbox{tipbox}[1][]{colback=blue!5, colframe=blue!60, title=\textbf{Tip}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{hintbox}[1][]{colback=black!5, colframe=black!60, title=\textbf{Hint}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, title=\textbf{Physical Context}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{warningbox}[1][]{colback=red!5, colframe=red!60, title=\textbf{Caution}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{learningobj}[1][]{colback=green!5, colframe=green!60, title=\textbf{Learning Objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick Mode}, fonttitle=\bfseries, enhanced, breakable, #1}
 
 \title{\textbf{Practical PennyLane Exercises\\ QML for Condensed Matter Physics}}
 \author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
 \\
-    AIMS Quantum Machine Learning - Week 3}
+    AIMS Quantum Machine Learning - Week 3 \\
+    \small Corresponding author: quantum.ml@aims.ac.za}
 
 \date{March 2026}
 
@@ -55,15 +73,12 @@
 This assignment sheet contains detailed, practical PennyLane coding exercises tailored for Condensed Matter Physics and Materials Science students. You will apply Quantum Neural Networks, Quantum Gradients, and Quantum Kernels to physical challenges including magnetic phase transitions, spin chain ground states, and material property predictions using realistic datasets.
 \end{abstract}
 
-\tableofcontents
-\vspace{1cm}
-
 \begin{contextbox}
 \textbf{Why Quantum Machine Learning for Condensed Matter?}
 
 Quantum computers offer unique advantages for studying many-body quantum systems:
 \begin{itemize}
-    \item \textbf{Natural representation.} Quantum states directly encode state functions without exponential classical memory;
+    \item \textbf{Natural representation.} Quantum states directly encode wavefunctions without exponential classical memory;
     \item \textbf{Phase transitions.} QML can detect topological order where classical order parameters fail;
     \item \textbf{Materials discovery.} Quantum kernels capture correlations that classical ML misses;
     \item \textbf{Ground states.} VQE and QPE provide pathways to chemical precision for molecular design.
@@ -72,10 +87,11 @@ Quantum computers offer unique advantages for studying many-body quantum systems
 These exercises mirror actual research workflows in quantum chemistry, materials science, and condensed matter physics.
 \end{contextbox}
 
-\textbf{Convention reminder:} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
+\textbf{Convention reminder.} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
 
 % ==========================================
-\section{Quantum Neural Networks: Magnetic phase classification}
+\section{Quantum Neural Networks - Magnetic phase classification}
+\label{sec:qnn_tfim}
 \textit{Based on geometric QML and 1D Transverse-Field Ising Model (TFIM).}
 
 \begin{contextbox}
@@ -83,24 +99,44 @@ These exercises mirror actual research workflows in quantum chemistry, materials
 
 In condensed matter physics, classifying phases of matter conventionally relies on identifying an order parameter. The 1D Transverse-Field Ising Model (TFIM) is a paradigmatic system for studying quantum phase transitions. The Hamiltonian is:
 \begin{equation}
-    \mat{H} = -J \sum_{i=0}^{N-2} \mat{Z}_i \mat{Z}_{i+1} - h \sum_{i=0}^{N-1} \mat{X}_i.
+    \mat{H} = -J \sum_{i=0}^{N-1} \mat{Z}_i \mat{Z}_{i+1} - h \sum_{i=0}^{N-1} \mat{X}_i,
+    \label{eq:tfim_hamiltonian}
 \end{equation}
-For $h/J < 1$, the system is in a \textbf{ferromagnetic phase} (spins align). For $h/J > 1$, it is in a \textbf{paramagnetic phase} (spins fluctuate). At the critical point $h_c/J = 1$, the system undergoes a quantum phase transition.
+where indices are taken modulo $N$ for periodic boundary conditions. For $h/J < 1$, the system is in a \textbf{ferromagnetic phase} (spins align). For $h/J > 1$, it is in a \textbf{paramagnetic phase} (spins fluctuate). At the critical point $h_c/J = 1$, the system undergoes a quantum phase transition.
 
 \textbf{Why QNNs?} Traditional methods require knowing the order parameter beforehand. QNNs can learn to classify phases directly from raw spin configurations, making them powerful for discovering \textit{unknown} phases in novel materials.
 \end{contextbox}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 1: Equivariant QNN for TFIM phase classification},colback=blue!5,colframe=blue!60!black]
-\textbf{Dataset Setup:} You are provided with a classical dataset of 2000 simulated spin-configuration snapshots (e.g., bitstrings like \texttt{110011} mapping to $+1, +1, -1, -1, +1, +1$) sampled from the ground state of the TFIM via classical Monte Carlo across varying external fields $h$. The labels are $y \in \{-1, 1\}$ (Ferromagnetic vs Paramagnetic).
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement symmetry-respecting (equivariant) quantum circuits
+    \item Encode classical spin configurations into quantum states
+    \item Train quantum classifiers using gradient descent
+    \item Understand the connection between CNNs and equivariant QNNs
+\end{itemize}
+\end{learningobj}
 
-\textbf{Task:} Construct a \textbf{translationally equivariant} Quantum Neural Network to classify these phases. Because a 1D spin chain with periodic boundary conditions possesses global translational symmetry, your \textit{ansatz} should hard-code this inductive bias to save parameter training.
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 1: Equivariant QNN for TFIM phase classification},colback=blue!5,colframe=blue!60!black,label=ex:tfim_qnn]
+\textbf{Dataset setup.} You are provided with a classical dataset of 2000 simulated spin-configuration snapshots sampled from the ground state of the TFIM via classical Monte Carlo across varying external fields $h$. Each configuration is represented as a bitstring (e.g., \texttt{[1, 0, 0, 1, 1, 0]} where 1 represents spin-up and 0 represents spin-down). The labels are $y \in \{0, 1\}$ (0 = Ferromagnetic for $h < 1$, 1 = Paramagnetic for $h > 1$).
+
+\begin{warningbox}
+\textbf{Important.} The spin configurations use $\{0, 1\}$ encoding (not $\{-1, +1\}$) to be compatible with \texttt{qml.BasisState}. If you encounter data in $\{-1, +1\}$ format, convert using: \texttt{x\_binary = (x\_spin + 1) // 2}.
+\end{warningbox}
+
+\textbf{Task.} Construct a \textbf{translationally equivariant} Quantum Neural Network to classify these phases. Because a 1D spin chain with periodic boundary conditions possesses global translational symmetry, your \textit{ansatz} should hard-code this inductive bias to reduce trainable parameters.
+
+\textbf{Mathematical definition.} A layer $L$ is translationally equivariant if $T \circ L = L \circ T$, where $T$ is the translation operator acting as:
+\begin{equation}
+    T(\ket{s_0 s_1 \dots s_{N-1}}) = \ket{s_{N-1} s_0 \dots s_{N-2}}.
+\end{equation}
 
 \textbf{PennyLane requirements.}
 \begin{enumerate}
     \item Encode the 6-spin configuration into a 6-qubit computational basis state using \texttt{qml.BasisState}.
     \item Implement an equivariant variational layer. If you apply a parameter $\theta_1$ to a two-qubit entangling gate between qubits $(0,1)$, you \textbf{must} apply the exact same parameter $\theta_1$ to qubits $(1,2), (2,3), \dots, (5,0)$.
-    \item Measure the global magnetization $\ev{\mat{Z}_0 + \mat{Z}_1 + \dots + \mat{Z}_5}$.
-    \item Train the QNN using gradient descent and evaluate classification accuracy on a test set.
+    \item Measure the normalized global magnetization $\frac{1}{6}\ev{\mat{Z}_0 + \mat{Z}_1 + \dots + \mat{Z}_5}$ (normalized to $[-1, 1]$).
+    \item Train the QNN using gradient descent and evaluate classification accuracy on a test set (target: $>90\%$ accuracy).
 \end{enumerate}
 
 \textbf{Code stub.}
@@ -112,55 +148,76 @@ n_qubits = 6
 dev = qml.device("default.qubit", wires=n_qubits)
 
 def equivariant_layer(weights):
+    """Translationally equivariant layer with weight tying.
+    
+    Args:
+        weights: Array of shape (2,) containing [theta_rx, theta_zz]
+    """
     # Apply RX rotations identically across all spatial sites
     for i in range(n_qubits):
         qml.RX(weights[0], wires=i)
     # Apply ZZ entanglement identically across neighboring pairs (periodic)
     for i in range(n_qubits):
-        qml.IsingZZ(weights[1], wires=[i, (i+1)%n_qubits])
+        qml.IsingZZ(weights[1], wires=[i, (i+1) % n_qubits])
 
 @qml.qnode(dev)
 def tfim_classifier(x, weights):
-    # 1. State Preparation (Basis Embedding from classical snapshot array 'x')
+    """Equivariant QNN for TFIM phase classification.
+    
+    Args:
+        x: Binary spin configuration, shape (6,)
+        weights: Trainable parameters, shape (n_layers, 2)
+    
+    Returns:
+        Normalized magnetization expectation value
+    """
+    # 1. State Preparation (Basis Embedding from classical snapshot)
     qml.BasisState(x, wires=range(n_qubits))
 
     # 2. Variational Layers
     for layer_weights in weights:
         equivariant_layer(layer_weights)
 
-    # 3. Measurement (Global Z Magnetization)
-    obs = qml.PauliZ(0)
-    for i in range(1, n_qubits):
-        obs += qml.PauliZ(i)
-    return qml.expval(obs)
+    # 3. Measurement (Normalized Global Z Magnetization)
+    obs = sum(qml.PauliZ(i) for i in range(n_qubits))
+    return qml.expval(obs) / n_qubits  # Normalize to [-1, 1]
 \end{lstlisting}
 
 \begin{hintbox}
-\textbf{Weight tying.} Use the same parameters for all translationally equivalent gates. This reduces the number of trainable parameters from $\mathcal{O}(N)$ to $\mathcal{O}(1)$ per layer.
+\textbf{Weight tying benefits.} Using the same parameters for all translationally equivalent gates reduces the number of trainable parameters from $\mathcal{O}(N)$ to $\mathcal{O}(1)$ per layer. For $N=6$ qubits and 5 layers, this reduces parameters from 60 to 10!
 \end{hintbox}
 
-\textbf{Reflection question.} Why does tying the weights (using the exact same scalar $\theta$ for all spatial translations) dramatically improve the training efficiency and out-of-sample generalization compared to allowing $N$ independent parameters?
+\textbf{Reflection question.} Why does tying the weights (using the exact same scalar $\theta$ for all spatial translations) dramatically improve the training efficiency and out-of-sample generalization compared to allowing $N$ independent parameters? Connect your answer to the concept of \textit{inductive bias} in machine learning.
 
 \begin{tipbox}
-\textbf{Key insight.} Equivariant QNNs respect the symmetries of the physical system. This is analogous to Convolutional Neural Networks (CNNs) in classical ML, where weight sharing across spatial positions enables efficient image recognition.
+\textbf{Key insight.} Equivariant QNNs respect the symmetries of the physical system. This is analogous to Convolutional Neural Networks (CNNs) in classical ML, where weight sharing across spatial positions enables efficient image recognition. The QNN learns \textit{universal features} of the ferromagnetic/paramagnetic phases rather than memorizing specific spin patterns.
 \end{tipbox}
 
 \begin{contextbox}
-\textbf{Physical Context: TFIM Phase Transition}
-
-The transverse-field Ising model exhibits a quantum phase transition at $h_c/J = 1$:
+\textbf{Physical context.} The transverse-field Ising model exhibits a quantum phase transition at $h_c/J = 1$.
 \begin{itemize}
     \item \textbf{Ferromagnetic phase ($h/J < 1$):} Spins align along $\hat{z}$, breaking $\mathbb{Z}_2$ symmetry. Order parameter: $\ev{\mat{Z}} \neq 0$.
-    \item \textbf{Paramagnetic phase ($h/J > 1$):} Spins align with transverse field along $\hat{x}$. Order parameter: $\ev{\mat{Z}} = 0$.
+    \item \textbf{Paramagnetic phase ($h/J > 1$):} Spins align with transverse field along $\hat{x}$. Order parameter: $\ev{\mat{Z}} \approx 0$.
     \item \textbf{Critical point ($h_c/J = 1$):} Gap closes, correlation length diverges, scale invariance emerges.
 \end{itemize}
 
 The QNN must learn to distinguish these phases from raw spin configurations without being explicitly told the order parameter.
 \end{contextbox}
+
+\begin{tipbox}
+\textbf{Verification criteria.}
+\begin{itemize}
+    \item Training accuracy should exceed 90\%.
+    \item Test accuracy should exceed 85\%.
+    \item Loss should converge monotonically (with small fluctuations).
+    \item The learned weights should be similar across different random seeds.
+\end{itemize}
+\end{tipbox}
 \end{tcolorbox}
 
 % ==========================================
-\section{Quantum gradients: VQE for lattice Hamiltonians}
+\section{Quantum Gradients - VQE for lattice Hamiltonians}
+\label{sec:gradients_ansatz}
 \textit{Based on barren plateaus, parameter-shift, and ansatz design.}
 
 \begin{contextbox}
@@ -170,20 +227,32 @@ When preparing the ground state of a condensed matter system like a Heisenberg s
 
 The \textbf{Heisenberg XXX model} describes interacting spins on a lattice with isotropic coupling:
 \begin{equation}
-    \mat{H} = \sum_{i=0}^{N-1} \left( \mat{X}_i\mat{X}_{i+1} + \mat{Y}_i\mat{Y}_{i+1} + \mat{Z}_i\mat{Z}_{i+1} \right).
+    \mat{H} = \sum_{i=0}^{N-1} \left( \mat{X}_i\mat{X}_{i+1} + \mat{Y}_i\mat{Y}_{i+1} + \mat{Z}_i\mat{Z}_{i+1} \right),
+    \label{eq:heisenberg_hamiltonian}
 \end{equation}
+where indices are modulo $N$ for periodic boundary conditions.
 
-This model is fundamental for understanding:
+This model is fundamental for understanding
 \begin{itemize}
-    \item \textbf{Magnetic materials.} Transition metal oxides, cuprate superconductors;
-    \item \textbf{Quantum magnetism.} Spin liquids, spin chains, ladders;
-    \item \textbf{Benchmark systems.} Testing ground for quantum algorithms.
+    \item \textbf{Magnetic materials:} Transition metal oxides, cuprate superconductors;
+    \item \textbf{Quantum magnetism:} Spin liquids, spin chains, ladders;
+    \item \textbf{Benchmark systems:} Testing ground for quantum algorithms.
 \end{itemize}
 
 \textbf{Why \textit{ansatz} choice matters?} Hardware-Efficient Ansatzes (HEA) are shallow but prone to barren plateaus. Hamiltonian Variational Ansatzes (HVA) incorporate physical knowledge and train more reliably.
 \end{contextbox}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: Hardware-Efficient vs. HVA Ansatz},colback=green!5,colframe=green!60!black]
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement and compare HEA and HVA architectures
+    \item Compute gradient variance over multiple random initializations
+    \item Analyze barren plateau scaling with circuit depth
+    \item Understand the physical intuition behind HVA's advantages
+\end{itemize}
+\end{learningobj}
+
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: HEA vs. HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
 \textbf{The system:} A 4-site periodic Heisenberg XXX model:
 \begin{equation}
     \mat{H} = \sum_{i=0}^3 \left( \mat{X}_i\mat{X}_{i+1} + \mat{Y}_i\mat{Y}_{i+1} + \mat{Z}_i\mat{Z}_{i+1} \right).
@@ -191,43 +260,14 @@ This model is fundamental for understanding:
 
 \textbf{Task:}
 \begin{enumerate}
-    \item Implement a deep \textbf{Hardware-Efficient Ansatz (HEA)} using the built-in \texttt{qml.StronglyEntanglingLayers}.
-    \item Implement a \textbf{Hamiltonian Variational Ansatz (HVA)}, generated by alternating time-evolutions of the Hamiltonian's inherent $X, Y, Z$ coupling terms over $L$ layers.
-    \item Use \texttt{qml.grad} to compute the variance of the gradient $\text{Var}[\pdv{\theta} \ev{\mat{H}}]$ over 100 random initial parameter seeds for both ansatzes at depth $L=6$.
-    \item Plot the gradient variance vs. circuit depth for both ansatzes and compare the scaling.
+    \item Implement a deep \textbf{Hardware-Efficient \textit{Ansatz} (HEA)} using the built-in \texttt{qml.StronglyEntanglingLayers}.
+    \item Implement a \textbf{Hamiltonian Variational \textit{Ansatz} (HVA)} with single-qubit rotations and alternating time-evolutions of the Hamiltonian's $X, Y, Z$ coupling terms over $L$ layers.
+    \item Use \texttt{qml.grad} to compute the variance of the gradient $\text{Var}[\pdv{}{\theta} \ev{\mat{H}}]$ over 100 random initial parameter seeds for both ansatzes at depths $L \in \{2, 4, 6, 8\}$.
+    \item Plot the gradient variance vs. circuit depth for both ansatzes and compare the scaling. Fit to $\text{Var} \sim a \cdot 2^{-bL}$ and extract the decay rate $b$.
 \end{enumerate}
 
-\textbf{Code Stub (HVA Generator):}
-\begin{lstlisting}[language=Python]
-def hva_layer(gamma, beta, alpha):
-    # XX couplings representing X_i X_{i+1}
-    for i in range(4):
-        qml.IsingXX(gamma, wires=[i, (i+1)%4])
-    # YY couplings representing Y_i Y_{i+1}
-    for i in range(4):
-        qml.IsingYY(beta, wires=[i, (i+1)%4])
-    # ZZ couplings representing Z_i Z_{i+1}
-    for i in range(4):
-        qml.IsingZZ(alpha, wires=[i, (i+1)%4])
-
-def hva_ansatz(weights):
-    # weights has shape (layers, 3)
-    for layer in weights:
-        hva_layer(layer[0], layer[1], layer[2])
-\end{lstlisting}
-
-\begin{hintbox}
-\textbf{Gradient variance.} Compute $\text{Var}[\nabla_\theta C] = \ev{|\nabla_\theta C|^2} - \ev{|\nabla_\theta C|}^2$ over multiple random initializations.
-\end{hintbox}
-
-\textbf{Reflection question.} In condensed matter applications, why does the HVA fundamentally avoid barren plateaus better than the HEA, despite both technically exploring the many-body Hilbert space to find the ground state?
-
-\begin{tipbox}
-\textbf{Physical intuition.} HVA respects the structure of the target Hamiltonian. It explores only the relevant subspace of Hilbert space, rather than the full exponentially large space. This is analogous to using a physically-motivated basis in classical computational chemistry.
-\end{tipbox}
-
 \begin{warningbox}
-\textbf{Barren Plateaus in Practice:}
+\textbf{Barren plateaus in practice.}
 
 For random quantum circuits with $n > 20$ qubits, gradients vanish exponentially as:
 \begin{equation}
@@ -236,78 +276,225 @@ For random quantum circuits with $n > 20$ qubits, gradients vanish exponentially
 
 This is the \textbf{quantum analogue of the vanishing gradient problem} in classical deep learning, but exponentially worse. Without mitigation strategies (like HVA), training large QNNs is fundamentally impossible.
 \end{warningbox}
-\end{tcolorbox}
 
+\textbf{Code stub (HVA generator).}
+\begin{lstlisting}[language=Python]
+def hva_layer(gamma, beta, alpha, single_qubit_angles):
+    """HVA layer with single-qubit rotations and coupling terms.
+    
+    Args:
+        gamma, beta, alpha: Coupling strengths for XX, YY, ZZ interactions
+        single_qubit_angles: Array of shape (4,) for single-qubit RY rotations
+    """
+    # Single-qubit rotations (necessary for full expressivity)
+    for i in range(4):
+        qml.RY(single_qubit_angles[i], wires=i)
+    
+    # XX couplings representing X_i X_{i+1}
+    for i in range(4):
+        qml.IsingXX(gamma, wires=[i, (i+1) % 4])
+    # YY couplings representing Y_i Y_{i+1}
+    for i in range(4):
+        qml.IsingYY(beta, wires=[i, (i+1) % 4])
+    # ZZ couplings representing Z_i Z_{i+1}
+    for i in range(4):
+        qml.IsingZZ(alpha, wires=[i, (i+1) % 4])
+
+def hva_ansatz(weights, wires):
+    """Complete HVA ansatz.
+    
+    Args:
+        weights: Array of shape (layers, 7) - 3 coupling + 4 single-qubit per layer
+        wires: List of qubit wires
+    """
+    for layer_weights in weights:
+        hva_layer(layer_weights[0], layer_weights[1], layer_weights[2], 
+                  layer_weights[3:7])
+
+# Heisenberg Hamiltonian
+def heisenberg_hamiltonian(wires):
+    """Build periodic Heisenberg XXX Hamiltonian."""
+    H = 0
+    for i in range(len(wires)):
+        H += qml.PauliX(i) @ qml.PauliX((i+1) % len(wires))
+        H += qml.PauliY(i) @ qml.PauliY((i+1) % len(wires))
+        H += qml.PauliZ(i) @ qml.PauliZ((i+1) % len(wires))
+    return H
+\end{lstlisting}
+
+\begin{hintbox}
+\textbf{Gradient variance calculation.} Compute $\text{Var}[\nabla_\theta C] = \ev{|\nabla_\theta C|^2} - \ev{|\nabla_\theta C|}^2$ over multiple random initializations. Use the following template:
+
+\begin{lstlisting}[language=Python]
+gradient_norms = []
+for seed in range(100):
+    np.random.seed(seed)
+    params = np.random.normal(0, 0.1, param_shape)
+    grad = qml.grad(cost_fn)(params)
+    gradient_norms.append(np.sum(grad**2))
+variance = np.var(gradient_norms)
+\end{lstlisting}
+\end{hintbox}
+
+\textbf{Reflection question.} In condensed matter applications, why does the HVA fundamentally avoid barren plateaus better than the HEA, despite both exploring the many-body Hilbert space to find the ground state? In your answer, discuss:
+\begin{itemize}
+    \item The concept of the \textit{tangent space} of the variational manifold
+    \item How HVA restricts exploration to a \textit{physically relevant subspace}
+    \item The relationship between circuit depth and the ability to prepare the target state
+\end{itemize}
+
+\begin{tipbox}
+\textbf{Physical intuition.} HVA respects the structure of the target Hamiltonian. It explores only the relevant subspace of Hilbert space, rather than the full exponentially large space. This is analogous to using a physically-motivated basis in classical computational chemistry (e.g., molecular orbitals vs. plane waves).
+\end{tipbox}
+
+\begin{tipbox}
+\textbf{Verification criteria.}
+\begin{itemize}
+    \item HVA gradient variance should decay slower than HEA (smaller $b$ in the fit)
+    \item At depth $L=8$, HVA variance should be at least 10$\times$ larger than HEA
+    \item The fitted decay rate $b_{\text{HVA}}$ should be significantly smaller than $b_{\text{HEA}}$
+\end{itemize}
+\end{tipbox}
+\end{tcolorbox}
 
 % ==========================================
 \section{Quantum Kernels - Predicting material bandgaps}
-\textit{Based on Quantum Support Vector Regression (QSVR) and actual material datasets.}
+\label{sec:kernels_bandgap}
+\textit{Based on Quantum Support Vector Regression (QSVR) and material datasets.}
 
 \begin{contextbox}
 \textbf{Physical background.}
 
-The \textbf{bandgap} of a material is the energy difference between the valence band and conduction band. It determines whether a material is a:
+The \textbf{bandgap} of a material is the energy difference between the valence band and conduction band. It determines whether a material is a
 \begin{itemize}
-    \item \textbf{Conductor.} No bandgap (metals).
-    \item \textbf{Semiconductor.} Small bandgap (Si: 1.1 eV, GaAs: 1.4 eV).
-    \item \textbf{Insulator.} Large bandgap (SiO$_2$: 9 eV, diamond: 5.5 eV).
+    \item \textbf{Conductor:} No bandgap (metals like Cu, Ag, Au).
+    \item \textbf{Semiconductor:} Small bandgap (Si: 1.1 eV, GaAs: 1.4 eV).
+    \item \textbf{Insulator:} Large bandgap (SiO$_2$: 9 eV, diamond: 5.5 eV).
 \end{itemize}
 
 Accurate bandgap prediction is essential for:
 \begin{itemize}
-    \item \textbf{Solar cells.} Optimizing light absorption.
-    \item \textbf{Transistors.} Controlling electron flow.
-    \item \textbf{LEDs.} Engineering emission wavelengths.
+    \item \textbf{Solar cells.} Optimizing light absorption efficiency.
+    \item \textbf{Transistors.} Controlling electron flow in microelectronics.
+    \item \textbf{LEDs.} Engineering emission wavelengths for displays.
     \item \textbf{Catalysts.} Designing efficient chemical reactions.
 \end{itemize}
 
 \textbf{Why Quantum Kernels?} Classical ML struggles with small datasets and complex feature correlations. Quantum kernels map materials into high-dimensional Hilbert space where patterns become linearly separable, even with limited data.
+
+\begin{warningbox}
+\textbf{Dataset note.} For pedagogical purposes, we use 2 representative descriptors (electronegativity mismatch and bond distance). Real materials databases include crystal structure, oxidation states, coordination numbers, and electronic band structure features. The full Materials Project database contains over 150,000 materials.
+\end{warningbox}
 \end{contextbox}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 3: QSVR for Bandgap Prediction},colback=purple!5,colframe=purple!60!black]
-\textbf{Dataset setup:} We extract a subset of the real subset from the \textbf{Materials Project} database. We filter for $N = 300$ transition metal oxides. We extract two normalized scalar descriptors per material: $x_1$ (average electronegativity mismatch) and $x_2$ (mean nearest-neighbor distance). The continuous target $y$ is the physical Bandgap in eV.
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement quantum kernel methods for regression tasks.
+    \item Construct Gram matrices efficiently with caching.
+    \item Compare quantum kernels with classical RBF baselines.
+    \item Understand the role of entanglement in feature maps.
+\end{itemize}
+\end{learningobj}
 
-\textbf{Task:} Implement a continuous prediction model. Since optimizing deep regression QNNs can be noisy and unstable, you will construct a \textbf{Quantum Kernel} and train a classical solver (\texttt{sklearn.svm.SVR}).
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 3: QSVR for bandgap prediction.},colback=purple!5,colframe=purple!60!black,label=ex:qsvr_bandgap]
+\textbf{Dataset setup.} We use a synthetic dataset inspired by the \textbf{Materials Project} database. We generate $N = 300$ transition metal oxide samples with two normalized scalar descriptors per material: $x_1$ (average electronegativity mismatch, range $[0, 1]$) and $x_2$ (mean nearest-neighbor distance, range $[0, 1]$). The continuous target $y$ is the physical bandgap in eV (range $[0, 5]$ eV for this dataset).
+
+\begin{tipbox}
+\textbf{Data generation.} The dataset is generated using a physically-motivated function:
+\begin{equation}
+    E_g(x_1, x_2) = 2.5 + 1.5 x_1 - 0.8 x_2 + 0.5 x_1 x_2 + \epsilon,
+\end{equation}
+where $\epsilon \sim \mathcal{N}(0, 0.1)$ represents measurement noise. This captures the trend that larger electronegativity differences and shorter bond distances correlate with larger bandgaps.
+\end{tipbox}
+
+\textbf{Task.} Implement a continuous prediction model. Since optimizing deep regression QNNs can be noisy and unstable, you will construct a \textbf{Quantum Kernel} and train a classical solver (\texttt{sklearn.svm.SVR}).
 
 \textbf{PennyLane requirements.}
 \begin{enumerate}
     \item Encode the 2D feature vectors $(x_1, x_2)$ using an \textbf{IQP embedding} (Instantaneous Quantum Polynomial), which natively introduces entanglement between the classical features.
-    \item Construct a matrix function that calculates the pairwise squared fidelity $K(x^{(i)}, x^{(j)}) = |\braket{\Phi(x^{(i)})}{\Phi(x^{(j)})}|^2$.
+    \item Construct a matrix function that calculates the pairwise squared fidelity $K(x^{(i)}, x^{(j)}) = |\braket{\Phi(x^{(i)})}{\Phi(x^{(j)})}|^2$ using \texttt{functools.lru\_cache} for efficiency.
     \item Output the $(300 \times 300)$ full Gram matrix and inject it into \texttt{SVR(kernel='precomputed')} to predict the bandgaps.
-    \item Evaluate performance using mean absolute error (MAE) and compare with a classical RBF kernel baseline.
+    \item Evaluate performance using Mean Absolute Error (MAE) and compare with a classical RBF kernel baseline. Target: MAE $< 0.5$ eV.
 \end{enumerate}
 
 \textbf{Code stub.}
 \begin{lstlisting}[language=Python]
+from functools import lru_cache
+
 dev = qml.device("default.qubit", wires=2)
 
 @qml.qnode(dev)
 def kernel_circuit(x_a, x_b):
+    """Compute overlap between two encoded states.
+    
+    Args:
+        x_a, x_b: Feature vectors of shape (2,)
+    
+    Returns:
+        Probability of |00> state (squared fidelity)
+    """
     # Data encoding for point A
     qml.IQPEmbedding(features=x_a, wires=range(2), n_repeats=2)
     # Adjoint data encoding for point B to measure overlap
     qml.adjoint(qml.IQPEmbedding)(features=x_b, wires=range(2), n_repeats=2)
     # The probability of observing |00> is exactly the squared fidelity
-    return qml.probs(wires=range(2))
+    return qml.probs(wires=range(2))[0]
+
+@lru_cache(maxsize=None)
+def cached_kernel(x_a_tuple, x_b_tuple):
+    """Cached kernel evaluation to avoid redundant circuit runs."""
+    return kernel_circuit(np.array(x_a_tuple), np.array(x_b_tuple))
 
 def quantum_kernel(x_a, x_b):
-    return kernel_circuit(x_a, x_b)[0]
+    """Quantum kernel function."""
+    return cached_kernel(tuple(x_a), tuple(x_b))
 \end{lstlisting}
 
 \begin{hintbox}
-\textbf{Efficient kernel matrix.} Use \texttt{sklearn.metrics.pairwise.pairwise\_kernels} with a custom callable to avoid redundant circuit evaluations.
+\textbf{Efficient kernel matrix construction.} For $N$ data points, you need $N(N+1)/2$ unique kernel evaluations (the matrix is symmetric). Use:
+
+\begin{lstlisting}[language=Python]
+def build_kernel_matrix(X):
+    """Build N x N kernel matrix for data X."""
+    n = len(X)
+    K = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i, n):
+            K[i, j] = quantum_kernel(X[i], X[j])
+            K[j, i] = K[i, j]  # Symmetry
+    return K
+\end{lstlisting}
+
+For large datasets, consider using \texttt{sklearn.metrics.pairwise.pairwise\_kernels} with \texttt{n\_jobs=-1} for parallelization.
 \end{hintbox}
 
-\textbf{Reflection question.} The IQP embedding maps the data into states parameterized by interacting $Z$ rotations. What physical advantage might this encoding have over simple un-entangled Angle Encoding for capturing feature correlations in complex materials?
+\textbf{Reflection question.} The IQP embedding maps the data into states parameterized by interacting $Z$ rotations and entangling gates. What physical advantage might this encoding have over simple unentangled Angle Encoding for capturing feature correlations in complex materials? In your answer, discuss:
+\begin{itemize}
+    \item The dimensionality of the feature space
+    \item How entanglement captures \textit{nonlinear} feature interactions
+    \item Why this matters for materials with complex electronic structure
+\end{itemize}
 
 \begin{tipbox}
-\textbf{Quantum advantage.} Entangled feature maps can represent correlations that would require exponentially many classical features. For materials with complex electronic structure, this could capture subtle structure-property relationships that classical kernels miss.
+\textbf{Quantum advantage.} Entangled feature maps can represent correlations that would require exponentially many classical features. For materials with complex electronic structure (e.g., strongly correlated oxides, high-$T_c$ superconductors), this could capture subtle structure-property relationships that classical kernels miss.
+\end{tipbox}
+
+\begin{tipbox}
+\textbf{Verification criteria.}
+\begin{itemize}
+    \item Quantum kernel MAE should be $< 0.5$ eV on test set
+    \item Quantum kernel should outperform or match classical RBF baseline
+    \item Kernel matrix should be positive semi-definite (all eigenvalues $\geq 0$)
+    \item Kernel should satisfy $K_{ii} \approx 1$ and $K_{ij} = K_{ji}$
+\end{itemize}
 \end{tipbox}
 \end{tcolorbox}
 
 % ==========================================
 \section{Capstone project: Quantum Phase Estimation for molecular Hamiltonian}
-\textit{Based on QFT, QPE, and Chemical precision.}
+\label{sec:qpe_capstone}
+\textit{Based on QFT, QPE, and Chemical Precision.}
 
 \begin{contextbox}
 \textbf{Physical background.}
@@ -317,14 +504,24 @@ While VQE relies on heuristic classical optimizers, \textbf{Quantum Phase Estima
 \textbf{How QPE works?}
 \begin{enumerate}
     \item Prepare an initial state $\ket{\psi}$ with overlap with the ground state
-    \item Apply controlled time-evolution $e^{-i\mat{H}t}$ for varying times
+    \item Apply controlled time-evolution $e^{-i\mat{H}t}$ for varying times $t = 2^k t_0$
     \item Use Inverse QFT to extract the phase (energy) from the quantum register
-    \item Measure to obtain the energy eigenvalue with high precision
+    \item Measure to obtain the energy eigenvalue with precision $\Delta E \approx \frac{2\pi}{2^m t_0}$
 \end{enumerate}
 
 \textbf{Chemical precision.} To be useful for drug design and catalysis, quantum computers must achieve accuracy of $\sim 1$ kcal/mol $\approx 0.0016$ Hartree (the "chemical accuracy" standard).
 
-\textbf{Why QPE matters.} Unlike VQE, QPE provides:
+\begin{tipbox}
+\textbf{Energy scale context.} Chemical accuracy (1 kcal/mol) is the energy scale of:
+\begin{itemize}
+    \item Hydrogen bonds: $\sim 5$ kcal/mol
+    \item Van der Waals interactions: $\sim 1$ kcal/mol
+    \item Covalent bond breaking: $\sim 50$--$100$ kcal/mol
+    \item Thermal energy at room temperature: $\sim 0.6$ kcal/mol
+\end{itemize}
+\end{tipbox}
+
+\textbf{Why QPE matters?} Unlike VQE, QPE provides:
 \begin{itemize}
     \item \textbf{Deterministic results.} No classical optimization loop.
     \item \textbf{Systematic improvement.} More qubits = better precision.
@@ -332,20 +529,44 @@ While VQE relies on heuristic classical optimizers, \textbf{Quantum Phase Estima
 \end{itemize}
 \end{contextbox}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 4: QPE for the $H_2O$ ground state},colback=red!5,colframe=red!60!black]
-\textbf{Scenario:} You have a unitary evolution generator $\mat{U} = e^{-i\mat{H}t}$ where $\mat{H}$ is the 14-qubit Hamiltonian for the water molecule ($H_2O$) derived via STO-3G basis mapping. You are provided with a state $\ket{\psi}$ that is extremely close to the true ground state (e.g., prepared as a warm-start via an upstream VQE routine).
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement the Quantum Fourier Transform from first principles
+    \item Construct controlled time-evolution operators
+    \item Understand the precision-qubit tradeoff in QPE
+    \item Estimate resource requirements for fault-tolerant quantum chemistry
+\end{itemize}
+\end{learningobj}
 
-\textbf{Task:}
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 4: QPE for the H$_2$O ground state},colback=red!5,colframe=red!60!black,label=ex:qpe_water]
+\textbf{Scenario:} You have a unitary evolution generator $\mat{U} = e^{-i\mat{H}t}$ where $\mat{H}$ is a simplified 4-qubit Hamiltonian representing a minimal-basis water molecule model. You are provided with a state $\ket{\psi}$ that has significant overlap with the true ground state (overlap $|\braket{\psi}{\psi_{\text{GS}}}|^2 > 0.9$, prepared as a warm-start via an upstream VQE routine).
+
+\begin{warningbox}
+\textbf{Simplification note.} A full H$_2$O STO-3G calculation requires 14 qubits. For pedagogical purposes, we use a 4-qubit toy model that captures the essential QPE mechanics. The principles scale directly to larger systems.
+\end{warningbox}
+
+\textbf{Task.}
 \begin{enumerate}
     \item Build a QPE routine featuring an $m$-qubit estimation register to project out the exact energy phase.
     \item Apply the Inverse Quantum Fourier Transform ($\text{QFT}^\dagger$) manually (without utilizing the black-box \texttt{qml.QFT}) to convert the phase information back to a measurable bitstring in the computational basis.
     \item Measure the most probable state and convert the integer value into the associated molecular energy $\ev{\mat{H}}$.
-    \item Determine the minimum number of estimation qubits $m$ required to achieve chemical precision.
+    \item Determine the minimum number of estimation qubits $m$ required to achieve chemical precision ($0.0016$ Hartree).
 \end{enumerate}
+
+\textbf{QPE circuit overview.}
+\begin{equation}
+\ket{0}^{\otimes m} \xrightarrow{H^{\otimes m}} \xrightarrow{\text{controlled-}U^{2^k}} \xrightarrow{\text{QFT}^\dagger} \xrightarrow{\text{Measure}} \ket{\tilde{E}}
+\end{equation}
 
 \textbf{Code stub (Inverse QFT logic).}
 \begin{lstlisting}[language=Python]
 def inverse_qft_rotations(wires):
+    """Apply inverse QFT rotations (without final SWAPs).
+    
+    Args:
+        wires: List of qubit wires for the estimation register
+    """
     n_wires = len(wires)
     # Unravel rotations from largest wire index down to 0
     for i in range(n_wires - 1, -1, -1):
@@ -358,22 +579,72 @@ def inverse_qft_rotations(wires):
         qml.Hadamard(wires=wires[i])
 
 def inverse_swap(wires):
+    """SWAP qubits to reverse bit order.
+    
+    QFT produces bit-reversed output; SWAP restores correct ordering.
+    """
     for i in range(len(wires) // 2):
         qml.SWAP(wires=[wires[i], wires[len(wires)-1-i]])
+
+def controlled_time_evolution(H, t, control_wire, system_wires):
+    """Implement controlled time evolution.
+    
+    Args:
+        H: PennyLane Hamiltonian
+        t: Evolution time
+        control_wire: Control qubit wire
+        system_wires: System qubit wires
+    
+    Note: For production use, consider using qml.ControlledQubitUnitary
+    or Trotterization for better efficiency.
+    """
+    from scipy.linalg import expm
+    # Get Hamiltonian matrix
+    H_matrix = qml.matrix(H, wire_order=system_wires)
+    # Compute U = exp(-i H t)
+    U_matrix = expm(-1j * H_matrix * t)
+    # Apply controlled-U
+    qml.ControlledQubitUnitary(U_matrix, 
+                                wires=[control_wire] + list(system_wires))
 \end{lstlisting}
 
 \begin{hintbox}
-\textbf{Precision formula.} The energy resolution is $\Delta E \approx \frac{2\pi}{t_{\max}}$ where $t_{\max} = 2^m \Delta t$. For chemical precision ($\sim 0.0016$ Hartree), estimate the required $m$.
+\textbf{Precision formula.} The energy resolution is:
+\begin{equation}
+    \Delta E \approx \frac{2\pi}{t_{\max}} = \frac{2\pi}{2^m t_0},
+\end{equation}
+where $t_{\max} = 2^m t_0$ is the maximum evolution time. For chemical precision ($\sim 0.0016$ Hartree) with $t_0 = 1$, estimate the required $m$:
+\begin{equation}
+    m \approx \log_2\left(\frac{2\pi}{0.0016}\right) \approx \log_2(3927) \approx 12.
+\end{equation}
+
+\textbf{Energy extraction.} For a Hamiltonian with eigenvalues in $[E_{\min}, E_{\max}]$:
+\begin{equation}
+    E = \text{phase} \times (E_{\max} - E_{\min}) + E_{\min}, \quad \text{where } \text{phase} = \frac{\text{integer}}{2^m}
+\end{equation}
 \end{hintbox}
 
-\textbf{Analysis.} The spacing between the highest and lowest eigenvalues of $H_2O$ sets the spectral bandwidth. If you strictly need to attain ``Chemical Precision'' ($\sim 0.0016$ Hartree) on actual hardware, how many estimation qubits $m$ would you fundamentally require for the QPE register? Use the relation precision $\approx \frac{1}{2^m}$.
+\textbf{Analysis question.} The spacing between the highest and lowest eigenvalues of H$_2$O sets the spectral bandwidth. For the full STO-3G basis, the spectral norm is $\|\mat{H}\| \approx 8.7$ Hartree (see \textit{Lee et al., Phys. Rev. X 2020}).
+
+\begin{enumerate}
+    \item If you need to attain "Chemical Precision" ($\sim 0.0016$ Hartree), how many estimation qubits $m$ would you fundamentally require for the QPE register? Use the relation:
+    \begin{equation}
+        m \approx \log_2\left(\frac{\|\mat{H}\|}{\Delta E}\right).
+    \end{equation}
+    \item For the full H$_2$O molecule (14 system qubits), what is the total qubit count?
+    \item Discuss the practical challenges of implementing this on near-term vs. fault-tolerant hardware.
+\end{enumerate}
 
 \begin{tipbox}
-\textbf{Practical considerations.} For $H_2O$ with bandwidth $\sim 10$ Hartree and target precision $0.0016$ Hartree, you need approximately $m \approx \log_2(10/0.0016) \approx 13$ estimation qubits. Combined with 14 system qubits, this requires 27 qubits total—within reach of early fault-tolerant devices.
+\textbf{Practical considerations.} For H$_2$O with bandwidth $\sim 10$ Hartree and target precision $0.0016$ Hartree:
+\begin{equation}
+    m \approx \log_2\left(\frac{10}{0.0016}\right) \approx \log_2(6250) \approx 13 \text{ estimation qubits}.
+\end{equation}
+Combined with 14 system qubits, this requires 27 qubits total—within reach of early fault-tolerant devices (expected $\sim$2030).
 \end{tipbox}
 
 \begin{contextbox}
-\textbf{Physical Context: QPE and the Quantum Eigenvalue Problem}
+\textbf{Physical Context: QPE for the H$_2$O molecule and the Quantum Eigenvalue Problem}
 
 Quantum Phase Estimation solves the eigenvalue problem:
 \begin{equation}
@@ -383,32 +654,43 @@ where $E_j$ are the energy eigenvalues of the Hamiltonian $\mat{H}$.
 
 The precision scales as:
 \begin{equation}
-    \Delta E \sim \frac{1}{2^m t_0},
+    \Delta E \sim \frac{2\pi}{2^m t_0},
 \end{equation}
 where $m$ is the number of estimation qubits and $t_0$ is the base evolution time.
 
 For chemical applications:
 \begin{itemize}
-    \item \textbf{Ground state energy:} Determines molecular stability, reaction rates
-    \item \textbf{Excited states:} Optical properties, spectroscopy, photochemistry
-    \item \textbf{Precision requirement:} 1 kcal/mol $\approx 0.0016$ Hartree for quantitative predictions
+    \item \textbf{Ground state energy.} Determines molecular stability, reaction rates
+    \item \textbf{Excited states.} Optical properties, spectroscopy, photochemistry
+    \item \textbf{Precision requirement.} 1 kcal/mol $\approx 0.0016$ Hartree for quantitative predictions
 \end{itemize}
 \end{contextbox}
+
+\begin{tipbox}
+\textbf{Verification criteria.}
+\begin{itemize}
+    \item QPE should recover the ground state energy within chemical accuracy
+    \item The measured bitstring distribution should peak at the correct energy eigenvalue
+    \item Increasing $m$ should improve precision as $\Delta E \sim 2^{-m}$
+    \item Total qubit count should be $m + n_{\text{system}}$
+\end{itemize}
+\end{tipbox}
 \end{tcolorbox}
 
 % ==========================================
 \section*{Summary}
+\label{sec:summary}
 % ==========================================
 
 \begin{contextbox}
-\textbf{What you have learned?}
+\textbf{What have you learned?}
 
 Upon completing these exercises, you will have developed practical skills in:
 \begin{itemize}
-    \item \textbf{Equivariant QNNs.} Building symmetry-respecting models for phase classification.
-    \item \textbf{Ansatz design.} Comparing HEA vs. HVA for lattice Hamiltonians.
-    \item \textbf{Quantum Kernels.} Predicting material properties with QSVR.
-    \item \textbf{Quantum Phase Estimation.} Implementing fault-tolerant algorithms for chemistry.
+    \item \textbf{Equivariant QNNs.} Building symmetry-respecting models for phase classification (see \cref{ex:tfim_qnn}).
+    \item \textbf{\textit{Ansatz} design.} Comparing HEA vs. HVA for lattice Hamiltonians and understanding barren plateaus (see \cref{ex:hea_hva}).
+    \item \textbf{Quantum Kernels.} Predicting material properties with QSVR and efficient Gram matrix construction (see \cref{ex:qsvr_bandgap}).
+    \item \textbf{Quantum Phase Estimation.} Implementing fault-tolerant algorithms for quantum chemistry (see \cref{ex:qpe_water}).
 \end{itemize}
 
 These skills directly transfer to research in quantum chemistry, materials science, and condensed matter physics.
@@ -422,6 +704,9 @@ These skills directly transfer to research in quantum chemistry, materials scien
     \item \textbf{Random initialization.} Use identity initialization or layerwise training to avoid barren plateaus.
     \item \textbf{Ignoring symmetries.} Always check if your problem has symmetries that can be hard-coded into the ansatz.
     \item \textbf{Overfitting.} Use test sets and cross-validation, even for quantum models!
+    \item \textbf{Shape mismatches.} Verify parameter shapes match ansatz requirements before optimization.
+    \item \textbf{Non-Hermitian observables.} Ensure all measurements are Hermitian operators.
+    \item \textbf{Kernel not PSD.} Check that your kernel matrix has non-negative eigenvalues.
 \end{itemize}
 \end{warningbox}
 
