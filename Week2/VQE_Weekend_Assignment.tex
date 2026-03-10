@@ -270,13 +270,13 @@ Use \texttt{qml.qchem} to study the real $\mathrm{H}_2$ molecule.
 
 \begin{enumerate}
   \item \textbf{Build the Hamiltonian.}
-        Use \texttt{qml.qchem.molecular\_hamiltonian} for $\mathrm{H}_2$ at equilibrium bond length (\texttt{r = 0.742} \AA\ $\approx$ 1.4~bohr):
+        Use \texttt{qml.qchem.molecular\_hamiltonian} for $\mathrm{H}_2$ at equilibrium bond length (\texttt{r = 0.7414} \AA):
 
 \begin{lstlisting}
 symbols  = ["H", "H"]
 geometry = np.array([[0.0, 0.0, -0.7414/2],
                      [0.0, 0.0,  0.7414/2]])  # angstroms
-H, qubits = qml.qchem.molecular_hamiltonian(symbols, geometry)
+H, qubits = qml.qchem.molecular_hamiltonian(symbols, geometry, unit="angstrom")
 print(f"Number of qubits: {qubits}")
 print(f"Number of Pauli terms: {len(H.operands)}")
 \end{lstlisting}
@@ -337,7 +337,7 @@ energies_vqe = []
 for r in bond_lengths:
     geometry = np.array([[0.0, 0.0, -r/2],
                          [0.0, 0.0,  r/2]])
-    H, qubits = qml.qchem.molecular_hamiltonian(symbols, geometry)
+    H, qubits = qml.qchem.molecular_hamiltonian(symbols, geometry, unit="angstrom")
     # --- YOUR VQE LOOP HERE ---
     # Hint: You need to define a new cost function or QNode for each H, 
     # or pass H as an argument to the QNode.
