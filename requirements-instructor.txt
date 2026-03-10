@@ -1,10 +1,10 @@
-# Instructor requirements for AIMS QML 2026
-# Inherits all base student requirements
+# AIMS QML 2026 - Instructor Requirements
+# Usage: pip install -r requirements-instructor.txt
+
+# Inherit all base student requirements
 -r requirements.txt
 
-# Specialized tools for grading and management
-nbgrader>=0.9.0
-notebook>=7.0.0
-
-# Optional but recommended for grading
-# (Note: pandas and matplotlib are already in requirements.txt)
+# --- Automated Assessment (nbgrader) ---
+nbgrader>=0.9.0                  # Automated grading system
+notebook<7.0.0                   # nbgrader currently requires classic notebook for full functionality
+jupyter_server<2.0.0             # Compatibility pin for nbgrader
