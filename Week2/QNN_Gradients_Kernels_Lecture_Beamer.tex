@@ -186,7 +186,7 @@
 
 %-----------------------------------------------------------
 \begin{frame}{Quantum Neural Networks}
-    \framesubtitle{textit{Ansatz} design}
+    \framesubtitle{\textit{Ansatz} design}
     
     \begin{block}{What is an \textit{Ansatz}?}
         The trainable unitary structure $\mat{U}(\theta)$ -- analogous to choosing CNN vs. Transformer in classical ML
@@ -277,7 +277,7 @@
     \framesubtitle{The parameter-shift rule}
     
     \begin{block}{The challenge}
-        Cannot use classical backpropagation -- measuring intermediate states collapses them!
+        Cannot use classical backpropagation -- measuring intermediate states projects them!
     \end{block}
     
     \begin{columns}
@@ -318,17 +318,16 @@
     \begin{block}{Problem Setup}
         Compute the gradient of a 1-qubit circuit using the parameter-shift rule:
         \begin{equation}
-            f(\theta) = \ev{\mat{RY}^\dagger(\theta) \mat{Z} \mat{RY}(\theta)}{0} = \cos(\theta)
-        \end{equation}
-        Analytical gradient: $\displaystyle \pdv{f}{\theta} = -\sin(\theta)$
+            f(\theta) = \ev{\mat{RY}^\dagger(\theta) \mat{Z} \mat{RY}(\theta)}{0} = \cos(\theta)\quad        
+        \text{Analytical gradient: }\pdv{f}{\theta} = -\sin(\theta)
+    	\end{equation}
     \end{block}
 
     \begin{columns}[T, onlytextwidth]
     \column{0.48\textwidth}
     \textbf{Case 1: $\theta = 0$}
     \begin{align*}
-        f(+\pi/2) &= \cos(\pi/2) = 0 \\
-        f(-\pi/2) &= \cos(-\pi/2) = 0 \\
+        f(\pm\pi/2) &= \cos(\pm\pi/2) = 0 \\
         \pdv{f}{\theta} &= \frac{1}{2}[0 - 0] = 0
     \end{align*}
 
@@ -336,19 +335,15 @@
     \textbf{Case 2: $\theta = \pi/4$}
     \begin{align*}
         \pdv{f}{\theta} &= \frac{1}{2}[\cos(3\pi/4) - \cos(-\pi/4)] \\
-        &= \frac{1}{2}\left[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}\right] \\
-        &= -\frac{\sqrt{2}}{2}
+        &= \frac{1}{2}\left[-\frac{\sqrt{2}}{2} - \frac{\sqrt{2}}{2}\right] = -\frac{\sqrt{2}}{2}
     \end{align*}
     \end{columns}
 
-    \vspace{0.3cm}
     \begin{exampleblock}{Verification}
         At $\theta = \pi/4$: Analytical $-\sin(\pi/4) = -\frac{\sqrt{2}}{2}$ matches parameter-shift result \checkmark
     \end{exampleblock}
     
-    \begin{tipbox}{Computational Cost}
-        For $N$ parameters, the parameter-shift rule requires $\mathbf{2N}$ circuit evaluations (linear scaling).
-    \end{tipbox}
+       \alert{For $N$ parameters, the parameter-shift rule requires $\mathbf{2N}$ circuit evaluations (linear scaling)}
 \end{frame}
 
 %-----------------------------------------------------------
