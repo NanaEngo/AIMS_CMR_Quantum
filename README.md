@@ -62,7 +62,7 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 2. **Install dependencies**:
    ```bash
    # For Students (Standard Environment)
-   pip install -r Week0/requirements.txt
+   pip install -r requirements.txt
    
    # For Instructors (Grading Tools)
    pip install -r requirements-instructor.txt
