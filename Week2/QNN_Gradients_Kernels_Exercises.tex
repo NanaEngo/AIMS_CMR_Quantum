@@ -60,7 +60,7 @@
 \title{\textbf{Practical PennyLane Exercises\\ QML for Condensed Matter Physics}}
 \author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
 \\
-    AIMS Quantum Machine Learning - Week 3 \\
+    AIMS Quantum Machine Learning - Week 2 \\
     \small Corresponding author: quantum.ml@aims.ac.za}
 
 \date{March 2026}
@@ -179,8 +179,9 @@ def tfim_classifier(x, weights):
         equivariant_layer(layer_weights)
 
     # 3. Measurement (Normalized Global Z Magnetization)
-    obs = sum(qml.PauliZ(i) for i in range(n_qubits))
-    return qml.expval(obs) / n_qubits  # Normalize to [-1, 1]
+    coeffs = [1.0 / n_qubits] * n_qubits
+    obs = qml.Hamiltonian(coeffs, [qml.PauliZ(i) for i in range(n_qubits)])
+    return qml.expval(obs)
 \end{lstlisting}
 
 \begin{hintbox}
@@ -301,25 +302,25 @@ def inverse_swap(wires):
         qml.SWAP(wires=[wires[i], wires[len(wires)-1-i]])
 
 def controlled_time_evolution(H, t, control_wire, system_wires):
-    """Implement controlled time evolution.
+    """Implement controlled time evolution using matrix exponentiation.
+    
+    For production with larger systems, use Trotterization or
+    qml.ControlledQubitUnitary for better efficiency.
     
     Args:
         H: PennyLane Hamiltonian
         t: Evolution time
         control_wire: Control qubit wire
         system_wires: System qubit wires
-    
-    Note: For production use, consider using qml.ControlledQubitUnitary
-    or Trotterization for better efficiency.
     """
-    from scipy.linalg import expm
     # Get Hamiltonian matrix
     H_matrix = qml.matrix(H, wire_order=system_wires)
-    # Compute U = exp(-i H t)
+    
+    # Compute time evolution operator U = exp(-i H t)
     U_matrix = expm(-1j * H_matrix * t)
-    # Apply controlled-U
-    qml.ControlledQubitUnitary(U_matrix, 
-                                wires=[control_wire] + list(system_wires))
+    
+    # Apply controlled-U using PennyLane's built-in
+    qml.ControlledQubitUnitary(U_matrix, wires=[control_wire] + list(system_wires))
 \end{lstlisting}
 
 \begin{hintbox}
