@@ -70,8 +70,16 @@
 This research-oriented project investigates critical challenges in variational quantum algorithms, specifically focusing on gradient descent dynamics and quantum kernel methods. Students will analyze the 'barren plateau' phenomenon in VQE for lattice Hamiltonians and implement quantum kernels for molecular property prediction. These tasks mirror modern research workflows in quantum-enhanced machine learning and materials science.
 \end{abstract}
 
-\begin{contextbox}[title=\textbf{Instructions for the Project}]
-The assignment of week three is performed in groups. A \textbf{LaTeX-typed report} is handed in and defended orally using slides. Each student in the group should be ready to present as presenters are chosen randomly. Questions are usually directed to a specific student first and, if he/she cannot reply, to the entire group.
+\begin{contextbox}[title=\textbf{Guiding Questions for Oral Defense}]
+To prepare for your group presentation, ensure every member can discuss the following:
+{\footnotesize 
+\begin{itemize}
+    \item \textbf{Barren Plateaus.} Why do random quantum circuits (like HEA) suffer from vanishing gradients? How does the problem scale with the number of qubits?
+    \item \textbf{Ansatz Design.} How does the Hamiltonian Variational Ansatz (HVA) mitigate barren plateaus compared to the Hardware-Efficient Ansatz (HEA)? Think about the "physically relevant subspace" of the Hilbert space.
+    \item \textbf{Data Encoding.} In the QSVR bandgap prediction task, what is the advantage of using an IQP embedding containing entangling gates compared to simple, unentangled angle encoding? 
+    \item \textbf{Kernel Methods.} Fundamentally, what does the quantum kernel matrix $K(x^{(i)}, x^{(j)})$ compute physically in the context of our synthetic materials dataset?
+\end{itemize}
+}
 \end{contextbox}
 
 \begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
