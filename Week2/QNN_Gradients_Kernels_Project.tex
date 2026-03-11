@@ -52,7 +52,7 @@
 \newtcolorbox{hintbox}[1][]{colback=black!5, colframe=black!60, title=\textbf{Hint}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{warningbox}[1][]{colback=red!5, colframe=red!60, title=\textbf{Caution}, fonttitle=\bfseries, enhanced, breakable, #1}
-\newtcolorbox{learningobj}[1][]{colback=green!5, colframe=green!60, title=\textbf{Learning objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{learningobj}[1][]{colback=brown!5, colframe=brown!60, title=\textbf{Learning objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick mode}, fonttitle=\bfseries, enhanced, breakable, #1}
 
 \title{\textbf{Practical Project\\ QML for Condensed Matter Physics}}
@@ -70,18 +70,6 @@
 This research-oriented project investigates critical challenges in variational quantum algorithms, specifically focusing on gradient descent dynamics and quantum kernel methods. Students will analyze the 'barren plateau' phenomenon in VQE for lattice Hamiltonians and implement quantum kernels for molecular property prediction. These tasks mirror modern research workflows in quantum-enhanced machine learning and materials science.
 \end{abstract}
 
-\begin{contextbox}[title=\textbf{Guiding Questions for Oral Defense}]
-To prepare for your group presentation, ensure every member can discuss the following:
-{\footnotesize 
-\begin{itemize}
-    \item \textbf{Barren Plateaus.} Why do random quantum circuits (like HEA) suffer from vanishing gradients? How does the problem scale with the number of qubits?
-    \item \textbf{Ansatz Design.} How does the Hamiltonian Variational Ansatz (HVA) mitigate barren plateaus compared to the Hardware-Efficient Ansatz (HEA)? Think about the "physically relevant subspace" of the Hilbert space.
-    \item \textbf{Data Encoding.} In the QSVR bandgap prediction task, what is the advantage of using an IQP embedding containing entangling gates compared to simple, unentangled angle encoding? 
-    \item \textbf{Kernel Methods.} Fundamentally, what does the quantum kernel matrix $K(x^{(i)}, x^{(j)})$ compute physically in the context of our synthetic materials dataset?
-\end{itemize}
-}
-\end{contextbox}
-
 \begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
 
 Quantum computers offer unique advantages for studying many-body quantum systems:
@@ -91,6 +79,18 @@ Quantum computers offer unique advantages for studying many-body quantum systems
     \item \textbf{Phase transitions.} QML can detect topological order where classical order parameters fail;
     \item \textbf{Materials discovery.} Quantum kernels capture correlations that classical ML misses;
     \item \textbf{Ground states.} VQE and QPE provide pathways to chemical precision for molecular design.
+\end{itemize}
+}
+\end{contextbox}
+
+\begin{contextbox}[title=\textbf{Guiding questions for oral defense}]
+To prepare for your group presentation, ensure every member can discuss the following:
+{\footnotesize 
+\begin{itemize}
+    \item \textbf{Barren plateaus.} Why do random quantum circuits (like HEA) suffer from vanishing gradients? How does the problem scale with the number of qubits?
+    \item \textbf{\textit{Ansatz }design.} How does the Hamiltonian Variational Ansatz (HVA) mitigate barren plateaus compared to the Hardware-Efficient Ansatz (HEA)? Think about the "physically relevant subspace" of the Hilbert space.
+    \item \textbf{Data encoding.} In the QSVR bandgap prediction task, what is the advantage of using an IQP embedding containing entangling gates compared to simple, unentangled angle encoding? 
+    \item \textbf{Kernel methods.} Fundamentally, what does the quantum kernel matrix $K(x^{(i)}, x^{(j)})$ compute physically in the context of our synthetic materials dataset?
 \end{itemize}
 }
 \end{contextbox}
@@ -135,7 +135,7 @@ Upon completing this exercise, you will be able to:
 }
 \end{learningobj}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: HEA vs.  HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 1: HEA vs.  HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
 \textbf{The system:} A 4-site periodic Heisenberg XXX model:
 \begin{equation}
     \mat{H} = \sum_{i=3}^0 \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right).
@@ -209,12 +209,12 @@ def hva_layer(gamma, beta, alpha, single_qubit_angles):
     for i in range(4):
         qml.RY(single_qubit_angles[i], wires=i)
     
-    # XX couplings representing X_i X_{i+1}
+    # XX couplings representing X_{i+1} X_i
     for i in range(4):
-        qml.IsingXX(gamma, wires=[i, (i+1) % 4])
-    # YY couplings representing Y_i Y_{i+1}
+        qml.IsingXX(gamma, wires=[(i+1) % 4, i])
+    # YY couplings representing Y_{i+1} Y_i
     for i in range(4):
-        qml.IsingYY(beta, wires=[i, (i+1) % 4])
+        qml.IsingYY(beta, wires=[(i+1) % 4, i])
     # ZZ couplings representing Z_{i+1} Z_i
     for i in range(4):
         qml.IsingZZ(alpha, wires=[(i+1) % 4, i])
@@ -316,7 +316,7 @@ Accurate bandgap prediction is essential for:
 }
 \end{learningobj}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 3: QSVR for bandgap prediction.},colback=purple!5,colframe=purple!60!black,label=ex:qsvr_bandgap]
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: QSVR for bandgap prediction.},colback=purple!5,colframe=purple!60!black,label=ex:qsvr_bandgap]
 \textbf{Dataset setup.} We use a synthetic dataset inspired by the \textbf{Materials Project} database. We generate $N = 300$ transition metal oxide samples with two normalized scalar descriptors per material: $x_1$ (average electronegativity mismatch, range $[0, 1]$) and $x_2$ (mean nearest-neighbor distance, range $[0, 1]$). The continuous target $y$ is the physical bandgap in eV (range $[0, 5]$ eV for this dataset).
 
 \begin{tipbox}
