@@ -46,22 +46,19 @@
 
 % --- Custom Commands ---
 \newcommand{\mat}[1]{\mathtt{#1}}
-%\newcommand{\ev}[1]{\langle #1 \rangle}
-%\newcommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
 
 % Colored boxes for tips and hints
 \newtcolorbox{tipbox}[1][]{colback=blue!5, colframe=blue!60, title=\textbf{Tip}, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{hintbox}[1][]{colback=black!5, colframe=black!60, title=\textbf{Hint}, fonttitle=\bfseries, enhanced, breakable, #1}
-\newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, title=\textbf{Physical Context}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, fonttitle=\bfseries, enhanced, breakable, #1}
 \newtcolorbox{warningbox}[1][]{colback=red!5, colframe=red!60, title=\textbf{Caution}, fonttitle=\bfseries, enhanced, breakable, #1}
-\newtcolorbox{learningobj}[1][]{colback=green!5, colframe=green!60, title=\textbf{Learning Objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
-\newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick Mode}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{learningobj}[1][]{colback=green!5, colframe=green!60, title=\textbf{Learning objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick mode}, fonttitle=\bfseries, enhanced, breakable, #1}
 
 \title{\textbf{Practical Project\\ QML for Condensed Matter Physics}}
 \author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
 \\
-    AIMS Quantum Machine Learning - Week 2 \\
-    \small Corresponding author: quantum.ml@aims.ac.za}
+    AIMS Quantum Machine Learning - Week 3}
 
 \date{March 2026}
 
@@ -69,9 +66,12 @@
 \yquantset{operator/separation=4mm}
 \maketitle
 
+\begin{abstract}
+This research-oriented project investigates critical challenges in variational quantum algorithms, specifically focusing on gradient descent dynamics and quantum kernel methods. Students will analyze the 'barren plateau' phenomenon in VQE for lattice Hamiltonians and implement quantum kernels for molecular property prediction. These tasks mirror modern research workflows in quantum-enhanced machine learning and materials science.
+\end{abstract}
 
-\begin{contextbox}
-\textbf{Why Quantum Machine Learning for Condensed Matter?}
+
+\begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
 
 Quantum computers offer unique advantages for studying many-body quantum systems:
 \begin{itemize}
@@ -86,23 +86,21 @@ These exercises mirror actual research workflows in quantum chemistry, materials
 
 \textbf{Convention reminder.} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
 
-
 % ==========================================
 \section{Quantum Gradients - VQE for lattice Hamiltonians}
 \label{sec:gradients_ansatz}
 \textit{Based on barren plateaus, parameter-shift, and ansatz design.}
 
-\begin{contextbox}
-\textbf{Physical background.}
+\begin{contextbox}[title=\textbf{Physical background}]
 
 When preparing the ground state of a condensed matter system like a Heisenberg spin chain, your choice of \textit{ansatz} strictly dictates whether the classical optimizer encounters a barren plateau (vanishing gradients).
 
 The \textbf{Heisenberg XXX model} describes interacting spins on a lattice with isotropic coupling:
 \begin{equation}
-    \mat{H} = \sum_{i=0}^{N-1} \left( \mat{X}_i\mat{X}_{i+1} + \mat{Y}_i\mat{Y}_{i+1} + \mat{Z}_i\mat{Z}_{i+1} \right),
+    \mat{H} = \sum_{i=0}^{N-1} \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right),
     \label{eq:heisenberg_hamiltonian}
 \end{equation}
-where indices are modulo $N$ for periodic boundary conditions.
+where indices are modulo $N$ for periodic boundary conditions. In the matrix representation (Little-Endian), a term like $\mat{Z}_1 \mat{Z}_0$ acts as $\mat{I}^{\otimes N-2} \otimes \mat{Z}_1 \otimes \mat{Z}_0$.
 
 This model is fundamental for understanding
 \begin{itemize}
@@ -127,7 +125,7 @@ Upon completing this exercise, you will be able to:
 \begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: HEA vs. HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
 \textbf{The system:} A 4-site periodic Heisenberg XXX model:
 \begin{equation}
-    \mat{H} = \sum_{i=0}^3 \left( \mat{X}_i\mat{X}_{i+1} + \mat{Y}_i\mat{Y}_{i+1} + \mat{Z}_i\mat{Z}_{i+1} \right).
+    \mat{H} = \sum_{i=0}^3 \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right).
 \end{equation}
 
 \textbf{Task:}
@@ -168,9 +166,9 @@ def hva_layer(gamma, beta, alpha, single_qubit_angles):
     # YY couplings representing Y_i Y_{i+1}
     for i in range(4):
         qml.IsingYY(beta, wires=[i, (i+1) % 4])
-    # ZZ couplings representing Z_i Z_{i+1}
+    # ZZ couplings representing Z_{i+1} Z_i
     for i in range(4):
-        qml.IsingZZ(alpha, wires=[i, (i+1) % 4])
+        qml.IsingZZ(alpha, wires=[(i+1) % 4, i])
 
 def hva_ansatz(weights, wires):
     """Complete HVA ansatz.
@@ -188,9 +186,9 @@ def heisenberg_hamiltonian(wires):
     """Build periodic Heisenberg XXX Hamiltonian."""
     H = 0
     for i in range(len(wires)):
-        H += qml.PauliX(i) @ qml.PauliX((i+1) % len(wires))
-        H += qml.PauliY(i) @ qml.PauliY((i+1) % len(wires))
-        H += qml.PauliZ(i) @ qml.PauliZ((i+1) % len(wires))
+        H += qml.PauliX((i+1) % len(wires)) @ qml.PauliX(i)
+        H += qml.PauliY((i+1) % len(wires)) @ qml.PauliY(i)
+        H += qml.PauliZ((i+1) % len(wires)) @ qml.PauliZ(i)
     return H
 \end{lstlisting}
 
@@ -234,8 +232,7 @@ variance = np.var(gradient_norms)
 \label{sec:kernels_bandgap}
 \textit{Based on Quantum Support Vector Regression (QSVR) and material datasets.}
 
-\begin{contextbox}
-\textbf{Physical background.}
+\begin{contextbox}[title=\textbf{Physical background}]
 
 The \textbf{bandgap} of a material is the energy difference between the valence band and conduction band. It determines whether a material is a
 \begin{itemize}
@@ -310,7 +307,8 @@ def kernel_circuit(x_a, x_b):
     qml.IQPEmbedding(features=x_a, wires=range(2), n_repeats=2)
     # Adjoint data encoding for point B to measure overlap
     qml.adjoint(qml.IQPEmbedding)(features=x_b, wires=range(2), n_repeats=2)
-    # The probability of observing |00> is exactly the squared fidelity
+    # The probability of observing |00> is exactly the squared fidelity.
+    # In Little-Endian, this corresponds to the index 0 of the probability vector.
     return qml.probs(wires=range(2))[0]
 
 @lru_cache(maxsize=None)
