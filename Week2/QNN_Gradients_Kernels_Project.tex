@@ -70,18 +70,21 @@
 This research-oriented project investigates critical challenges in variational quantum algorithms, specifically focusing on gradient descent dynamics and quantum kernel methods. Students will analyze the 'barren plateau' phenomenon in VQE for lattice Hamiltonians and implement quantum kernels for molecular property prediction. These tasks mirror modern research workflows in quantum-enhanced machine learning and materials science.
 \end{abstract}
 
+\begin{contextbox}[title=\textbf{Instructions for the Project}]
+The assignment of week three is performed in groups. A \textbf{LaTeX-typed report} is handed in and defended orally using slides. Each student in the group should be ready to present as presenters are chosen randomly. Questions are usually directed to a specific student first and, if he/she cannot reply, to the entire group.
+\end{contextbox}
 
 \begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
 
 Quantum computers offer unique advantages for studying many-body quantum systems:
+{\footnotesize 
 \begin{itemize}
     \item \textbf{Natural representation.} Quantum states directly encode wavefunctions without exponential classical memory;
     \item \textbf{Phase transitions.} QML can detect topological order where classical order parameters fail;
     \item \textbf{Materials discovery.} Quantum kernels capture correlations that classical ML misses;
     \item \textbf{Ground states.} VQE and QPE provide pathways to chemical precision for molecular design.
 \end{itemize}
-
-These exercises mirror actual research workflows in quantum chemistry, materials science, and condensed matter physics.
+}
 \end{contextbox}
 
 \textbf{Convention reminder.} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
@@ -113,19 +116,21 @@ This model is fundamental for understanding
 \end{contextbox}
 
 \begin{learningobj}
+{\footnotesize 
 Upon completing this exercise, you will be able to:
 \begin{itemize}
-    \item Implement and compare HEA and HVA architectures
-    \item Compute gradient variance over multiple random initializations
-    \item Analyze barren plateau scaling with circuit depth
-    \item Understand the physical intuition behind HVA's advantages
+    \item Implement and compare HEA and HVA architectures;
+    \item Compute gradient variance over multiple random initializations;
+    \item Analyze barren plateau scaling with circuit depth;
+    \item Understand the physical intuition behind HVA's advantages.
 \end{itemize}
+}
 \end{learningobj}
 
-\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: HEA vs. HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: HEA vs.  HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
 \textbf{The system:} A 4-site periodic Heisenberg XXX model:
 \begin{equation}
-    \mat{H} = \sum_{i=0}^3 \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right).
+    \mat{H} = \sum_{i=3}^0 \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right).
 \end{equation}
 
 \textbf{Task:}
@@ -137,7 +142,7 @@ Upon completing this exercise, you will be able to:
 \end{enumerate}
 
 \begin{warningbox}
-\textbf{Barren plateaus in practice.}
+{\footnotesize \textbf{Barren plateaus in practice.}
 
 For random quantum circuits with $n > 20$ qubits, gradients vanish exponentially as:
 \begin{equation}
@@ -145,7 +150,43 @@ For random quantum circuits with $n > 20$ qubits, gradients vanish exponentially
 \end{equation}
 
 This is the \textbf{quantum analogue of the vanishing gradient problem} in classical deep learning, but exponentially worse. Without mitigation strategies (like HVA), training large QNNs is fundamentally impossible.
+}
 \end{warningbox}
+
+\textbf{Circuit Diagram (HVA layer).}
+The HVA layer incorporates physical alternating time-evolutions for the $\mat{X}, \mat{Y}, \text{ and } \mat{Z}$ coupling terms over the 4 qubits:
+\begin{center}
+\resizebox{0.8\textwidth}{!}{
+    \begin{tikzpicture}
+\begin{yquant}
+qubit {$q_0$} q[4];
+
+box {$R_y(\theta_0)$} q[0];
+box {$R_y(\theta_1)$} q[1];
+box {$R_y(\theta_2)$} q[2];
+box {$R_y(\theta_3)$} q[3];
+
+box {$XX(\gamma)$} (q[0], q[1]);
+box {$XX(\gamma)$} (q[2], q[3]);
+align -;
+box {$XX(\gamma)$} (q[1], q[2]);
+box {$XX(\gamma)$} (q[0], q[3]);
+
+box {$YY(\beta)$} (q[0], q[1]);
+box {$YY(\beta)$} (q[2], q[3]);
+align -;
+box {$YY(\beta)$} (q[1], q[2]);
+box {$YY(\beta)$} (q[0], q[3]);
+
+box {$ZZ(\alpha)$} (q[0], q[1]);
+box {$ZZ(\alpha)$} (q[2], q[3]);
+align -;
+box {$ZZ(\alpha)$} (q[1], q[2]);
+box {$ZZ(\alpha)$} (q[0], q[3]);
+\end{yquant}
+\end{tikzpicture}
+}
+\end{center}
 
 \textbf{Code stub (HVA generator).}
 \begin{lstlisting}[language=Python]
@@ -214,16 +255,16 @@ variance = np.var(gradient_norms)
 \end{itemize}
 
 \begin{tipbox}
-\textbf{Physical intuition.} HVA respects the structure of the target Hamiltonian. It explores only the relevant subspace of Hilbert space, rather than the full exponentially large space. This is analogous to using a physically-motivated basis in classical computational chemistry (e.g., molecular orbitals vs. plane waves).
-\end{tipbox}
-
-\begin{tipbox}
+{\footnotesize \textbf{Physical intuition.} HVA respects the structure of the target Hamiltonian. It explores only the relevant subspace of Hilbert space, rather than the full exponentially large space. This is analogous to using a physically-motivated basis in classical computational chemistry (e.g., molecular orbitals vs. plane waves).
+}
 \textbf{Verification criteria.}
+{\footnotesize 
 \begin{itemize}
     \item HVA gradient variance should decay slower than HEA (smaller $b$ in the fit)
     \item At depth $L=8$, HVA variance should be at least 10$\times$ larger than HEA
     \item The fitted decay rate $b_{\text{HVA}}$ should be significantly smaller than $b_{\text{HEA}}$
 \end{itemize}
+}
 \end{tipbox}
 \end{tcolorbox}
 
@@ -257,24 +298,27 @@ Accurate bandgap prediction is essential for:
 \end{contextbox}
 
 \begin{learningobj}
-Upon completing this exercise, you will be able to:
+{\footnotesize Upon completing this exercise, you will be able to:
 \begin{itemize}
     \item Implement quantum kernel methods for regression tasks.
     \item Construct Gram matrices efficiently with caching.
     \item Compare quantum kernels with classical RBF baselines.
     \item Understand the role of entanglement in feature maps.
 \end{itemize}
+}
 \end{learningobj}
 
 \begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 3: QSVR for bandgap prediction.},colback=purple!5,colframe=purple!60!black,label=ex:qsvr_bandgap]
 \textbf{Dataset setup.} We use a synthetic dataset inspired by the \textbf{Materials Project} database. We generate $N = 300$ transition metal oxide samples with two normalized scalar descriptors per material: $x_1$ (average electronegativity mismatch, range $[0, 1]$) and $x_2$ (mean nearest-neighbor distance, range $[0, 1]$). The continuous target $y$ is the physical bandgap in eV (range $[0, 5]$ eV for this dataset).
 
 \begin{tipbox}
+{\footnotesize 
 \textbf{Data generation.} The dataset is generated using a physically-motivated function:
 \begin{equation}
     E_g(x_1, x_2) = 2.5 + 1.5 x_1 - 0.8 x_2 + 0.5 x_1 x_2 + \epsilon,
 \end{equation}
 where $\epsilon \sim \mathcal{N}(0, 0.1)$ represents measurement noise. This captures the trend that larger electronegativity differences and shorter bond distances correlate with larger bandgaps.
+}
 \end{tipbox}
 
 \textbf{Task.} Implement a continuous prediction model. Since optimizing deep regression QNNs can be noisy and unstable, you will construct a \textbf{Quantum Kernel} and train a classical solver (\texttt{sklearn.svm.SVR}).
@@ -347,10 +391,9 @@ For large datasets, consider using \texttt{sklearn.metrics.pairwise.pairwise\_ke
 \end{itemize}
 
 \begin{tipbox}
-\textbf{Quantum advantage.} Entangled feature maps can represent correlations that would require exponentially many classical features. For materials with complex electronic structure (e.g., strongly correlated oxides, high-$T_c$ superconductors), this could capture subtle structure-property relationships that classical kernels miss.
-\end{tipbox}
+{\footnotesize \textbf{Quantum advantage.} Entangled feature maps can represent correlations that would require exponentially many classical features. For materials with complex electronic structure (e.g., strongly correlated oxides, high-$T_c$ superconductors), this could capture subtle structure-property relationships that classical kernels miss.}
 
-\begin{tipbox}
+{\footnotesize 
 \textbf{Verification criteria.}
 \begin{itemize}
     \item Quantum kernel MAE should be $< 0.5$ eV on test set
@@ -358,6 +401,7 @@ For large datasets, consider using \texttt{sklearn.metrics.pairwise.pairwise\_ke
     \item Kernel matrix should be positive semi-definite (all eigenvalues $\geq 0$)
     \item Kernel should satisfy $K_{ii} \approx 1$ and $K_{ij} = K_{ji}$
 \end{itemize}
+}
 \end{tipbox}
 \end{tcolorbox}
 
