@@ -26,7 +26,7 @@
 
 \title{\textbf{AIMS Quantum Machine Learning}\\[0.4em]
 \large Week 3 Comprehensive Quiz - VQE, Encoding, QNNs, Gradients \& Kernels\\[0.2em]
-\normalsize Time: 45--60 minutes \qquad Total marks: 60}
+\normalsize Time: 45--60 minutes \qquad Total marks: 56 (+5 bonus)}
 
 \author{
 S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm})\\
@@ -41,20 +41,8 @@ Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anic
 
 \maketitle
 
-\noindent
-%\textbf{Instructors \& Tutors:}
-%\begin{enumerate}[label=\arabic*., nosep]
-%    \item S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm}) \\
-%          \textit{Department of Physics, Faculty of Science, University of Yaoundé I}
-%    \item Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
-%          \textit{Tutor | AIMS-Cameroon}
-%    \item Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org}) \\
-%          \textit{Tutor | AIMS-Cameroon}
-%\end{enumerate}
-
-
 \begin{quizbox}
-This comprehensive quiz covers all Week 3 topics: VQE, data encoding strategies, Quantum Neural Networks (QNNs), quantum gradients, and quantum kernels. Answer all questions clearly. Show your work for calculation questions.
+Answer all questions clearly. Show your work for calculation questions.
 \end{quizbox}
 
 \hrule\vspace{1em}
@@ -63,7 +51,8 @@ This comprehensive quiz covers all Week 3 topics: VQE, data encoding strategies,
 \section*{Section 1: Conceptual foundations [6 points]}
 %-------------------------------------------------------
 
-\textbf{Convention.} The representation in quantum circuits used in this quiz follows (Little-Endian):
+\textbf{Circuit convention.} Qubit index 0 is at the right-most position (Little-Endian):
+$$ Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 $$
 
 \subsection*{Question 1 -- Encoding strategies [4 points]}
 
@@ -81,12 +70,12 @@ Match each encoding strategy to its primary use case by writing the correct lett
 \end{tabular}
 \end{center}
 
-\textbf{Use case.}
+\textbf{Use cases.}
 \begin{itemize}
 \item[\textbf{A.}] Best for high-dimensional data (e.g., images) when qubit count is limited.
 \item[\textbf{B.}] Maps binary data directly to computational basis states.
 \item[\textbf{C.}] Introduces entanglement between features for kernel methods.
-\item[\textbf{D.}] Uses rotation gates for shallow circuits on NISQ devices.]
+\item[\textbf{D.}] Uses rotation gates for shallow circuits on NISQ devices.
 \end{itemize}
 
 \subsection*{Question 2 -- VQE fundamentals [2 points]}
@@ -102,11 +91,11 @@ The \textbf{Variational Quantum Eigensolver (VQE)} is a hybrid algorithm for fin
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 2: Calculations and scaling [20 points]}
+\section*{Section 2: Calculations and scaling [25 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
-Understanding resource requirements is crucial for NISQ-era algorithms. \textit{Spatial efficiency} refers to qubit count, while \textit{temporal efficiency} refers to circuit depth. Different encoding strategies and ansatzes have different trade-offs.
+\textit{Spatial efficiency} = qubit count; \textit{temporal efficiency} = circuit depth.
 \end{backgroundbox}
 
 \subsection*{Question 3 -- Quantum gradients [5 points]}
@@ -153,7 +142,7 @@ Consider the classical feature vector $\mathbf{x} = [1, 2, 2, 4]$.
 %-------------------------------------------------------
 
 \begin{backgroundbox}
-VQE finds the ground state energy by minimizing $E(\theta) = \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$. The Hamiltonian is typically expressed as a sum of Pauli operators: $\mathtt{H} = \sum_i c_i P_i$.
+VQE minimizes $E(\theta) = \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$ with Hamiltonian $\mathtt{H} = \sum_i c_i P_i$.
 \end{backgroundbox}
 
 \subsection*{Question 7 -- Hamiltonian construction [5 points]}
@@ -170,11 +159,11 @@ For the Hamiltonian in Question 7, calculate $\bra{00} \mathtt{H} \ket{00}$ by h
 \textbf{Hint:} Recall that $\mathtt{Z}\ket{0} = \ket{0}$, $\mathtt{Z}\ket{1} = -\ket{1}$, and $\mathtt{X}\ket{0} = \ket{1}$.
 
 %-------------------------------------------------------
-\section*{Section 4: QNNs and Ansatz Design [10 points]}
+\section*{Section 4: QNNs and \textit{ansatz} design [10 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
-A \textbf{Quantum Neural Network (QNN)} uses a parameterized quantum circuit (ansatz) where input data is encoded and parameters are trained like weights in classical neural networks. The choice of ansatz affects both expressivity and trainability.
+A \textbf{QNN} uses a parameterized quantum circuit to encode data and train parameters. Ansatz choice affects expressivity and trainability.
 \end{backgroundbox}
 
 \subsection*{Question 9 -- Ansatz parameter counting [5 points]}
@@ -208,11 +197,11 @@ def qnn(x, weights):
 \end{lstlisting}
 
 %-------------------------------------------------------
-\section*{Section 5: Quantum Kernels and Gradients [5 points]}
+\section*{Section 5: Quantum kernels and gradients [5 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
-\textbf{Quantum kernels} measure similarity between data points in Hilbert space: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$. They can be used with classical SVMs for hybrid quantum-classical learning.
+Quantum kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$. Used with classical SVMs.
 \end{backgroundbox}
 
 \subsection*{Question 11 -- Kernel properties [5 points]}
@@ -221,21 +210,6 @@ def qnn(x, weights):
     \item What property must a valid kernel matrix $K$ satisfy? (Name the mathematical property)
     \item Why might a quantum kernel with entangled feature maps outperform a classical RBF kernel for certain datasets?
 \end{enumerate}
-
-\vfill
-\hrule
-
-\begin{center}
-    \large \textbf{Bonus Question [Extra 5 points]}
-\end{center}
-
-\begin{tipbox}
-This optional question tests deeper understanding of Week 2 concepts.
-\end{tipbox}
-
-\subsection*{Question 12 -- Barren plateaus analysis}
-
-Explain why \textbf{Hamiltonian Variational Ansatz (HVA)} is less susceptible to barren plateaus compared to \textbf{Hardware-Efficient Ansatz (HEA)} for condensed matter problems. Mention at least two reasons.
 
 \vspace{1cm}
 \hrule
