@@ -26,7 +26,7 @@
 
 \title{\textbf{AIMS Quantum Machine Learning}\\[0.4em]
 \large Week 3 Comprehensive Quiz - VQE, Encoding, QNNs, Gradients \& Kernels\\[0.2em]
-\normalsize Time: 45--60 minutes \qquad Total marks: 56 (+5 bonus)}
+\normalsize Time: 90 minutes \qquad Total marks: 77}
 
 \author{
 S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm})\\
@@ -98,7 +98,7 @@ The \textbf{Variational Quantum Eigensolver (VQE)} is a hybrid algorithm for fin
 \textit{Spatial efficiency} = qubit count; \textit{temporal efficiency} = circuit depth.
 \end{backgroundbox}
 
-\subsection*{Question 3 -- Quantum gradients [5 points]}
+\subsection*{Question 3 -- Quantum gradients [10 points]}
 
 Consider a single-qubit variational circuit with cost function $C(\theta) = \bra{0} R_y(\theta)^\dagger \mathtt{Z} R_y(\theta) \ket{0}$, where $R_y(\theta) = e^{-i\theta Y/2}$.
 
@@ -138,7 +138,7 @@ Consider the classical feature vector $\mathbf{x} = [1, 2, 2, 4]$.
 \end{enumerate}
 
 %-------------------------------------------------------
-\section*{Section 3: VQE and Hamiltonians [10 points]}
+\section*{Section 3: VQE and Hamiltonians [18 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
@@ -158,6 +158,17 @@ For the Hamiltonian in Question 7, calculate $\bra{00} \mathtt{H} \ket{00}$ by h
 
 \textbf{Hint:} Recall that $\mathtt{Z}\ket{0} = \ket{0}$, $\mathtt{Z}\ket{1} = -\ket{1}$, and $\mathtt{X}\ket{0} = \ket{1}$.
 
+\subsection*{Question 9 -- UCCSD and Jordan-Wigner mapping [8 points]}
+
+The \textbf{Unitary Coupled Cluster Singles and Doubles (UCCSD)} ansatz is commonly used in quantum chemistry VQE calculations.
+
+\begin{enumerate}
+    \item Write the mathematical form of the UCCSD ansatz $\ket{\psi(\theta)} = e^{T - T^\dagger} \ket{\phi_0}$, where $\ket{\phi_0}$ is the Hartree-Fock reference state.
+    \item What physical excitations do the operators $T_1$ (singles) and $T_2$ (doubles) represent?
+    \item Using the \textbf{Jordan-Wigner transformation}, express the fermionic creation operator $a_p^\dagger$ and annihilation operator $a_q$ in terms of Pauli operators.
+    \item How many qubits are required to represent a 4-spin-orbital system using Jordan-Wigner mapping?
+\end{enumerate}
+
 %-------------------------------------------------------
 \section*{Section 4: QNNs and \textit{ansatz} design [10 points]}
 %-------------------------------------------------------
@@ -166,7 +177,7 @@ For the Hamiltonian in Question 7, calculate $\bra{00} \mathtt{H} \ket{00}$ by h
 A \textbf{QNN} uses a parameterized quantum circuit to encode data and train parameters. Ansatz choice affects expressivity and trainability.
 \end{backgroundbox}
 
-\subsection*{Question 9 -- Ansatz parameter counting [5 points]}
+\subsection*{Question 10 -- Ansatz parameter counting [5 points]}
 
 Consider a 3-qubit circuit with 1 layer of \texttt{StronglyEntanglingLayers}. Each qubit has a \texttt{Rot} gate (3 parameters: $\phi, \theta, \omega$) followed by CNOT entangling gates.
 \begin{enumerate}
@@ -174,7 +185,7 @@ Consider a 3-qubit circuit with 1 layer of \texttt{StronglyEntanglingLayers}. Ea
     \item If we increase to 4 layers, how many total parameters?
 \end{enumerate}
 
-\subsection*{Question 10 -- Circuit debugging [5 points]}
+\subsection*{Question 11 -- Circuit debugging [5 points]}
 
 The following PennyLane code contains \textbf{three errors} (syntax, API usage, or logic). Identify and correct them:
 
@@ -197,21 +208,40 @@ def qnn(x, weights):
 \end{lstlisting}
 
 %-------------------------------------------------------
-\section*{Section 5: Quantum kernels and gradients [5 points]}
+\section*{Section 5: Quantum kernels and gradients [18 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
 Quantum kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$. Used with classical SVMs.
 \end{backgroundbox}
 
-\subsection*{Question 11 -- Kernel properties [5 points]}
+\subsection*{Question 12 -- Kernel properties [5 points]}
 
 \begin{enumerate}
     \item What property must a valid kernel matrix $K$ satisfy? (Name the mathematical property)
     \item Why might a quantum kernel with entangled feature maps outperform a classical RBF kernel for certain datasets?
 \end{enumerate}
 
-\vspace{1cm}
+\subsection*{Question 13 -- Gram matrix calculation [8 points]}
+
+Consider three data points encoded into quantum states:
+\begin{align*}
+    \ket{\phi(\mathbf{x}_1)} &= \ket{0} \\
+    \ket{\phi(\mathbf{x}_2)} &= \frac{1}{\sqrt{2}}(\ket{0} + \ket{1}) \\
+    \ket{\phi(\mathbf{x}_3)} &= \ket{1}
+\end{align*}
+
+\begin{enumerate}
+    \item Compute the kernel values $K_{ij} = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$ for all pairs $(i,j)$.
+    \item Construct the $3 \times 3$ Gram matrix $K$.
+    \item Is $K$ positive semi-definite? Justify your answer.
+\end{enumerate}
+
+\vfill
+\subsection*{Question 14 -- Barren plateaus analysis [5 points]}
+
+Explain why \textbf{Hamiltonian Variational Ansatz (HVA)} is less susceptible to barren plateaus compared to \textbf{Hardware-Efficient Ansatz (HEA)} for condensed matter problems. Mention at least two reasons.
+
 \hrule
 \begin{center}
     \small \textit{End of Quiz. Good luck!}
