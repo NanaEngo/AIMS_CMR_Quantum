@@ -1,0 +1,232 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics, enumitem}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{quizbox}{colback=blue!5, colframe=blue!60, title=\textbf{Quiz Instructions}, fonttitle=\bfseries}
+\newtcolorbox{backgroundbox}{colback=gray!5, colframe=gray!60, title=\textbf{Conceptual Background}, fonttitle=\bfseries}
+\newtcolorbox{tipbox}{colback=green!5, colframe=green!60, title=\textbf{Tip}, fonttitle=\bfseries}
+
+\title{\textbf{AIMS Quantum Machine Learning}\\[0.4em]
+\large Week 3 Comprehensive Quiz - VQE, Encoding, QNNs, Gradients \& Kernels\\[0.2em]
+\normalsize Time: 45--60 minutes \qquad Total marks: 60}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+\noindent
+\textbf{Instructors \& Tutors:}
+\begin{enumerate}[label=\arabic*., nosep]
+    \item S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm}) \\
+          \textit{Department of Physics, Faculty of Science, University of Yaoundé I}
+    \item Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
+          \textit{Tutor | AIMS-Cameroon}
+    \item Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org}) \\
+          \textit{Tutor | AIMS-Cameroon}
+\end{enumerate}
+
+\vspace{0.5cm}
+
+\noindent
+\textbf{Student name:} \rule{8cm}{0.4pt} 
+
+\begin{quizbox}
+This comprehensive quiz covers all Week 3 topics: VQE, data encoding strategies, Quantum Neural Networks (QNNs), quantum gradients, and quantum kernels. Answer all questions clearly. Show your work for calculation questions.
+\end{quizbox}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Section 1: Conceptual foundations [15 points]}
+%-------------------------------------------------------
+
+\textbf{Convention.} The representation in quantum circuits used in this quiz follows:
+\begin{align}
+& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
+&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
+\end{align}
+Notice that qubit index 0 is at the right-most position (Little-Endian).
+
+\subsection*{Question 2 -- Encoding strategies [5 points]}
+
+Match each encoding strategy to its primary use case by writing the correct letter (A--D) in the table:
+
+\begin{center}
+\renewcommand{\arraystretch}{1.5}
+\begin{tabular}{|p{4cm}|p{8cm}|}
+	\hline
+	\textbf{Encoding Strategy}                                                              & \textbf{Use case} \\ \hline
+	1. \textbf{Angle encoding}: Uses rotation gates $R_x(\phi), R_y(\theta), R_z(\omega)$   & \textbf{A.} Best for high-dimensional data (e.g., images) when qubit count is limited.  \\ \hline
+	2. \textbf{Amplitude encoding}: Encodes data in quantum amplitudes $\sum_i x_i \ket{i}$ & \textbf{B.} Maps binary data directly to computational basis states.                    \\ \hline
+	3. \textbf{Basis encoding}: Maps binary strings to computational basis states           & \textbf{C.} Introduces entanglement between features for kernel methods.                \\ \hline
+	4. \textbf{IQP embedding}: Uses Ising-type interactions for entanglement                & \textbf{D.} Uses rotation gates for shallow circuits on NISQ devices.                   \\ \hline
+\end{tabular}
+\end{center}
+
+
+\subsection*{Question 3 -- Quantum gradients [5 points]}
+
+Consider a single-qubit variational circuit with cost function $C(\theta) = \bra{0} R_y(\theta)^\dagger \mathtt{Z} R_y(\theta) \ket{0}$, where $R_y(\theta) = e^{-i\theta Y/2}$.
+
+\begin{enumerate}
+    \item Using the \textbf{parameter-shift rule}, write the analytical expression for $\pdv{C}{\theta}$ in terms of shifted cost evaluations.
+    \item Calculate $C(\theta)$ explicitly by evaluating the expectation value.
+    \item Compute $\pdv{C}{\theta}$ by taking the analytical derivative of your result from part (2).
+    \item Verify that the parameter-shift rule gives the same result by explicitly computing $C(\theta + \pi/2)$ and $C(\theta - \pi/2)$.
+\end{enumerate}
+
+\hrule\vspace{1em}
+
+%-------------------------------------------------------
+\section*{Section 2: Calculations and scaling [20 points]}
+%-------------------------------------------------------
+
+\begin{backgroundbox}
+Understanding resource requirements is crucial for NISQ-era algorithms. \textit{Spatial efficiency} refers to qubit count, while \textit{temporal efficiency} refers to circuit depth. Different encoding strategies and ansatzes have different trade-offs.
+\end{backgroundbox}
+
+\subsection*{Question 4 -- Qubit requirements [6 points]}
+
+You have a classical dataset with $N = 256$ features per sample.
+\begin{enumerate}
+    \item How many qubits are required for \textbf{angle encoding}?
+    \item How many qubits are required for \textbf{amplitude encoding}?
+    \item Which method is more spatially efficient for this dataset?
+\end{enumerate}
+
+\subsection*{Question 5 -- Bloch sphere visualization [6 points]}
+
+Consider a single qubit initially in state $\ket{0}$. We encode a feature $x$ using $\mathtt{RY}(x)$ rotation.
+\begin{enumerate}
+    \item For $x = 0$, where does the state land on the Bloch sphere?
+    \item For $x = \pi$, where does the state land?
+    \item For $x = \pi/2$, write the resulting state vector and identify its position.
+\end{enumerate}
+
+\subsection*{Question 6 -- Amplitude encoding calculation [8 points]}
+
+Consider the classical feature vector $\mathbf{x} = [1, 2, 2, 4]$.
+\begin{enumerate}
+    \item How many qubits are required for amplitude encoding?
+    \item Calculate the normalization factor $N = \|\mathbf{x}\|$.
+    \item Write the normalized state $\ket{\psi}$ as a linear combination of computational basis states.
+    \item What is the probability of measuring the state $\ket{11}$?
+\end{enumerate}
+
+%-------------------------------------------------------
+\section*{Section 3: VQE and Hamiltonians [10 points]}
+%-------------------------------------------------------
+
+\begin{backgroundbox}
+VQE finds the ground state energy by minimizing $E(\theta) = \bra{\psi(\theta)} \mathtt{H} \ket{\psi(\theta)}$. The Hamiltonian is typically expressed as a sum of Pauli operators: $\mathtt{H} = \sum_i c_i P_i$.
+\end{backgroundbox}
+
+\subsection*{Question 7 -- Hamiltonian construction [5 points]}
+
+Consider the 2-qubit Hamiltonian:
+$$ \mathtt{H} = -1.2 \cdot \mathtt{I} + 0.5 \cdot \mathtt{Z}_0 - 0.5 \cdot \mathtt{Z}_1 + 0.3 \cdot (\mathtt{X}_0 \otimes \mathtt{X}_1) $$
+
+Write the PennyLane code to define this Hamiltonian using operator arithmetic.
+
+\subsection*{Question 8 -- Expectation value calculation [5 points]}
+
+For the Hamiltonian in Question 7, calculate $\bra{00} \mathtt{H} \ket{00}$ by hand. Show your steps.
+
+\textbf{Hint:} Recall that $\mathtt{Z}\ket{0} = \ket{0}$, $\mathtt{Z}\ket{1} = -\ket{1}$, and $\mathtt{X}\ket{0} = \ket{1}$.
+
+%-------------------------------------------------------
+\section*{Section 4: QNNs and Ansatz Design [10 points]}
+%-------------------------------------------------------
+
+\begin{backgroundbox}
+A \textbf{Quantum Neural Network (QNN)} uses a parameterized quantum circuit (ansatz) where input data is encoded and parameters are trained like weights in classical neural networks. The choice of ansatz affects both expressivity and trainability.
+\end{backgroundbox}
+
+\subsection*{Question 9 -- Ansatz parameter counting [5 points]}
+
+Consider a 3-qubit circuit with 1 layer of \texttt{StronglyEntanglingLayers}. Each qubit has a \texttt{Rot} gate (3 parameters: $\phi, \theta, \omega$) followed by CNOT entangling gates.
+\begin{enumerate}
+    \item How many trainable parameters are in this 1-layer circuit?
+    \item If we increase to 4 layers, how many total parameters?
+\end{enumerate}
+
+\subsection*{Question 10 -- Circuit debugging [5 points]}
+
+The following PennyLane code contains \textbf{three errors} (syntax, API usage, or logic). Identify and correct them:
+
+\begin{lstlisting}
+import pennylane as qml
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def qnn(x, weights):
+    # Encoding
+    qml.AngleEmbedding(x, wires=[0, 1, 2])
+    
+    # Variational layer
+    qml.CNOT(wires=[0, 1])
+    qml.RY(weights[0], wires=0)
+    qml.RY(weights[1], wires=1)
+    
+    return qml.expval(qml.PauliZ(0))
+\end{lstlisting}
+
+%-------------------------------------------------------
+\section*{Section 5: Quantum Kernels and Gradients [5 points]}
+%-------------------------------------------------------
+
+\begin{backgroundbox}
+\textbf{Quantum kernels} measure similarity between data points in Hilbert space: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$. They can be used with classical SVMs for hybrid quantum-classical learning.
+\end{backgroundbox}
+
+\subsection*{Question 11 -- Kernel properties [5 points]}
+
+\begin{enumerate}
+    \item What property must a valid kernel matrix $K$ satisfy? (Name the mathematical property)
+    \item Why might a quantum kernel with entangled feature maps outperform a classical RBF kernel for certain datasets?
+\end{enumerate}
+
+\vfill
+\hrule
+
+\begin{center}
+    \large \textbf{Bonus Question [Extra 5 points]}
+\end{center}
+
+\begin{tipbox}
+This optional question tests deeper understanding of Week 2 concepts.
+\end{tipbox}
+
+\subsection*{Question 12 -- Barren plateaus analysis}
+
+Explain why \textbf{Hamiltonian Variational Ansatz (HVA)} is less susceptible to barren plateaus compared to \textbf{Hardware-Efficient Ansatz (HEA)} for condensed matter problems. Mention at least two reasons.
+
+\vspace{1cm}
+\hrule
+\begin{center}
+    \small \textit{End of Quiz. Good luck!}
+\end{center}
+
+\end{document}
