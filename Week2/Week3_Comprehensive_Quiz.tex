@@ -101,9 +101,9 @@ The \textbf{Variational Quantum Eigensolver (VQE)} is a hybrid algorithm for fin
 \subsection*{Question 3 -- Quantum gradients [12 points]}
 
 Consider a single-qubit variational circuit with cost function:
-$$ C(\theta) = \bra{0} R_y(\theta)^\dagger \mathtt{Z} R_y(\theta) \ket{0}, qquadR_y(\theta) = e^{-i\theta Y/2}.$$ 
+$$ C(\theta) = \bra{0} \mathtt{R}_y(\theta)^\dagger \mathtt{Z R}_y(\theta) \ket{0}, \qquad\mathtt{R}_y(\theta) = e^{-i\theta Y/2}.$$ 
 \begin{enumerate}
-    \item State the \textbf{parameter-shift rule} for computing gradients of quantum circuits with gates of the form $e^{-i\theta P/2}$ where $P$ is a Pauli operator.
+    \item State the \textbf{parameter-shift rule} for computing gradients of quantum circuits with gates of the form $e^{-i\theta\mathtt{P}/2}$ where $\mathtt{P}$ is a Pauli operator.
     \item Calculate $C(\theta)$ explicitly by evaluating the expectation value. Show all steps.
     \item Compute $\pdv{C}{\theta}$ by taking the analytical derivative of your result from the previous Question.
     \item Verify the parameter-shift rule by computing $C(\theta + \pi/2)$ and $C(\theta - \pi/2)$, then show that $\pdv{C}{\theta} = \frac{1}{2}\left[C(\theta + \pi/2) - C(\theta - \pi/2)\right]$.
@@ -196,7 +196,7 @@ def qnn(x, weights):
 \end{lstlisting}
 
 %-------------------------------------------------------
-\section*{Section 5: Quantum kernels and gradients [15 points]}
+\section*{Section 5: Quantum kernels and gradients [18 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
@@ -210,7 +210,7 @@ Quantum kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\p
     \item Why might a quantum kernel with entangled feature maps outperform a classical RBF kernel for certain datasets?
 \end{enumerate}
 
-\subsection*{Question 11 -- Gram matrix calculation [10 points]}
+\subsection*{Question 11 -- Gram matrix calculation [8 points]}
 
 Consider three data points encoded into quantum states:
 \begin{align*}
