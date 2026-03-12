@@ -196,7 +196,7 @@ def qnn(x, weights):
 \end{lstlisting}
 
 %-------------------------------------------------------
-\section*{Section 5: Quantum kernels and gradients [18 points]}
+\section*{Section 5: Quantum kernels and gradients [15 points]}
 %-------------------------------------------------------
 
 \begin{backgroundbox}
@@ -210,13 +210,13 @@ Quantum kernel: $K(\mathbf{x}_i, \mathbf{x}_j) = |\braket{\phi(\mathbf{x}_i)}{\p
     \item Why might a quantum kernel with entangled feature maps outperform a classical RBF kernel for certain datasets?
 \end{enumerate}
 
-\subsection*{Question 11 -- Gram matrix calculation [8 points]}
+\subsection*{Question 11 -- Gram matrix calculation [10 points]}
 
 Consider three data points encoded into quantum states:
 \begin{align*}
-    \ket{\phi(\mathbf{x}_1)} &= \ket{0} \\
-    \ket{\phi(\mathbf{x}_2)} &= \frac{1}{\sqrt{2}}(\ket{0} + \ket{1}) \\
-    \ket{\phi(\mathbf{x}_3)} &= \ket{1}
+    &\ket{\phi(\mathbf{x}_1)} = \ket{0},
+    &&\ket{\phi(\mathbf{x}_2)} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1}), 
+    &\ket{\phi(\mathbf{x}_3)} = \ket{1}.
 \end{align*}
 
 \begin{enumerate}
@@ -224,11 +224,6 @@ Consider three data points encoded into quantum states:
     \item Construct the $3 \times 3$ Gram matrix $K$.
     \item Is $K$ positive semi-definite? Justify your answer.
 \end{enumerate}
-
-\vfill
-\subsection*{Question 12 -- Barren plateaus analysis [5 points]}
-
-Explain why \textbf{Hamiltonian Variational Ansatz (HVA)} is less susceptible to barren plateaus compared to \textbf{Hardware-Efficient Ansatz (HEA)} for condensed matter problems. Mention at least two reasons.
 
 \hrule
 \begin{center}
