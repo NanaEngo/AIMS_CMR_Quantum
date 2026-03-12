@@ -1,4 +1,4 @@
-\documentclass[12pt]{article}
+\documentclass[a4paper,12pt]{article}
 \usepackage[utf8]{inputenc}
 \usepackage[margin=2cm]{geometry}
 \usepackage{amsmath, amsfonts, amssymb, physics, enumitem}
@@ -28,7 +28,13 @@
 \large Week 3 Comprehensive Quiz - VQE, Encoding, QNNs, Gradients \& Kernels\\[0.2em]
 \normalsize Time: 45--60 minutes \qquad Total marks: 60}
 
-\author{}
+\author{
+S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm})\\
+Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
+Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org})\\
+\\
+\textbf{Student name:} \rule{8cm}{0.4pt} 
+}
 \date{}
 
 \begin{document}
@@ -36,20 +42,16 @@
 \maketitle
 
 \noindent
-\textbf{Instructors \& Tutors:}
-\begin{enumerate}[label=\arabic*., nosep]
-    \item S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm}) \\
-          \textit{Department of Physics, Faculty of Science, University of Yaoundé I}
-    \item Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
-          \textit{Tutor | AIMS-Cameroon}
-    \item Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org}) \\
-          \textit{Tutor | AIMS-Cameroon}
-\end{enumerate}
+%\textbf{Instructors \& Tutors:}
+%\begin{enumerate}[label=\arabic*., nosep]
+%    \item S. G. Nana Engo (\href{mailto:serge.nana-engo@facsciences-uy1.cm}{serge.nana-engo@facsciences-uy1.cm}) \\
+%          \textit{Department of Physics, Faculty of Science, University of Yaoundé I}
+%    \item Abraham Ponra (\href{mailto:abraham.ponra@aims-cameroon.org}{abraham.ponra@aims-cameroon.org}) \\
+%          \textit{Tutor | AIMS-Cameroon}
+%    \item Anicet Kammogne Djoum Nana (\href{mailto:anicet.kammogne@aims-cameroon.org}{anicet.kammogne@aims-cameroon.org}) \\
+%          \textit{Tutor | AIMS-Cameroon}
+%\end{enumerate}
 
-\vspace{0.5cm}
-
-\noindent
-\textbf{Student name:} \rule{8cm}{0.4pt} 
 
 \begin{quizbox}
 This comprehensive quiz covers all Week 3 topics: VQE, data encoding strategies, Quantum Neural Networks (QNNs), quantum gradients, and quantum kernels. Answer all questions clearly. Show your work for calculation questions.
@@ -58,31 +60,44 @@ This comprehensive quiz covers all Week 3 topics: VQE, data encoding strategies,
 \hrule\vspace{1em}
 
 %-------------------------------------------------------
-\section*{Section 1: Conceptual foundations [15 points]}
+\section*{Section 1: Conceptual foundations [6 points]}
 %-------------------------------------------------------
 
-\textbf{Convention.} The representation in quantum circuits used in this quiz follows:
-\begin{align}
-& \ket{j_{n-1}\ldots j_1j_0} & & \text{for an $n$-qubit system},\\
-&Q_{n-1}\otimes\cdots\otimes Q_1\otimes Q_0 & & \text{for a tensor product}.
-\end{align}
-Notice that qubit index 0 is at the right-most position (Little-Endian).
+\textbf{Convention.} The representation in quantum circuits used in this quiz follows (Little-Endian):
 
-\subsection*{Question 2 -- Encoding strategies [5 points]}
+\subsection*{Question 1 -- Encoding strategies [4 points]}
 
 Match each encoding strategy to its primary use case by writing the correct letter (A--D) in the table:
 
 \begin{center}
 \renewcommand{\arraystretch}{1.5}
-\begin{tabular}{|p{4cm}|p{8cm}|}
+\begin{tabular}{|p{14cm}|l|}
 	\hline
-	\textbf{Encoding Strategy}                                                              & \textbf{Use case} \\ \hline
-	1. \textbf{Angle encoding}: Uses rotation gates $R_x(\phi), R_y(\theta), R_z(\omega)$   & \textbf{A.} Best for high-dimensional data (e.g., images) when qubit count is limited.  \\ \hline
-	2. \textbf{Amplitude encoding}: Encodes data in quantum amplitudes $\sum_i x_i \ket{i}$ & \textbf{B.} Maps binary data directly to computational basis states.                    \\ \hline
-	3. \textbf{Basis encoding}: Maps binary strings to computational basis states           & \textbf{C.} Introduces entanglement between features for kernel methods.                \\ \hline
-	4. \textbf{IQP embedding}: Uses Ising-type interactions for entanglement                & \textbf{D.} Uses rotation gates for shallow circuits on NISQ devices.                   \\ \hline
+	\textbf{Encoding strategy}                                                              & \textbf{Use case (A-D)} \\ \hline
+	1. \textbf{Angle encoding}: Uses rotation gates $R_x(\phi), R_y(\theta), R_z(\omega)$   &                         \\ \hline
+	2. \textbf{Amplitude encoding}: Encodes data in quantum amplitudes $\sum_i x_i \ket{i}$ &                         \\ \hline
+	3. \textbf{Basis encoding}: Maps binary strings to computational basis states           &                         \\ \hline
+	4. \textbf{IQP embedding}: Uses Ising-type interactions for entanglement                &                         \\ \hline
 \end{tabular}
 \end{center}
+
+\textbf{Use case.}
+\begin{itemize}
+\item[\textbf{A.}] Best for high-dimensional data (e.g., images) when qubit count is limited.
+\item[\textbf{B.}] Maps binary data directly to computational basis states.
+\item[\textbf{C.}] Introduces entanglement between features for kernel methods.
+\item[\textbf{D.}] Uses rotation gates for shallow circuits on NISQ devices.]
+\end{itemize}
+
+\subsection*{Question 2 -- VQE fundamentals [2 points]}
+
+The \textbf{Variational Quantum Eigensolver (VQE)} is a hybrid algorithm for finding ground state energies. Which statement is \textbf{FALSE}?
+\begin{enumerate}
+    \item[A.] VQE uses a classical optimizer to update quantum circuit parameters.
+    \item[B.] The quantum computer measures the expectation value $\expval{\mathtt{H}}$.
+    \item[C.] VQE requires fault-tolerant quantum computers to work.
+    \item[D.] The ansatz must be expressive enough to represent the ground state.
+\end{enumerate}
 
 \hrule\vspace{1em}
 
