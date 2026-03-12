@@ -1,0 +1,424 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb, physics, graphicx, caption, float, xcolor, tcolorbox, hyperref, listings}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage[compat=0.8]{yquant}
+\tcbuselibrary{breakable,skins,theorems}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% Hyperref configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    filecolor=magenta,
+    urlcolor=cyan!60!black,
+    citecolor=blue!60!black
+}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=true,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    prebreak=\textbackslash,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookrightarrow\space}}
+}
+\lstset{style=mystyle}
+
+% --- Custom Commands ---
+\newcommand{\mat}[1]{\mathtt{#1}}
+
+% Colored boxes for tips and hints
+\newtcolorbox{tipbox}[1][]{colback=blue!5, colframe=blue!60, title=\textbf{Tip}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{hintbox}[1][]{colback=black!5, colframe=black!60, title=\textbf{Hint}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{warningbox}[1][]{colback=red!5, colframe=red!60, title=\textbf{Caution}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{learningobj}[1][]{colback=brown!5, colframe=brown!60, title=\textbf{Learning objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick mode}, fonttitle=\bfseries, enhanced, breakable, #1}
+
+\title{\textbf{Practical Project\\ QML for Condensed Matter Physics}}
+\author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
+\\
+    AIMS Quantum Machine Learning - Week 3}
+
+\date{March 2026}
+
+\begin{document}
+\yquantset{operator/separation=4mm}
+\maketitle
+
+\begin{abstract}
+This research-oriented project investigates critical challenges in variational quantum algorithms, specifically focusing on gradient descent dynamics and quantum kernel methods. Students will analyze the 'barren plateau' phenomenon in VQE for lattice Hamiltonians and implement quantum kernels for molecular property prediction. These tasks mirror modern research workflows in quantum-enhanced machine learning and materials science.
+\end{abstract}
+
+\begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
+
+Quantum computers offer unique advantages for studying many-body quantum systems:
+{\footnotesize 
+\begin{itemize}
+    \item \textbf{Natural representation.} Quantum states directly encode wavefunctions without exponential classical memory;
+    \item \textbf{Phase transitions.} QML can detect topological order where classical order parameters fail;
+    \item \textbf{Materials discovery.} Quantum kernels capture correlations that classical ML misses;
+    \item \textbf{Ground states.} VQE and QPE provide pathways to chemical precision for molecular design.
+\end{itemize}
+}
+\end{contextbox}
+
+\begin{contextbox}[title=\textbf{Guiding questions for oral defense}]
+To prepare for your group presentation, ensure every member can discuss the following:
+{\footnotesize 
+\begin{itemize}
+    \item \textbf{Barren plateaus.} Why do random quantum circuits (like HEA) suffer from vanishing gradients? How does the problem scale with the number of qubits?
+    \item \textbf{\textit{Ansatz }design.} How does the Hamiltonian Variational Ansatz (HVA) mitigate barren plateaus compared to the Hardware-Efficient Ansatz (HEA)? Think about the "physically relevant subspace" of the Hilbert space.
+    \item \textbf{Data encoding.} In the QSVR bandgap prediction task, what is the advantage of using an IQP embedding containing entangling gates compared to simple, unentangled angle encoding? 
+    \item \textbf{Kernel methods.} Fundamentally, what does the quantum kernel matrix $K(x^{(i)}, x^{(j)})$ compute physically in the context of our synthetic materials dataset?
+\end{itemize}
+}
+\end{contextbox}
+
+\textbf{Convention reminder.} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
+
+% ==========================================
+\section{Quantum Gradients - VQE for lattice Hamiltonians}
+\label{sec:gradients_ansatz}
+\textit{Based on barren plateaus, parameter-shift, and ansatz design.}
+
+\begin{contextbox}[title=\textbf{Physical background}]
+
+When preparing the ground state of a condensed matter system like a Heisenberg spin chain, your choice of \textit{ansatz} strictly dictates whether the classical optimizer encounters a barren plateau (vanishing gradients).
+
+The \textbf{Heisenberg XXX model} describes interacting spins on a lattice with isotropic coupling:
+\begin{equation}
+    \mat{H} = \sum_{i=0}^{N-1} \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right),
+    \label{eq:heisenberg_hamiltonian}
+\end{equation}
+where indices are modulo $N$ for periodic boundary conditions. In the matrix representation (Little-Endian), a term like $\mat{Z}_1 \mat{Z}_0$ acts as $\mat{I}^{\otimes N-2} \otimes \mat{Z}_1 \otimes \mat{Z}_0$.
+
+This model is fundamental for understanding
+\begin{itemize}
+    \item \textbf{Magnetic materials:} Transition metal oxides, cuprate superconductors;
+    \item \textbf{Quantum magnetism:} Spin liquids, spin chains, ladders;
+    \item \textbf{Benchmark systems:} Testing ground for quantum algorithms.
+\end{itemize}
+
+\textbf{Why \textit{ansatz} choice matters?} Hardware-Efficient Ansatzes (HEA) are shallow but prone to barren plateaus. Hamiltonian Variational Ansatzes (HVA) incorporate physical knowledge and train more reliably.
+\end{contextbox}
+
+\begin{learningobj}
+{\footnotesize 
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement and compare HEA and HVA architectures;
+    \item Compute gradient variance over multiple random initializations;
+    \item Analyze barren plateau scaling with circuit depth;
+    \item Understand the physical intuition behind HVA's advantages.
+\end{itemize}
+}
+\end{learningobj}
+
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 1: HEA vs.  HVA},colback=green!5,colframe=green!60!black,label=ex:hea_hva]
+\textbf{The system:} A 4-site periodic Heisenberg XXX model:
+\begin{equation}
+    \mat{H} = \sum_{i=3}^0 \left( \mat{X}_{i+1} \otimes \mat{X}_i + \mat{Y}_{i+1} \otimes \mat{Y}_i + \mat{Z}_{i+1} \otimes \mat{Z}_i \right).
+\end{equation}
+
+\textbf{Task:}
+\begin{enumerate}
+    \item Implement a deep \textbf{Hardware-Efficient \textit{Ansatz} (HEA)} using the built-in \texttt{qml.StronglyEntanglingLayers}.
+    \item Implement a \textbf{Hamiltonian Variational \textit{Ansatz} (HVA)} with single-qubit rotations and alternating time-evolutions of the Hamiltonian's $X, Y, Z$ coupling terms over $L$ layers.
+    \item Use \texttt{qml.grad} to compute the variance of the gradient $\text{Var}[\pdv{}{\theta} \ev{\mat{H}}]$ over 100 random initial parameter seeds for both ansatzes at depths $L \in \{2, 4, 6, 8\}$.
+    \item Plot the gradient variance vs. circuit depth for both ansatzes and compare the scaling. Fit to $\text{Var} \sim a \cdot 2^{-bL}$ and extract the decay rate $b$.
+\end{enumerate}
+
+\begin{warningbox}
+{\footnotesize \textbf{Barren plateaus in practice.}
+
+For random quantum circuits with $n > 20$ qubits, gradients vanish exponentially as:
+\begin{equation}
+    \text{Var}\left[\pdv{\theta} C\right] \sim \mathcal{O}\left(\frac{1}{2^n}\right).
+\end{equation}
+
+This is the \textbf{quantum analogue of the vanishing gradient problem} in classical deep learning, but exponentially worse. Without mitigation strategies (like HVA), training large QNNs is fundamentally impossible.
+}
+\end{warningbox}
+
+\textbf{Circuit Diagram (HVA layer).}
+The HVA layer incorporates physical alternating time-evolutions for the $\mat{X}, \mat{Y}, \text{ and } \mat{Z}$ coupling terms over the 4 qubits:
+\begin{center}
+\resizebox{0.8\textwidth}{!}{
+    \begin{tikzpicture}
+\begin{yquant}
+qubit {$q_0$} q[4];
+
+box {$R_y(\theta_0)$} q[0];
+box {$R_y(\theta_1)$} q[1];
+box {$R_y(\theta_2)$} q[2];
+box {$R_y(\theta_3)$} q[3];
+
+box {$XX(\gamma)$} (q[0], q[1]);
+box {$XX(\gamma)$} (q[2], q[3]);
+align -;
+box {$XX(\gamma)$} (q[1], q[2]);
+box {$XX(\gamma)$} (q[0], q[3]);
+
+box {$YY(\beta)$} (q[0], q[1]);
+box {$YY(\beta)$} (q[2], q[3]);
+align -;
+box {$YY(\beta)$} (q[1], q[2]);
+box {$YY(\beta)$} (q[0], q[3]);
+
+box {$ZZ(\alpha)$} (q[0], q[1]);
+box {$ZZ(\alpha)$} (q[2], q[3]);
+align -;
+box {$ZZ(\alpha)$} (q[1], q[2]);
+box {$ZZ(\alpha)$} (q[0], q[3]);
+\end{yquant}
+\end{tikzpicture}
+}
+\end{center}
+
+\textbf{Code stub (HVA generator).}
+\begin{lstlisting}[language=Python]
+def hva_layer(gamma, beta, alpha, single_qubit_angles):
+    """HVA layer with single-qubit rotations and coupling terms.
+    
+    Args:
+        gamma, beta, alpha: Coupling strengths for XX, YY, ZZ interactions
+        single_qubit_angles: Array of shape (4,) for single-qubit RY rotations
+    """
+    # Single-qubit rotations (necessary for full expressivity)
+    for i in range(4):
+        qml.RY(single_qubit_angles[i], wires=i)
+    
+    # XX couplings representing X_{i+1} X_i
+    for i in range(4):
+        qml.IsingXX(gamma, wires=[(i+1) % 4, i])
+    # YY couplings representing Y_{i+1} Y_i
+    for i in range(4):
+        qml.IsingYY(beta, wires=[(i+1) % 4, i])
+    # ZZ couplings representing Z_{i+1} Z_i
+    for i in range(4):
+        qml.IsingZZ(alpha, wires=[(i+1) % 4, i])
+
+def hva_ansatz(weights, wires):
+    """Complete HVA ansatz.
+    
+    Args:
+        weights: Array of shape (layers, 7) - 3 coupling + 4 single-qubit per layer
+        wires: List of qubit wires
+    """
+    for layer_weights in weights:
+        hva_layer(layer_weights[0], layer_weights[1], layer_weights[2], 
+                  layer_weights[3:7])
+
+# Heisenberg Hamiltonian
+def heisenberg_hamiltonian(wires):
+    """Build periodic Heisenberg XXX Hamiltonian."""
+    H = 0
+    for i in range(len(wires)):
+        H += qml.PauliX((i+1) % len(wires)) @ qml.PauliX(i)
+        H += qml.PauliY((i+1) % len(wires)) @ qml.PauliY(i)
+        H += qml.PauliZ((i+1) % len(wires)) @ qml.PauliZ(i)
+    return H
+\end{lstlisting}
+
+\begin{hintbox}
+\textbf{Gradient variance calculation.}
+
+Compute the average variance of the gradient components $\frac{1}{M} \sum_{i=1}^M \text{Var}[\partial_{\theta_i} \langle \mat{H}\rangle]$ over $N_\text{seeds}$ random initializations. For each seed, sample random parameters, compute the gradient vector via \texttt{qml.grad}, and store the flattened results to compute the variance across initializations for each parameter.
+
+\begin{lstlisting}[language=Python]
+    gradient_val = []
+    for seed in range(n_samples):
+        np.random.seed(seed_base + seed)
+        params = qml.numpy.array(
+            np.random.uniform(-np.pi, np.pi, weight_shape),
+            requires_grad=True
+        )
+        grad = qml.grad(circuit)(params)
+        gradient_val.append(np.ravel(grad))
+    
+    gradient_val = np.array(gradient_val)  # Shape: (n_samples, n_params)
+    variance = np.mean(np.var(gradient_val, axis=0))
+    mean_val = np.mean(gradient_val)
+\end{lstlisting}
+\end{hintbox}
+
+\textbf{Reflection question.} In condensed matter applications, why does the HVA fundamentally avoid barren plateaus better than the HEA, despite both exploring the many-body Hilbert space to find the ground state? In your answer, discuss:
+\begin{itemize}
+    \item The concept of the \textit{tangent space} of the variational manifold
+    \item How HVA restricts exploration to a \textit{physically relevant subspace}
+    \item The relationship between circuit depth and the ability to prepare the target state
+\end{itemize}
+
+\begin{tipbox}
+{\footnotesize \textbf{Physical intuition.} HVA respects the structure of the target Hamiltonian. It explores only the relevant subspace of Hilbert space, rather than the full exponentially large space. This is analogous to using a physically-motivated basis in classical computational chemistry (e.g., molecular orbitals vs. plane waves).
+}
+\textbf{Verification criteria.}
+{\footnotesize 
+\begin{itemize}
+    \item HVA gradient variance should decay slower than HEA (smaller $b$ in the fit)
+    \item At depth $L=8$, HVA variance should be at least 10$\times$ larger than HEA
+    \item The fitted decay rate $b_{\text{HVA}}$ should be significantly smaller than $b_{\text{HEA}}$
+\end{itemize}
+}
+\end{tipbox}
+\end{tcolorbox}
+
+% ==========================================
+\section{Quantum Kernels - Predicting material bandgaps}
+\label{sec:kernels_bandgap}
+\textit{Based on Quantum Support Vector Regression (QSVR) and material datasets.}
+
+\begin{contextbox}[title=\textbf{Physical background}]
+
+The \textbf{bandgap} of a material is the energy difference between the valence band and conduction band. It determines whether a material is a
+\begin{itemize}
+    \item \textbf{Conductor:} No bandgap (metals like Cu, Ag, Au).
+    \item \textbf{Semiconductor:} Small bandgap (Si: 1.1 eV, GaAs: 1.4 eV).
+    \item \textbf{Insulator:} Large bandgap (SiO$_2$: 9 eV, diamond: 5.5 eV).
+\end{itemize}
+
+Accurate bandgap prediction is essential for:
+\begin{itemize}
+    \item \textbf{Solar cells.} Optimizing light absorption efficiency.
+    \item \textbf{Transistors.} Controlling electron flow in microelectronics.
+    \item \textbf{LEDs.} Engineering emission wavelengths for displays.
+    \item \textbf{Catalysts.} Designing efficient chemical reactions.
+\end{itemize}
+
+\textbf{Why Quantum Kernels?} Classical ML struggles with small datasets and complex feature correlations. Quantum kernels map materials into high-dimensional Hilbert space where patterns become linearly separable, even with limited data.
+
+\begin{warningbox}
+\textbf{Dataset note.} For pedagogical purposes, we use 2 representative descriptors (electronegativity mismatch and bond distance). Real materials databases include crystal structure, oxidation states, coordination numbers, and electronic band structure features. The full Materials Project database contains over 150,000 materials.
+\end{warningbox}
+\end{contextbox}
+
+\begin{learningobj}
+{\footnotesize Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement quantum kernel methods for regression tasks.
+    \item Construct Gram matrices efficiently with caching.
+    \item Compare quantum kernels with classical RBF baselines.
+    \item Understand the role of entanglement in feature maps.
+\end{itemize}
+}
+\end{learningobj}
+
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: QSVR for bandgap prediction.},colback=purple!5,colframe=purple!60!black,label=ex:qsvr_bandgap]
+\textbf{Dataset setup.} We use a synthetic dataset inspired by the \textbf{Materials Project} database. We generate $N = 300$ transition metal oxide samples with two normalized scalar descriptors per material: $x_1$ (average electronegativity mismatch, range $[0, 1]$) and $x_2$ (mean nearest-neighbor distance, range $[0, 1]$). The continuous target $y$ is the physical bandgap in eV (range $[0, 5]$ eV for this dataset).
+
+\begin{tipbox}
+{\footnotesize 
+\textbf{Data generation.} The dataset is generated using a physically-motivated function:
+\begin{equation}
+    E_g(x_1, x_2) = 2.5 + 1.5 x_1 - 0.8 x_2 + 0.5 x_1 x_2 + \epsilon,
+\end{equation}
+where $\epsilon \sim \mathcal{N}(0, 0.1)$ represents measurement noise. This captures the trend that larger electronegativity differences and shorter bond distances correlate with larger bandgaps.
+}
+\end{tipbox}
+
+\textbf{Task.} Implement a continuous prediction model. Since optimizing deep regression QNNs can be noisy and unstable, you will construct a \textbf{Quantum Kernel} and train a classical solver (\texttt{sklearn.svm.SVR}).
+
+\textbf{PennyLane requirements.}
+\begin{enumerate}
+    \item Encode the 2D feature vectors $(x_1, x_2)$ using an \textbf{IQP embedding} (Instantaneous Quantum Polynomial), which natively introduces entanglement between the classical features.
+    \item Construct a matrix function that calculates the pairwise squared fidelity $K(x^{(i)}, x^{(j)}) = |\braket{\Phi(x^{(i)})}{\Phi(x^{(j)})}|^2$ using \texttt{functools.lru\_cache} for efficiency.
+    \item Output the $(300 \times 300)$ full Gram matrix and inject it into \texttt{SVR(kernel='precomputed')} to predict the bandgaps.
+    \item Evaluate performance using Mean Absolute Error (MAE) and compare with a classical RBF kernel baseline. Target: MAE $< 0.5$ eV.
+\end{enumerate}
+
+\textbf{Code stub.}
+\begin{lstlisting}[language=Python]
+from functools import lru_cache
+
+dev = qml.device("default.qubit", wires=2)
+
+@qml.qnode(dev)
+def kernel_circuit(x_a, x_b):
+    """Compute overlap between two encoded states.
+    
+    Args:
+        x_a, x_b: Feature vectors of shape (2,)
+    
+    Returns:
+        Probability of |00> state (squared fidelity)
+    """
+    # Data encoding for point A
+    qml.IQPEmbedding(features=x_a, wires=range(2), n_repeats=2)
+    # Adjoint data encoding for point B to measure overlap
+    qml.adjoint(qml.IQPEmbedding)(features=x_b, wires=range(2), n_repeats=2)
+    # The probability of observing |00> is exactly the squared fidelity.
+    # In Little-Endian, this corresponds to the index 0 of the probability vector.
+    return qml.probs(wires=range(2))[0]
+
+@lru_cache(maxsize=None)
+def cached_kernel(x_a_tuple, x_b_tuple):
+    """Cached kernel evaluation to avoid redundant circuit runs."""
+    return kernel_circuit(np.array(x_a_tuple), np.array(x_b_tuple))
+
+def quantum_kernel(x_a, x_b):
+    """Quantum kernel function."""
+    return cached_kernel(tuple(x_a), tuple(x_b))
+\end{lstlisting}
+
+\begin{hintbox}
+\textbf{Efficient kernel matrix construction.} For $N$ data points, you need $N(N+1)/2$ unique kernel evaluations (the matrix is symmetric). Use:
+
+\begin{lstlisting}[language=Python]
+def build_kernel_matrix(X):
+    """Build N x N kernel matrix for data X."""
+    n = len(X)
+    K = np.zeros((n, n))
+    for i in range(n):
+        for j in range(i, n):
+            K[i, j] = quantum_kernel(X[i], X[j])
+            K[j, i] = K[i, j]  # Symmetry
+    return K
+\end{lstlisting}
+
+For large datasets, consider using \texttt{sklearn.metrics.pairwise.pairwise\_kernels} with \texttt{n\_jobs=-1} for parallelization.
+\end{hintbox}
+
+\textbf{Reflection question.} The IQP embedding maps the data into states parameterized by interacting $Z$ rotations and entangling gates. What physical advantage might this encoding have over simple unentangled Angle Encoding for capturing feature correlations in complex materials? In your answer, discuss:
+\begin{itemize}
+    \item The dimensionality of the feature space
+    \item How entanglement captures \textit{nonlinear} feature interactions
+    \item Why this matters for materials with complex electronic structure
+\end{itemize}
+
+\begin{tipbox}
+{\footnotesize \textbf{Quantum advantage.} Entangled feature maps can represent correlations that would require exponentially many classical features. For materials with complex electronic structure (e.g., strongly correlated oxides, high-$T_c$ superconductors), this could capture subtle structure-property relationships that classical kernels miss.}
+
+{\footnotesize 
+\textbf{Verification criteria.}
+\begin{itemize}
+    \item Quantum kernel MAE should be $< 0.5$ eV on test set
+    \item Quantum kernel should outperform or match classical RBF baseline
+    \item Kernel matrix should be positive semi-definite (all eigenvalues $\geq 0$)
+    \item Kernel should satisfy $K_{ii} \approx 1$ and $K_{ij} = K_{ji}$
+\end{itemize}
+}
+\end{tipbox}
+\end{tcolorbox}
+
+\end{document}

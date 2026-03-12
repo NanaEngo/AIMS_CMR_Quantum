@@ -6,7 +6,7 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
 
 ## 📂 Laboratory Notebooks
 
-### [Lab 31: Hybrid Quantum-Classical Computing with PyTorch](./Lab31_Hybrid_Quantum_Neural_Networks.ipynb)
+### [Lab 31: Hybrid Quantum-Classical Models with PyTorch](./Lab31_Hybrid_Quantum_Neural_Networks.ipynb)
 **"Bridging the Gap: The Best of Both Worlds"**
 -   **Topic**: Integrating PennyLane QNodes into PyTorch models.
 -   **Key Concepts**: 
@@ -22,7 +22,7 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
     -   **Variational Monte Carlo (VMC)**: Sampling the Hilbert space efficiently.
     -   **Ground State Search**: Finding the ground state energy of the Transverse Field Ising Model (TFIM).
 
-### [Lab 33: The Grand Challenge & Advanced QML](./Lab33_Capstone_And_Frontiers.ipynb)
+### [Lab 33: Capstone Project & Advanced QML](./Lab33_Capstone_And_Frontiers.ipynb)
 **"From Student to Researcher"**
 -   **Topic**: advanced architectures and the **Capstone Project**.
 -   **Key Concepts**: 
@@ -37,7 +37,7 @@ While Week 2 focused on *Quantum Machine Learning* (using quantum computers to l
 
 A dedicated exercise set covers the advanced topics of Week 3:
 - **Hybrid QNNs, NQS, & QCNNs**: Synthesize classical ML and quantum physics.
-  - [Exercises](./NQS_QCNN_Hybrid_Exercises.tex) | [Solutions](./NQS_QCNN_Hybrid_Solutions.tex)
+  - [Exercises](./NQS_QCNN_Hybrid_Exercises.pdf) | [Solutions](./NQS_QCNN_Hybrid_Solutions.pdf)
 
 ## 🛠️ Setup & Requirements
 

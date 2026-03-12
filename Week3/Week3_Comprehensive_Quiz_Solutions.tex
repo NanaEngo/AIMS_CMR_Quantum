@@ -1,0 +1,374 @@
+\documentclass[12pt]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath, amsfonts, amssymb, physics, enumitem}
+\usepackage{hyperref,listings,tcolorbox,xcolor,graphicx,caption}
+\tcbuselibrary{skins, breakable}
+
+% Style for PennyLane code snippets
+\lstset{
+  language=Python,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{blue}\bfseries,
+  commentstyle=\color{gray}\itshape,
+  stringstyle=\color{orange},
+  showstringspaces=false,
+  frame=single,
+  backgroundcolor=\color{gray!8},
+  breaklines=true,
+  numbers=left,
+  numberstyle=\tiny\color{gray},
+}
+
+\newtcolorbox{solutionbox}{colback=black!5, colframe=black!60, title=\textbf{Solution}, fonttitle=\bfseries, breakable}
+\newtcolorbox{explanationbox}{colback=blue!5, colframe=blue!60, title=\textbf{Explanation}, fonttitle=\bfseries, breakable}
+
+\title{\textbf{AIMS Quantum Machine Learning}\\[0.4em]
+\large Week 3 Comprehensive Quiz - Solutions\\[0.2em]
+\normalsize Time: 90 minutes \qquad Total marks: 82}
+
+\author{}
+\date{}
+
+\begin{document}
+
+\maketitle
+
+%-------------------------------------------------------
+\section*{Section 1: Conceptual foundations [6 points]}
+%-------------------------------------------------------
+
+\subsection*{Question 1 -- Encoding strategies [4 points]}
+
+\begin{solutionbox}
+\textbf{Answers:}
+\begin{itemize}
+    \item \textbf{1 -- D:} Angle encoding uses rotation gates for shallow circuits on NISQ devices.
+    \item \textbf{2 -- A:} Amplitude encoding is best for high-dimensional data when qubit count is limited.
+    \item \textbf{3 -- B:} Basis encoding maps binary strings to computational basis states.
+    \item \textbf{4 -- C:} IQP embedding introduces entanglement between features for kernel methods.
+\end{itemize}
+
+\textbf{Scoring:} 1 point per correct match.
+\end{solutionbox}
+
+\subsection*{Question 2 -- VQE fundamentals [2 points]}
+
+\begin{solutionbox}
+\textbf{Answer: C is FALSE.}
+
+VQE is specifically designed for \textbf{NISQ (Noisy Intermediate-Scale Quantum)} devices and does \textbf{not} require fault-tolerant quantum computers. This is one of its main advantages over algorithms like Quantum Phase Estimation (QPE).
+
+\textbf{Why the others are true:}
+\begin{itemize}
+    \item[A:] True -- Classical optimizers (Adam, GradientDescent) update parameters.
+    \item[B:] True -- Quantum computer measures $\expval{\mathtt{H}}$ on the variational state.
+    \item[D:] True -- The ansatz must be expressive enough to represent the ground state.
+\end{itemize}
+
+\textbf{Scoring:} 2 points for correct answer.
+\end{solutionbox}
+
+%-------------------------------------------------------
+\section*{Section 2: Calculations and scaling [26 points]}
+%-------------------------------------------------------
+
+\subsection*{Question 3 -- Quantum gradients [12 points]}
+
+\begin{solutionbox}
+\textbf{Given:} $C(\theta) = \bra{0} R_y(\theta)^\dagger \mathtt{Z} R_y(\theta) \ket{0}$ where $R_y(\theta) = \begin{pmatrix} \cos(\theta/2) & -\sin(\theta/2) \\ \sin(\theta/2) & \cos(\theta/2) \end{pmatrix}$.
+
+\begin{enumerate}
+    \item \textbf{Parameter-shift rule (3 points).} For a gate $U(\theta) = e^{-i\theta P/2}$ where $P$ is a Pauli operator:
+    \begin{equation}
+        \pdv{C}{\theta} = \frac{1}{2}\left[C(\theta + \pi/2) - C(\theta - \pi/2)\right]
+    \end{equation}
+
+    \item \textbf{Calculate $C(\theta)$ (4 points).}
+    \begin{align}
+        R_y(\theta)\ket{0} &= \cos(\theta/2)\ket{0} + \sin(\theta/2)\ket{1} \\
+        C(\theta) &= \bra{0} R_y(\theta)^\dagger \mathtt{Z} R_y(\theta) \ket{0} \\
+        &= \bra{\psi(\theta)} \mathtt{Z} \ket{\psi(\theta)} \quad \text{where } \ket{\psi(\theta)} = R_y(\theta)\ket{0} \\
+        &= |\cos(\theta/2)|^2 - |\sin(\theta/2)|^2 = \mathbf{\cos(\theta)}
+    \end{align}
+
+    \item \textbf{Analytical derivative (2 points).}
+    \begin{equation}
+        \pdv{C}{\theta} = \pdv{}{\theta}\cos(\theta) = \mathbf{-\sin(\theta)}
+    \end{equation}
+
+    \item \textbf{Verify parameter-shift rule (3 points).}
+    \begin{align}
+        C(\theta + \pi/2) &= \cos(\theta + \pi/2) = -\sin(\theta) \\
+        C(\theta - \pi/2) &= \cos(\theta - \pi/2) = \sin(\theta) \\
+        \frac{1}{2}\left[C(\theta + \pi/2) - C(\theta - \pi/2)\right] &= \frac{1}{2}\left[-\sin(\theta) - \sin(\theta)\right] 
+        = \frac{1}{2}(-2\sin(\theta)) = \mathbf{-\sin(\theta)} \quad \checkmark
+    \end{align}
+\end{enumerate}
+\textbf{Scoring:} 3 + 4 + 2 + 3 = 12 points total.
+\end{solutionbox}
+
+\subsection*{Question 4 -- Qubit requirements [6 points]}
+
+\begin{solutionbox}
+\textbf{Given:} $N = 256$ features.
+
+\begin{enumerate}
+    \item \textbf{Angle encoding (2 points)} Each feature requires 1 qubit.
+    \begin{equation}
+        \text{Qubits} = N = \mathbf{256 \text{ qubits}}
+    \end{equation}
+
+    \item \textbf{Amplitude encoding (3 points).} $N$ features are encoded in $\log_2(N)$ qubits.
+    \begin{equation}
+        \text{Qubits} = \log_2(256) = \mathbf{8 \text{ qubits}}
+    \end{equation}
+
+    \item \textbf{Spatial efficiency (2 points).} Amplitude encoding is more spatially efficient (8 qubits vs. 256 qubits).
+\end{enumerate}
+
+\textbf{Scoring:} 2 points per sub-question.
+\end{solutionbox}
+
+\subsection*{Question 5 -- Amplitude encoding calculation [8 points]}
+
+\begin{solutionbox}
+\textbf{Given:} $\mathbf{x} = [1, 2, 2, 4]$
+
+\begin{enumerate}
+    \item \textbf{Qubit count (2 points).}
+    \begin{equation}
+        N = 4 \text{ features} \implies \log_2(4) = \mathbf{2 \text{ qubits}}
+    \end{equation}
+
+    \item \textbf{Normalization factor (2 points).}
+    \begin{equation}
+        \|\mathbf{x}\| = \sqrt{1^2 + 2^2 + 2^2 + 4^2} = \sqrt{1 + 4 + 4 + 16} = \sqrt{25} = \mathbf{5}
+    \end{equation}
+
+    \item \textbf{Normalized state (2 points).}
+    \begin{align}
+        \ket{\psi} = \frac{1}{5}\ket{00} + \frac{2}{5}\ket{01} + \frac{2}{5}\ket{10} + \frac{4}{5}\ket{11} 
+    \end{align}
+
+    \item \textbf{Probability of $\ket{11}$ (2 points).}
+    \begin{equation}
+        P(\ket{11}) = |0.8|^2 = \mathbf{0.64} \text{ or } 64\%
+    \end{equation}
+\end{enumerate}
+
+\textbf{Scoring:} 2 points per sub-question.
+\end{solutionbox}
+
+%-------------------------------------------------------
+\section*{Section 3: VQE and Hamiltonians [22 points]}
+%-------------------------------------------------------
+
+\subsection*{Question 6 -- Hamiltonian and expectation value [10 points]}
+
+\begin{solutionbox}
+\textbf{Given:} $\mathtt{H} = -1.2 \cdot \mathtt{I} + 0.5 \cdot \mathtt{Z}_0 - 0.5 \cdot \mathtt{Z}_1 + 0.3 \cdot (\mathtt{X}_0 \otimes \mathtt{X}_1)$
+
+\begin{enumerate}
+    \item \textbf{PennyLane code (5 points).}
+    \begin{lstlisting}
+import pennylane as qml
+
+# Method 1: Operator arithmetic (recommended)
+H = (-1.2 * qml.Identity(0)
+     + 0.5 * qml.PauliZ(0)
+     - 0.5 * qml.PauliZ(1)
+     + 0.3 * qml.PauliX(0) @ qml.PauliX(1))
+
+# Method 2: Using qml.Hamiltonian
+coeffs = [-1.2, 0.5, -0.5, 0.3]
+obs = [qml.Identity(0),
+       qml.PauliZ(0),
+       qml.PauliZ(1),
+       qml.PauliX(0) @ qml.PauliX(1)]
+H = qml.Hamiltonian(coeffs, obs)
+    \end{lstlisting}
+
+    \item \textbf{Calculate $\ev{\mathtt{H}}{00}$ (5 points).}
+    \begin{align}
+        \bra{00} \mathtt{H} \ket{00} &= -1.2\bra{00}\mathtt{I}\ket{00} + 0.5\bra{00}\mathtt{Z}_0\ket{00} - 0.5\bra{00}\mathtt{Z}_1\ket{00} + 0.3\bra{00}(\mathtt{X}_0 \otimes \mathtt{X}_1)\ket{00}
+    \end{align}
+        \textbf{Term by term.}
+    \begin{itemize}
+        \item $\bra{00}\mathtt{I}\ket{00} = 1$
+        \item $\bra{00}\mathtt{Z}_0\ket{00} = \bra{0}\mathtt{Z}\ket{0} \cdot \bra{0}\mathtt{I}\ket{0} = 1 \cdot 1 = 1$
+        \item $\bra{00}\mathtt{Z}_1\ket{00} = \bra{0}\mathtt{I}\ket{0} \cdot \bra{0}\mathtt{Z}\ket{0} = 1 \cdot 1 = 1$
+        \item $\bra{00}(\mathtt{X}_0 \otimes \mathtt{X}_1)\ket{00} = \bra{0}\mathtt{X}\ket{0} \cdot \bra{0}\mathtt{X}\ket{0} = 0 \cdot 0 = 0$
+    \end{itemize}
+    
+    \textbf{Final result.}
+    \begin{align}
+        E = -1.2(1) + 0.5(1) - 0.5(1) + 0.3(0) 
+        = -1.2 + 0.5 - 0.5 + 0 
+        = \mathbf{-1.2 \text{ Hartree}}
+    \end{align}
+\end{enumerate}
+
+\textbf{Scoring:} 5 points for code, 5 points for calculation.
+\end{solutionbox}
+
+\subsection*{Question 7 -- UCCSD and Jordan-Wigner mapping [12 points]}
+
+\begin{solutionbox}
+\begin{enumerate}
+    \item \textbf{UCCSD ansatz (2 points).}
+    \begin{equation}
+        \ket{\psi(\theta)} = e^{\mathtt{T - T}^\dagger} \ket{\phi_0},
+    \end{equation}
+    where $\mathtt{T = T_1 + T_2}$ is the cluster operator, $\ket{\phi_0}$ is the Hartree-Fock reference state.
+
+    \item \textbf{Physical excitations (3 points)}
+    \begin{itemize}
+        \item $\mathtt{T}_1$ (singles): Creates \textbf{single excitations} -- promotes one electron from an occupied orbital to a virtual orbital.
+        \item $\mathtt{T}_2$ (doubles): Creates \textbf{double excitations} -- promotes two electrons from occupied orbitals to virtual orbitals.
+    \end{itemize}
+
+    \item \textbf{Jordan-Wigner transformation (5 points).}
+    \begin{align}
+        a_p^\dagger &= \frac{1}{2}(X_p - i Y_p) \otimes Z_{p-1} \otimes Z_{p-2} \otimes \cdots \otimes Z_0 = = \frac{1}{2}(X_p - i Y_p) \bigotimes_{k=0}^{p-1} Z_k,\\
+        a_q &= \frac{1}{2}(X_q + i Y_q) \otimes Z_{q-1} \otimes Z_{q-2} \otimes \cdots \otimes Z_ 0= \frac{1}{2}(X_q + i Y_q) \bigotimes_{k=0}^{q-1} Z_k.
+    \end{align}
+
+    \item \textbf{Qubit count (2 points).} For 4 spin-orbitals using Jordan-Wigner mapping: 4 qubits, 1 qubit per spin-orbital.
+\end{enumerate}
+
+\textbf{Scoring:} 2 + 3 + 5 + 2 = 12 points total.
+\end{solutionbox}
+
+%-------------------------------------------------------
+\section*{Section 4: QNNs and \textit{ansatz} design [10 points]}
+%-------------------------------------------------------
+
+\subsection*{Question 8 -- Ansatz parameter counting [4 points]}
+
+\begin{solutionbox}
+\textbf{Given:} 3 qubits, \texttt{StronglyEntanglingLayers} with \texttt{Rot} gates.
+
+\begin{enumerate}
+    \item \textbf{1 layer (2 points).}
+    \begin{equation}
+        \text{Parameters} = 3 \text{ qubits} \times 3 \text{ params per Rot} \times 1 \text{ layer} = \mathbf{9 \text{ parameters}}
+    \end{equation}
+
+    \item \textbf{4 layers (2 points)}
+    \begin{equation}
+        \text{Parameters} = 3 \text{ qubits} \times 3 \text{ params per Rot} \times 4 \text{ layers} = \mathbf{36 \text{ parameters}}
+    \end{equation}
+\end{enumerate}
+
+\textbf{Scoring:} 2 + 2 = 4 points.
+\end{solutionbox}
+
+\subsection*{Question 9 -- Circuit debugging [6 points]}
+
+\begin{solutionbox}
+\textbf{Three errors identified:}
+
+\begin{enumerate}
+    \item \textbf{Error 1 (Line 8) (2 points).} \texttt{AngleEmbedding} specifies 3 wires but device has only 2 qubits.
+    \begin{lstlisting}
+# WRONG:
+qml.AngleEmbedding(x, wires=[0, 1, 2])
+
+# CORRECT:
+qml.AngleEmbedding(x, wires=[0, 1])
+    \end{lstlisting}
+
+    \item \textbf{Error 2 (Line 11) (2 points).} CNOT gate applied but only connects 2 qubits when encoding uses 3 wires (mismatch). Also, better entanglement would use multiple CNOTs.
+    \begin{lstlisting}
+# Better entangling structure:
+qml.CNOT(wires=[0, 1])
+qml.CNOT(wires=[1, 0])  # For better connectivity
+    \end{lstlisting}
+
+    \item \textbf{Error 3 (Line 15) (2 point).} Only measuring qubit 0 wastes information from qubit 1.
+    \begin{lstlisting}
+# WRONG (wastes information):
+return qml.expval(qml.PauliZ(0))
+
+# CORRECT (use both qubits):
+return [qml.expval(qml.PauliZ(i)) for i in range(2)]
+    \end{lstlisting}
+\end{enumerate}
+
+\textbf{Scoring:} 2 + 2 + 2 = 6 points.
+\end{solutionbox}
+
+%-------------------------------------------------------
+\section*{Section 5: Quantum Kernels and Gradients [13 points]}
+%-------------------------------------------------------
+
+\subsection*{Question 10 -- Kernel properties [5 points]}
+
+\begin{solutionbox}
+\begin{enumerate}
+    \item \textbf{Mathematical property (2 points).} The kernel matrix $K$ must be \textbf{positive semi-definite} (PSD), also called a \textbf{Gram matrix}.
+    \begin{equation}
+        \forall \mathbf{v} \in \mathbb{R}^N: \mathbf{v}^T K \mathbf{v} \geq 0
+    \end{equation}
+    Equivalently, all eigenvalues of $K$ must be non-negative.
+
+    \item \textbf{Quantum advantage (3 points).} Entangled feature maps can capture \textbf{nonlinear correlations} between features that would require exponentially many classical features to represent. For datasets with complex structure (e.g., molecular properties, strongly correlated systems), quantum kernels may find patterns that classical RBF kernels miss.
+\end{enumerate}
+
+\textbf{Scoring:} 2 + 3 = 5 points.
+\end{solutionbox}
+
+\subsection*{Question 11 -- Gram matrix calculation [8 points]}
+
+\begin{solutionbox}
+\textbf{Given:}
+\begin{align*}
+    & \ket{\phi(\mathbf{x}_1)} = \ket{0} ,
+    && \ket{\phi(\mathbf{x}_2)} = \frac{1}{\sqrt{2}}(\ket{0} + \ket{1}) ,
+    & \ket{\phi(\mathbf{x}_3)} = \ket{1}.
+\end{align*}
+
+\begin{enumerate}
+    \item \textbf{Kernel values $K_{ij} = |\braket{\phi(\mathbf{x}_i)}{\phi(\mathbf{x}_j)}|^2$ (4 points).}
+    \begin{align*}
+        & K_{11} = |\braket{0}{0}|^2 = 1,
+        && K_{12} = |\braket{0}{+}|^2 = \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2},
+        & K_{13} = |\braket{0}{1}|^2 = 0 \\
+        &K_{21} = K_{12} = \frac{1}{2} ,
+        &&K_{22} = |\braket{+}{+}|^2 = 1 ,
+        &K_{23} = |\braket{+}{1}|^2 = \left|\frac{1}{\sqrt{2}}\right|^2 = \frac{1}{2} \\
+        &K_{31} = K_{13} = 0,
+        &&K_{32} = K_{23} = \frac{1}{2} ,
+        &K_{33} = |\braket{1}{1}|^2 = 1.
+    \end{align*}
+
+    \item \textbf{Gram matrix (2 points).}
+    \begin{equation}
+        K = \begin{pmatrix}
+            1 & 1/2 & 0 \\
+            1/2 & 1 & 1/2 \\
+            0 & 1/2 & 1
+        \end{pmatrix}
+    \end{equation}
+
+    \item \textbf{Positive semi-definite check (2 points).}
+    
+    Yes, $K$ is positive semi-definite. We can verify this by checking that all eigenvalues are non-negative, or by observing that $K$ is a Gram matrix constructed from valid quantum states, which guarantees PSD by construction.
+    
+    Alternatively, compute eigenvalues:
+    \begin{equation}
+        \det(K - \lambda I) = 0 \implies \lambda_1 = 1, \lambda_2 = 1, \lambda_3 = 0
+    \end{equation}
+    All eigenvalues are $\geq 0$, so $K$ is PSD.
+\end{enumerate}
+
+\textbf{Scoring:} 4 + 2 + 2 = 8 points total.
+\end{solutionbox}
+
+\hrule
+\begin{center}
+    \small \textit{End of solutions.}
+\end{center}
+
+\end{document}

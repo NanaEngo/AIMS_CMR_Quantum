@@ -11,6 +11,11 @@ This week consists of 5 intensive laboratory sessions:
 - **Key Concepts**: Basis Encoding, Angle Encoding, Amplitude Encoding.
 - **Goal**: Understand the "Input Problem" and how to prepare states for QML.
 
+### [Lab 21.2: VQE in Quantum Chemistry](./Lab212_VQE_Quantum_Chemistry.ipynb)
+- **Topic**: Variational Quantum Eigensolver (VQE) implementation.
+- **Key Concepts**: Hamiltonian construction, Ansatz design, Chemical accuracy.
+- **Goal**: Find the ground state energy of Lithium Hydride (LiH).
+
 ### [Lab 22: Quantum Neural Networks (QNN)](./Lab22_Quantum_Neural_Networks.ipynb)
 - **Topic**: Building and training Variational Quantum Circuits (VQC).
 - **Key Concepts**: Ansatz Design, Rotation Layers, Entangling Layers, Measurement.
@@ -21,21 +26,29 @@ This week consists of 5 intensive laboratory sessions:
 - **Key Concepts**: Parameter-Shift Rule, Barren Plateaus, Quantum Natural Gradient (QNG).
 - **Goal**: Learn how to train deep quantum circuits effectively and avoid vanishing gradients.
 
-### [Lab 24: Quantum Kernels for Molecules](./Lab24_Quantum_Kernels_for_Molecules.ipynb)
+### [Lab 24: Quantum Kernels for Molecules (Bandgap Prediction)](./Lab24_Quantum_Kernels_for_Molecules.ipynb)
 - **Topic**: Kernel-based learning for non-linear physical data.
 - **Key Concepts**: Quantum Kernel Estimation, Support Vector Machines (QSVM), Kernel-Target Alignment (KTA).
-- **Goal**: Use QML to classify molecular properties (e.g., QM9 dataset) with high accuracy.
+- **Goal**: Use QML to predict material properties (Bandgap) with high accuracy.
 
 ### [Lab 25: Critical Reflection & Frontiers](./Lab25_Critical_Reflection_QML.ipynb)
 - **Topic**: Assessing the limits of QML.
 - **Key Concepts**: Barren Plateaus, Data Loading Bottlenecks, and the NISQ reality.
 - **Goal**: Critically evaluate where QML provides a true advantage.
 
-## 📝 Exercises & Solutions
+## 📝 Exercises, Project & Solutions
 
-A dedicated exercise set covers the core topics of Week 2:
-- **VQE, Encoding, & QNNs**: Implementation-focused problems with theoretical depth.
-  - [Exercises](./VQE_Encoding_QNN_Exercises.pdf) | [Solutions](./VQE_Encoding_QNN_Solutions.pdf)
+This week features a comprehensive set of practical applications:
+- **Exercises: QNN Gradients & Kernels**: Matrix exponentiation, QPE, and TFIM classification.
+  - [Exercises](./QNN_Gradients_Kernels_Exercises.pdf) | [Solutions](./QNN_Gradients_Kernels_Exercises_Solutions.ipynb)
+- **Capstone Project**: Comparing HEA vs. HVA and Quantum Kernel SVR for bandgap prediction.
+  - [Project Manual](./QNN_Gradients_Kernels_Project.pdf) | [Solution Notebook](./QNN_Gradients_Kernels_Project_Solutions.ipynb)
+- **VQE & Weekend Assignments**: Deep dive into molecular simulations.
+  - [VQE Solutions](./VQE_Encoding_QNN_Solutions.ipynb) | [Weekend Solutions](./VQE_Weekend_Solutions.ipynb) | [Weekend Assignment](./VQE_Weekend_Assignment.pdf)
+
+## 👨‍🏫 Lecture Materials
+- **Quantum Neural Networks & Kernels**: Theoretical slides and beamer presentation.
+  - [Lecture PDF](./QNN_Gradients_Kernels_Lecture.pdf) | [Beamer Version](./QNN_Gradients_Kernels_Lecture_Beamer.pdf)
 
 ## 🛠️ Setup & Requirements
 

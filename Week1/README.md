@@ -6,27 +6,27 @@ Welcome to Week 1 of the AIMS Quantum Machine Learning course! This week establi
 
 This week consists of 5 intensive laboratory sessions:
 
-### [Lab 11: Qiskit Fundamentals](./Lab11_Qiskit_Fundamentals.ipynb)
+### [Lab 11: Qiskit Setup & First Circuits](./Lab11_Qiskit_Fundamentals.ipynb)
 - **Topic**: The "Standard Model" of Quantum Computing.
 - **Key Concepts**: Qiskit SDK, statevectors, and building multi-qubit gates.
 - **Goal**: Master the essential syntax for circuit manipulation.
 
-### [Lab 12: PennyLane Basics](./Lab12_PennyLane_Basics.ipynb)
-- **Topic**: Differentiable Quantum Programming.
+### [Lab 12: PennyLane Basics & Differentiable Programming](./Lab12_PennyLane_Basics.ipynb)
+- **Topic**: Treated quantum circuits as functions that can be differentiated.
 - **Key Concepts**: QNodes, Devices, and Parameterized Gates.
-- **Goal**: Learn how PennyLane treats quantum circuits as functions that can be differentiated.
+- **Goal**: Learn the foundations of differentiable quantum programming.
 
-### [Lab 13: PennyLane Gradients](./Lab13_PennyLane_Gradients.ipynb)
+### [Lab 13: PennyLane Gradients & Parameter-Shift Rule](./Lab13_PennyLane_Gradients.ipynb)
 - **Topic**: The Parameter-Shift Rule.
 - **Key Concepts**: Analytical gradients vs. Finite differences, and PennyLane optimizers.
 - **Goal**: Understand the physical mechanism behind training quantum circuits on hardware.
 
-### [Lab 14: Hybrid Models](./Lab14_Hybrid_Models.ipynb)
+### [Lab 14: Hybrid Quantum-Classical Models](./Lab14_Hybrid_Models.ipynb)
 - **Topic**: Quantum-Classical Integration.
 - **Key Concepts**: Connecting PennyLane with classical libraries (PyTorch).
 - **Goal**: Build a simple hybrid model that optimizes both classical and quantum parameters.
 
-### [Lab 15: Framework Comparison (VQE)](./Lab15_Framework_Comparison_VQE.ipynb)
+### [Lab 15: Framework Comparison (VQE Case Study)](./Lab15_Framework_Comparison_VQE.ipynb)
 - **Topic**: Variational Quantum Eigensolver Case Study.
 - **Key Concepts**: Comparing Qiskit (Primitives) vs. PennyLane for molecular simulation.
 - **Goal**: Evaluate the performance and syntax of the two leading quantum frameworks.

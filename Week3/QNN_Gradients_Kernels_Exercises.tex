@@ -1,0 +1,459 @@
+\documentclass[11pt, a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath, amssymb, physics, graphicx, caption, float, xcolor, tcolorbox, hyperref, listings}
+\usepackage[capitalize,nameinlink]{cleveref}
+\usepackage[compat=0.8]{yquant}
+\tcbuselibrary{breakable,skins,theorems}
+\usepackage{geometry}
+\geometry{a4paper, margin=1in}
+\usepackage{tikz}
+\usetikzlibrary{positioning}
+
+% Hyperref configuration
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue!60!black,
+    filecolor=magenta,
+    urlcolor=cyan!60!black,
+    citecolor=blue!60!black
+}
+
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+\lstdefinestyle{mystyle}{
+    backgroundcolor=\color{backcolour},
+    commentstyle=\color{codegreen},
+    keywordstyle=\color{magenta},
+    numberstyle=\tiny\color{codegray},
+    stringstyle=\color{codepurple},
+    basicstyle=\ttfamily\footnotesize,
+    breakatwhitespace=true,
+    breaklines=true,
+    captionpos=b,
+    keepspaces=true,
+    numbers=left,
+    numbersep=5pt,
+    showspaces=false,
+    showstringspaces=false,
+    showtabs=false,
+    tabsize=2,
+    prebreak=\textbackslash,
+    postbreak=\raisebox{0ex}[0ex][0ex]{\ensuremath{\hookrightarrow\space}}
+}
+\lstset{style=mystyle}
+
+% --- Custom Commands ---
+\newcommand{\mat}[1]{\mathtt{#1}}
+%\newcommand{\ev}[1]{\langle #1 \rangle}
+%\newcommand{\pdv}[2]{\frac{\partial #1}{\partial #2}}
+
+% Colored boxes for tips and hints
+\newtcolorbox{tipbox}[1][]{colback=blue!5, colframe=blue!60, title=\textbf{Tip}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{hintbox}[1][]{colback=black!5, colframe=black!60, title=\textbf{Hint}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{contextbox}[1][]{colback=orange!5, colframe=orange!60, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{warningbox}[1][]{colback=red!5, colframe=red!60, title=\textbf{Caution}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{learningobj}[1][]{colback=green!5, colframe=green!60, title=\textbf{Learning objectives}, fonttitle=\bfseries, enhanced, breakable, #1}
+\newtcolorbox{quickmode}[1][]{colback=yellow!5, colframe=yellow!60, title=\textbf{Quick mode}, fonttitle=\bfseries, enhanced, breakable, #1}
+
+\title{\textbf{Practical PennyLane Exercises\\ QML for Condensed Matter Physics}}
+\author{S. G. Nana Engo, Abraham Ponra, Anicet Kammogne Djoum Nana
+\\
+    AIMS Quantum Machine Learning - Week 3}
+    
+\date{March 2026}
+
+\begin{document}
+\yquantset{operator/separation=4mm}
+\maketitle
+
+\begin{abstract}
+This collection of practical exercises focuses on Quantum Neural Networks (QNNs) and Quantum Phase Estimation (QPE). Students will implement an equivariant QNN to classify magnetic phases in the 1D Transverse-Field Ising Model and explore the limitations of phase estimation on near-term hardware. The tasks emphasize the bridge between theoretical quantum mechanics and differentiable programming with PennyLane.
+\end{abstract}
+
+\begin{contextbox}[title=\textbf{Why Quantum Machine Learning for Condensed Matter?}]
+
+Quantum computers offer unique advantages for studying many-body quantum systems:
+\begin{itemize}
+    \item \textbf{Natural representation.} Quantum states directly encode wavefunctions without exponential classical memory;
+    \item \textbf{Phase transitions.} QML can detect topological order where classical order parameters fail;
+    \item \textbf{Materials discovery.} Quantum kernels capture correlations that classical ML misses;
+    \item \textbf{Ground states.} VQE and QPE provide pathways to chemical precision for molecular design.
+\end{itemize}
+
+These exercises mirror actual research workflows in quantum chemistry, materials science, and condensed matter physics.
+\end{contextbox}
+
+\textbf{Convention reminder.} We use the \textbf{Little-Endian} convention (qubit 0 is the least significant qubit/rightmost position), matching standard PennyLane notation.
+
+% ==========================================
+\section{Quantum Neural Networks - Magnetic phase classification}
+\label{sec:qnn_tfim}
+\textit{Based on geometric QML and 1D Transverse-Field Ising Model (TFIM).}
+
+\begin{contextbox}[title=\textbf{Physical background}]
+
+In condensed matter physics, classifying phases of matter conventionally relies on identifying an order parameter. The 1D Transverse-Field Ising Model (TFIM) is a paradigmatic system for studying quantum phase transitions. The Hamiltonian is:
+\begin{equation}
+    \mat{H} = -J \sum_{i=N-1}^0 \mat{Z}_{i+1} \mat{Z}_i - h \sum_{i=N-1}^0 \mat{X}_i,
+    \label{eq:tfim_hamiltonian}
+\end{equation}
+where indices are taken modulo $N$ for periodic boundary conditions. 
+
+The system exhibits a quantum phase transition at $h_c/J = 1$:
+\begin{itemize}
+    \item \textbf{Ferromagnetic phase ($h/J < 1$):} Spins align along $\hat{z}$, breaking $\mathbb{Z}_2$ symmetry (Order parameter: $\ev{\mat{Z}} \neq 0$).
+    \item \textbf{Paramagnetic phase ($h/J > 1$):} Spins align with transverse field along $\hat{x}$ (Order parameter: $\ev{\mat{Z}} \approx 0$).
+    \item \textbf{Critical point ($h_c/J = 1$):} Gap closes, correlation length diverges, scale invariance emerges.
+\end{itemize}
+
+\textbf{Why QNNs?} Traditional methods require knowing the order parameter beforehand. QNNs can learn to classify these phases directly from raw spin configurations (without being explicitly told the order parameter), making them powerful for discovering \textit{unknown} phases in novel materials.
+\end{contextbox}
+
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement symmetry-respecting (equivariant) quantum circuits.
+    \item Encode classical spin configurations into quantum states.
+    \item Train quantum classifiers using gradient descent.
+    \item Understand the connection between CNNs and equivariant QNNs.
+\end{itemize}
+\end{learningobj}
+
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 1: Equivariant QNN for TFIM phase classification},colback=blue!5,colframe=blue!60!black,label=ex:tfim_qnn]
+\textbf{Dataset setup.} You are provided with a classical dataset of 2000 simulated spin-configuration snapshots sampled from the ground state of the TFIM via classical Monte Carlo across varying external fields $h$. Each configuration is represented as a bitstring (e.g., \texttt{[s0, s1, s2, s3, s4, s5]}). In the \textbf{Little-Endian} convention, this corresponds to the quantum state:
+\begin{equation}
+    \ket{\psi} = \ket{s_5 s_4 s_3 s_2 s_1 s_0},
+\end{equation}
+where $s_0$ is the state of qubit 0 (the rightmost bit). The labels are $y \in \{0, 1\}$ (0 = Ferromagnetic for $h < 1$, 1 = Paramagnetic for $h > 1$).
+
+\begin{warningbox}
+\textbf{Important.} The spin configurations use $\{0, 1\}$ encoding (not $\{-1, +1\}$) to be compatible with \texttt{qml.BasisState}. If you encounter data in $\{-1, +1\}$ format, convert using: \texttt{x\_binary = (x\_spin + 1) // 2}.
+\end{warningbox}
+
+\textbf{Task.} Construct a \textbf{translationally equivariant} Quantum Neural Network to classify these phases. Because a 1D spin chain with periodic boundary conditions possesses global translational symmetry, your \textit{ansatz} should hard-code this inductive bias to reduce trainable parameters.
+
+\textbf{Mathematical definition.} A layer $L$ is translationally equivariant if $T \circ L = L \circ T$, where $T$ is the translation operator acting as:
+\begin{equation}
+    T(\ket{s_{N-1} \dots s_1 s_0}) = \ket{s_{N-2} \dots s_0 s_{N-1}},
+\end{equation}
+which corresponds to a physical translation $i \to i+1$ where the value at site $i$ moves to site $i+1$ (e.g., $\ket{s_5 s_4 s_3 s_2 s_1 s_0} \to \ket{s_4 s_3 s_2 s_1 s_0 s_5}$).
+
+\textbf{PennyLane requirements.}
+\begin{enumerate}
+    \item Encode the 6-spin configuration into a 6-qubit computational basis state using \texttt{qml.BasisState}.
+    \item Implement an equivariant variational layer. If you apply a parameter $\theta_1$ to a two-qubit entangling gate between qubits $(0,1)$, you \textbf{must} apply the exact same parameter $\theta_1$ to qubits $(1,2), (2,3), \dots, (5,0)$.
+    \item Measure the normalized global magnetization $\frac{1}{6}\ev{\mat{Z}_0 + \mat{Z}_1 + \dots + \mat{Z}_5}$ (normalized to $[-1, 1]$).
+    \item Train the QNN using gradient descent and evaluate classification accuracy on a test set (target: $>90\%$ accuracy).
+\end{enumerate}
+
+\textbf{Equivariant ansatz visualization.}
+
+\begin{center}
+    \begin{tikzpicture}
+        \begin{yquant}
+            qubit {$\ket{s_i}$} q[6];
+            
+            % Equivariant Layer (Example)
+            box {$R_X(\theta_1)$} q;
+            
+            % ZZ Entanglement (Nearest neighbor with periodic boundary)
+            box {$R_{ZZ}(\theta_2)$} (q[0, 1]);
+            box {$R_{ZZ}(\theta_2)$} (q[1, 2]);
+            box {$R_{ZZ}(\theta_2)$} (q[2, 3]);
+            box {$R_{ZZ}(\theta_2)$} (q[3, 4]);
+            box {$R_{ZZ}(\theta_2)$} (q[4, 5]);
+            box {$R_{ZZ}(\theta_2)$} (q[5, 0]);
+            
+            measure q;
+        \end{yquant}
+    \end{tikzpicture}
+\end{center}
+
+\textbf{Code stub.}
+\begin{lstlisting}[language=Python]
+import pennylane as qml
+import numpy as np
+
+n_qubits = 6
+dev = qml.device("default.qubit", wires=n_qubits)
+
+def equivariant_layer(weights):
+    """Translationally equivariant layer with weight tying.
+    
+    Args:
+        weights: Array of shape (2,) containing [theta_rx, theta_zz]
+    """
+    # Apply RX rotations identically across all spatial sites
+    for i in range(n_qubits):
+        qml.RX(weights[0], wires=i)
+    # Apply ZZ entanglement identically across neighboring pairs (periodic)
+    for i in range(n_qubits):
+        qml.IsingZZ(weights[1], wires=[(i+1) % n_qubits, i])
+
+@qml.qnode(dev)
+def tfim_classifier(x, weights):
+    """Equivariant QNN for TFIM phase classification.
+    
+    Args:
+        x: Binary spin configuration, shape (6,)
+        weights: Trainable parameters, shape (n_layers, 2)
+    
+    Returns:
+        Normalized magnetization expectation value
+    """
+    # 1. State Preparation (Basis Embedding from classical snapshot)
+    qml.BasisState(x, wires=range(n_qubits))
+
+    # 2. Variational Layers
+    for layer_weights in weights:
+        equivariant_layer(layer_weights)
+
+    # 3. Measurement (Normalized Global Z Magnetization)
+    coeffs = [1.0 / n_qubits] * n_qubits
+    obs = qml.Hamiltonian(coeffs, [qml.PauliZ(i) for i in range(n_qubits)])
+    return qml.expval(obs)
+\end{lstlisting}
+
+\begin{hintbox}
+\textbf{Weight tying benefits.} Using the same parameters for all translationally equivalent gates reduces the number of trainable parameters from $\mathcal{O}(N)$ to $\mathcal{O}(1)$ per layer. For $N=6$ qubits and 5 layers, this reduces parameters from 60 to 10!
+\end{hintbox}
+
+\textbf{Reflection question.} Why does tying the weights (using the exact same scalar $\theta$ for all spatial translations) dramatically improve the training efficiency and out-of-sample generalization compared to allowing $N$ independent parameters? Connect your answer to the concept of \textit{inductive bias} in machine learning.
+
+\begin{tipbox}
+{\footnotesize \textbf{Key insight.} Equivariant QNNs respect the symmetries of the physical system. This is analogous to Convolutional Neural Networks (CNNs) in classical ML, where weight sharing across spatial positions enables efficient image recognition. The QNN learns \textit{universal features} of the ferromagnetic/paramagnetic phases rather than memorizing specific spin patterns.}
+\end{tipbox}
+
+\end{tcolorbox}
+
+% ==========================================
+\section{Quantum Phase Estimation for molecular Hamiltonian}
+\label{sec:qpe_capstone}
+\textit{Based on QFT, QPE, and chemical precision (see \href{https://doi.org/10.1103/PRXQuantum.2.030305}{Lee et al., Phys. Rev. X 2020}).}
+
+\begin{contextbox}[title=\textbf{Physical background}]
+
+While VQE relies on heuristic classical optimizers, \textbf{Quantum Phase Estimation (QPE)} is the fully coherent and deterministic method for finding ground states. QPE solves the eigenvalue problem:
+\begin{equation}
+    \mat{U}\ket{\psi_j} = e^{-i E_j t}\ket{\psi_j},
+\end{equation}
+where $E_j$ are the energy eigenvalues of the Hamiltonian $\mat{H}$.
+
+To be useful for industrial applications (drug design, catalysis), quantum computers must achieve accuracy of $\sim 1$ kcal/mol $\approx 0.0016$ Hartree (the "chemical accuracy" standard). The precision scales as:
+\begin{equation}
+    \Delta E \sim \frac{2\pi}{2^m t_0},
+\end{equation}
+where $m$ is the number of estimation qubits and $t_0$ is the base evolution time.
+
+\textbf{Why QPE matters?} Unlike VQE, QPE provides:
+\begin{itemize}
+    \item \textbf{Deterministic results.} No classical optimization loop.
+    \item \textbf{Systematic improvement.} More qubits = better precision.
+    \item \textbf{Theoretical guarantees.} Converges to exact eigenvalue.
+\end{itemize}
+
+\textbf{Chemical applications:}
+\begin{itemize}
+    \item \textbf{Ground state energy.} Determines molecular stability, reaction rates.
+    \item \textbf{Excited states.} Optical properties, spectroscopy, photochemistry.
+    \item \textbf{Quantitative predictions.} Meeting the $0.0016$ Hartree threshold.
+\end{itemize}
+\end{contextbox}
+
+\begin{learningobj}
+Upon completing this exercise, you will be able to:
+\begin{itemize}
+    \item Implement the Quantum Fourier Transform (QFT) from first principles
+    \item Construct controlled time-evolution operators
+    \item Understand the precision-qubit tradeoff in QPE
+    \item Estimate resource requirements for fault-tolerant quantum chemistry
+\end{itemize}
+\end{learningobj}
+
+\textbf{How QPE works?}
+The algorithm relies on five key steps:
+\begin{enumerate}
+    \item \textbf{Prepare the initial state.} The system register is initialized in a state $\ket{\psi}$ that has a high overlap with the desired eigenstate (e.g., via VQE).
+    \item \textbf{Phase kickback.} Applying a controlled unitary $\mat{ctrl-}U$ to a system in state $\ket{\psi}$ kickbacks the phase $e^{-i E_j t}$ onto the control qubit.
+    \item \textbf{Binary expansion.} By applying powers of $U^{2^k}$, we encode the phase $\phi = 0.j_{m-1} j_{m-2} \dots j_0$ in a binary representation across the register.
+    \item \textbf{QFT inversion.} The register ends in a Fourier-transformed state $\frac{1}{2^{m/2}}\sum_k e^{2\pi i \phi k}\ket{k}$. Applying the Inverse Quantum Fourier Transform ($\text{QFT}^\dagger$) "un-rotates" this state into the computational basis $\ket{j_{m-1} \dots j_0}$.
+    \item \textbf{Measure to obtain the energy eigenvalue.} Measuring the estimation register yields a bitstring representing the phase, which is then mapped to the physical energy $E = \frac{2\pi \phi}{t}$.
+\end{enumerate}
+
+\textbf{QPE circuit overview.}
+
+\begin{center}
+    \begin{tikzpicture}
+        \begin{yquant}
+            qubit {$\ket{0}$} e[3];
+            qubit {$\ket{\psi}$} s;
+            
+            h e;
+            
+            box {$U^{2^0}$} s | e[0];
+            box {$U^{2^1}$} s | e[1];
+            [dotted]
+            box {$U^{2^{m-1}}$} s | e[2];
+            
+            align e, s;
+            box {$\text{QFT}^\dagger$} e;
+            
+            measure e;
+        \end{yquant}
+    \end{tikzpicture}
+\end{center}
+
+\begin{equation}
+    \ket{0}^{\otimes m} \ket{\psi} \xrightarrow{H^{\otimes m} \otimes \mat{I}} \xrightarrow{\text{ctrl-}U^{2^k}} \xrightarrow{\text{QFT}^\dagger \otimes \mat{I}} \xrightarrow{\text{Measure}} \ket{\tilde{E}}\ket{\psi},
+\end{equation}
+where the estimation register $\ket{\tilde{E}}$ is ordered in Little-Endian as $\ket{j_{m-1} \dots j_1 j_0}$.
+
+\begin{tcolorbox}[enhanced,breakable,title=\textbf{Exercise 2: QPE for the H$_2$O ground state},colback=red!5,colframe=red!60!black,label=ex:qpe_water]
+\textbf{Scenario.} You have a unitary evolution generator $\mat{U} = e^{-i\mat{H}t}$ where $\mat{H}$ is a simplified 4-qubit Hamiltonian representing a minimal-basis water molecule model:
+\begin{equation}
+    \mat{H} = -1.5 \mat{Z}_0 - 1.2 \mat{Z}_1 + 0.3 \, \mat{Z}_1 \otimes \mat{Z}_0 \, + 0.2 \, \mat{X}_3 \otimes \mat{X}_2 .
+\end{equation}
+You are provided with a state $\ket{\psi}$ that has significant overlap with the true ground state (overlap $|\braket{\psi}{\psi_{\text{GS}}}|^2 > 0.9$, prepared as a warm-start via an upstream VQE routine).
+
+\begin{warningbox}
+\textbf{Simplification note.} A full H$_2$O STO-3G calculation requires 14 qubits. For pedagogical purposes, we use a 4-qubit toy model that captures the essential QPE mechanics. The principles scale directly to larger systems.
+\end{warningbox}
+
+\textbf{Task.}
+\begin{enumerate}
+    \item Build a QPE routine featuring a $m$-qubit estimation register to project out the exact energy phase.
+    \item Apply the Inverse Quantum Fourier Transform ($\text{QFT}^\dagger$) manually (without utilizing the black-box \texttt{qml.QFT}) to convert the phase information back to a measurable bitstring in the computational basis.
+    \item Measure the most probable state and convert the integer value into the associated molecular energy $\ev{\mat{H}}$.
+    \item Determine the minimum number of estimation qubits $m$ required to achieve chemical precision ($0.0016$ Hartree).
+\end{enumerate}
+
+\textbf{Code stub (Inverse QFT logic).}
+\begin{lstlisting}[language=Python]
+def inverse_qft_rotations(wires):
+    """Apply inverse QFT rotations (without final SWAPs).
+    
+    Args:
+        wires: List of qubit wires for the estimation register
+    """
+    n_wires = len(wires)
+    # Unravel rotations from largest wire index down to 0
+    for i in range(n_wires - 1, -1, -1):
+        for j in range(n_wires - 1, i, -1):
+            k = j - i + 1
+            # Inverse phase rotation is negative
+            angle = -2 * np.pi / (2**k)
+            qml.ControlledPhaseShift(angle, wires=[wires[j], wires[i]])
+        # H is self-inverse
+        qml.Hadamard(wires=wires[i])
+
+def inverse_swap(wires):
+    """SWAP qubits to reverse bit order.
+    
+    QFT produces bit-reversed output; SWAP restores correct ordering.
+    """
+    for i in range(len(wires) // 2):
+        qml.SWAP(wires=[wires[i], wires[len(wires)-1-i]])
+
+def controlled_time_evolution(H, t, control_wire, system_wires):
+    """Implement controlled time evolution using matrix exponentiation.
+    
+    For production with larger systems, use Trotterization or
+    qml.ControlledQubitUnitary for better efficiency.
+    
+    Args:
+        H: PennyLane Hamiltonian
+        t: Evolution time
+        control_wire: Control qubit wire
+        system_wires: System qubit wires
+    """
+    # Get Hamiltonian matrix
+    H_matrix = qml.matrix(H, wire_order=system_wires)
+    
+    # Compute time evolution operator U = exp(-i H t)
+    U_matrix = expm(-1j * H_matrix * t)
+    
+    # Apply controlled-U using PennyLane's built-in
+    qml.ControlledQubitUnitary(U_matrix, wires=[control_wire] + list(system_wires))
+\end{lstlisting}
+
+\begin{hintbox}
+\textbf{Precision formula.} The energy resolution is:
+\begin{equation}
+    \Delta E \approx \frac{2\pi}{t_{\max}} = \frac{2\pi}{2^m t_0},
+\end{equation}
+where $t_{\max} = 2^m t_0$ is the maximum evolution time. For chemical precision ($\sim 0.0016$ Hartree) with $t_0 = 1$, estimate the required $m$:
+\begin{equation}
+    m \approx \log_2\left(\frac{2\pi}{0.0016}\right) \approx \log_2(3927) \approx 12.
+\end{equation}
+
+\textbf{Energy extraction.} For a Hamiltonian with eigenvalues in $[E_{\min}, E_{\max}]$, the integer value $j = \sum_{i=0}^{m-1} j_i 2^i$ (where $j_0$ is the least significant bit measured on qubit 0) relates to the phase:
+\begin{equation}
+    E = \text{phase} \times (E_{\max} - E_{\min}) + E_{\min}, \quad \text{where } \text{phase} = \frac{j}{2^m}
+\end{equation}
+\end{hintbox}
+
+\textbf{Analysis question.} The spacing between the highest and lowest eigenvalues of H$_2$O sets the spectral bandwidth. For the full STO-3G basis, the spectral norm is $\|\mat{H}\| \approx 8.7$ Hartree (see \textit{Lee et al., Phys. Rev. X 2020}).
+
+\begin{enumerate}
+    \item If you need to attain "chemical precision" ($\sim 0.0016$ Hartree), how many estimation qubits $m$ would you fundamentally require for the QPE register? Use the relation:
+    \begin{equation}
+        m \approx \log_2\left(\frac{\|\mat{H}\|}{\Delta E}\right).
+    \end{equation}
+    \item For the full H$_2$O molecule (14 system qubits), what is the total qubit count?
+    \item Discuss the practical challenges of implementing this on near-term vs. fault-tolerant hardware.
+\end{enumerate}
+
+\begin{tipbox}
+{\footnotesize 
+\textbf{Practical considerations.} For H$_2$O with bandwidth $\sim 10$ Hartree and target precision $0.0016$ Hartree:
+\begin{equation}
+    m \approx \log_2\left(\frac{10}{0.0016}\right) \approx \log_2(6250) \approx 13 \text{ estimation qubits}.
+\end{equation}
+Combined with 14 system qubits, this requires 27 qubits total—within reach of early fault-tolerant devices (expected $\sim$2030).
+}
+
+{\footnotesize 
+\textbf{Verification criteria.}
+
+\begin{itemize}
+    \item QPE should recover the ground state energy within chemical accuracy
+    \item The measured bitstring distribution should peak at the correct energy eigenvalue
+    \item Increasing $m$ should improve precision as $\Delta E \sim 2^{-m}$
+    \item Total qubit count should be $m + n_{\text{system}}$
+\end{itemize}
+}
+\end{tipbox}
+\end{tcolorbox}
+
+% ==========================================
+\section*{Summary}
+\label{sec:summary}
+% ==========================================
+
+\begin{contextbox}[title=\textbf{What have you learned?}]
+
+Upon completing these exercises, you will have developed practical skills in:
+\begin{itemize}
+    \item \textbf{Equivariant QNNs.} Building symmetry-respecting models for phase classification (see \cref{ex:tfim_qnn}).
+    \item \textbf{Quantum Phase Estimation (QPE).} Implementing fault-tolerant algorithms for quantum chemistry (see \cref{ex:qpe_water}).
+\end{itemize}
+
+These skills directly transfer to research in quantum chemistry, materials science, and condensed matter physics.
+\end{contextbox}
+
+\begin{warningbox}
+\textbf{Common pitfalls to avoid.}
+\footnotesize{
+\begin{itemize}
+    \item \textbf{Too deep circuits.} For NISQ simulations, excessive depth leads to accumulation of gate errors and decoherence (crucial for QPE precision).
+    \item \textbf{Random initialization.} Unstructured initialization in QNNs like the equivariant ansatz can lead to vanishing gradients (barren plateaus).
+    \item \textbf{Ignoring symmetries.} Failing to exploit translational invariance in the TFIM model increases parameter count and training time.
+    \item \textbf{Overfitting.} Always validate your magnetic phase classifier on a hidden test set to ensure physical generalization.
+    \item \textbf{Non-Hermitian observables.} Ensure the magnetization or Hamiltonian measurements use Hermitian operators to yield real eigenvalues.
+\end{itemize}
+}
+\end{warningbox}
+
+\end{document}

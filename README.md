@@ -14,7 +14,7 @@ This 30-hour intensive course (3 credits) bridges the gap between quantum mechan
 - **"PennyLane-First" Approach**: Leveraging differentiable quantum programming.
 - **Strategic Qiskit Integration**: For quantum chemistry and hardware access.
 - **Active Learning**: Hands-on coding in every session.
-- **Project-Based**: Culminating in a self-directed research project.
+- **Project-Based**: Culminating in a self-directed research project (Bandgap prediction with QSVR).
 
 ---
 
@@ -30,15 +30,16 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 - **Lab 14**: Hybrid Quantum-Classical Models (Torch integration)
 - **Lab 15**: Framework Comparison (VQE Case Study)
 
-### [Week 2: ML Applications in Physics](./Week2/)
+### [Week 2: Machine Learning in Physical Sciences (QML)](./Week2/)
 *"From theory to applications"*
 - **Lab 21**: Quantum Data Encoding Strategies (Angle, Amplitude, Basis)
+- **Lab 21.2**: VQE in Quantum Chemistry
 - **Lab 22**: Quantum Neural Networks (QNN) & Ansatz Design
 - **Lab 23**: Quantum Gradients, Barren Plateaus & QNG
-- **Lab 24**: Quantum Kernels for Molecular Classification
+- **Lab 24**: Quantum Kernels for Molecules (Bandgap Prediction)
 - **Lab 25**: Critical Reflection & Project Planning
 
-### [Week 3: Advanced Topics & Capstone](./Week3/)
+### [Week 3: Machine Learning *for* Quantum Sciences](./Week3/)
 *"Integration and execution"*
 - **Lab 31**: Hybrid Quantum-Classical Computing with PyTorch
 - **Lab 32**: Neural Quantum States (NQS & Variational Monte Carlo)
@@ -62,7 +63,7 @@ The course is divided into three intensive weeks (Feb 24 - Mar 14, 2026):
 2. **Install dependencies**:
    ```bash
    # For Students (Standard Environment)
-   pip install -r requirements.txt
+   pip install -r Week0/student_requirements.txt
    
    # For Instructors (Grading Tools)
    pip install -r requirements-instructor.txt

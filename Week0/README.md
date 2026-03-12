@@ -24,7 +24,7 @@ These notebooks rely on the course's designated environments and depend on Qiski
 
 ```bash
 # Students
-pip install -r requirements-student.txt
+pip install -r student_requirements.txt
 
 # Instructors
 pip install -r requirements-instructor.txt

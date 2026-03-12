@@ -242,16 +242,24 @@ def heisenberg_hamiltonian(wires):
 \end{lstlisting}
 
 \begin{hintbox}
-\textbf{Gradient variance calculation.} Compute $\text{Var}[\nabla_\theta C] = \ev{|\nabla_\theta C|^2} - \ev{|\nabla_\theta C|}^2$ over multiple random initializations. Use the following template:
+\textbf{Gradient variance calculation.}
+
+Compute the average variance of the gradient components $\frac{1}{M} \sum_{i=1}^M \text{Var}[\partial_{\theta_i} \langle \mat{H}\rangle]$ over $N_\text{seeds}$ random initializations. For each seed, sample random parameters, compute the gradient vector via \texttt{qml.grad}, and store the flattened results to compute the variance across initializations for each parameter.
 
 \begin{lstlisting}[language=Python]
-gradient_norms = []
-for seed in range(100):
-    np.random.seed(seed)
-    params = np.random.normal(0, 0.1, param_shape)
-    grad = qml.grad(cost_fn)(params)
-    gradient_norms.append(np.sum(grad**2))
-variance = np.var(gradient_norms)
+    gradient_val = []
+    for seed in range(n_samples):
+        np.random.seed(seed_base + seed)
+        params = qml.numpy.array(
+            np.random.uniform(-np.pi, np.pi, weight_shape),
+            requires_grad=True
+        )
+        grad = qml.grad(circuit)(params)
+        gradient_val.append(np.ravel(grad))
+    
+    gradient_val = np.array(gradient_val)  # Shape: (n_samples, n_params)
+    variance = np.mean(np.var(gradient_val, axis=0))
+    mean_val = np.mean(gradient_val)
 \end{lstlisting}
 \end{hintbox}
 
