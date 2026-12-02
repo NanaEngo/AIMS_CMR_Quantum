@@ -1,0 +1,13 @@
+# Public snapshot: publish only the core Course 4 documents for now.
+# Everything else stays local until the full teaching package is released.
+/*
+!/.gitignore
+!/AIMS_QC_2027/
+/AIMS_QC_2027/*
+!/AIMS_QC_2027/README.md
+!/AIMS_QC_2027/FACTS.md
+!/AIMS_QC_2027/Tutor_Guide.md
+!/AIMS_QC_2027/LICENSE
+!/AIMS_QC_2027/Course4_Quantum_Computing_Programming_V2027.pdf
+!/AIMS_QC_2027/setup/
+!/AIMS_QC_2027/setup/**
