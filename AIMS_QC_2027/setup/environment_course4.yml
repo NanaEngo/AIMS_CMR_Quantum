@@ -1,0 +1,15 @@
+# Course 4: Quantum Computing and Programming (AIMS-Cameroon, Jan 2027)
+# Conda/Mamba/Micromamba environment for Debian laptops (RB3 + RB4 ready)
+name: aims_qc2027
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - numpy==2.5.5
+  - matplotlib>=3.8.0
+  - jupyterlab>=4.0.0
+  - ipykernel>=6.25.0
+  - pytest==9.2.0
+  - pip
+  - pip:
+      - "pennylane==0.45.1"

@@ -1,0 +1,58 @@
+# License
+
+This repository contains two kinds of material, licensed separately.
+
+## 1. Course content — CC BY 4.0
+
+All course content is licensed under the **Creative Commons Attribution 4.0 International License (CC BY 4.0)**. This includes, but is not limited to:
+
+- lecture notes, syllabi, and markdown documents;
+- Jupyter notebooks (student and solved versions), including their markdown cells and outputs;
+- slides, figures, diagrams, and PDFs;
+- homework, project briefs, rubrics, quizzes, and assessment materials.
+
+You are free to share and adapt this content for any purpose, including commercially, provided that you give appropriate credit, link to the license, and indicate if changes were made.
+
+License summary: <https://creativecommons.org/licenses/by/4.0/>
+Full legal code: <https://creativecommons.org/licenses/by/4.0/legalcode>
+
+**Suggested attribution:**
+
+> Course 4 — *Quantum Computing and Programming* (V2027), AIMS-Cameroon. Lead instructor: Prof. Serge Guy Nana Engo. Licensed under CC BY 4.0.
+
+## 2. Code — MIT
+
+All source code is licensed under the **MIT License**. This includes Python modules and scripts, shell scripts, Makefiles, LaTeX class/package files, and code cells inside notebooks (as distinct from their explanatory markdown).
+
+```text
+MIT License
+
+Copyright (c) 2026-2027 AIMS-Cameroon, Course 4 — Quantum Computing and Programming
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+```
+
+## 3. Third-party material
+
+- **PennyLane** and **PennyLane-Lightning** are © Xanadu Quantum Technologies, licensed under Apache 2.0.
+- **Quirk** is © Craig Gidney, licensed under Apache 2.0.
+- **QuVis** is © University of St Andrews, licensed under CC BY-NC-SA 4.0 (check before redistribution).
+- **yquant** is licensed under LPPL 1.3c or later.
+
+Third-party material retains its original license. When redistributing the offline bundle, keep the upstream license files and attribution notices.
