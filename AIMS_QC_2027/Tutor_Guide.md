@@ -1,6 +1,6 @@
 # Tutor Guide — Course 4: Quantum Computing and Programming (AIMS-Cameroon, 2027)
 
-> **Audience:** tutors and associated tutor · **Version:** 2027.1 · **Last updated:** 2026-12-02
+> **Audience:** tutors and associated tutor · **Version:** 2027.2 · **Last updated:** 2026-12-03
 > **Source of truth:** [`FACTS.md`](FACTS.md) for dates, deadlines, weights and hardware.
 > **Instructor-only:** do not distribute this file to students.
 
@@ -79,7 +79,7 @@ Preparation rule: `PauliX(0)` if $x=1$, `PauliX(1)` if $y=1$, then `Hadamard(0)`
 
 ## 6. Homework, grading and mini-project logistics
 
-* **Homework collection and self-grading:** students submit their `.ipynb` (passing `assert` cells + answered markdown questions) **before 10:30 on the day given in [`FACTS.md`](FACTS.md)** — there is **no** Saturday deadline. Run `python3 assessments/grade_submissions.py <folder> --output grades.csv` for a pass/fail CSV over the 8 students, then flag **one** common error at the 11:00 warm-up.
+* **Homework collection and self-grading:** students submit their `.ipynb` (passing `assert` cells + answered markdown questions) **by 10:30 on the day given in [`FACTS.md`](FACTS.md)** — there is **no** Saturday deadline. Run `python3 assessments/grade_submissions.py <folder> --output grades.csv` for a pass/fail CSV over the 8 students, then flag **one** common error at the 11:00 warm-up.
 * **Cheat sheet and slides:** hand out `slides/CheatSheet_PennyLane_2027.pdf` (A4 double-sided, 2 pages) on day 1 and project `slides/Warmup_Quizzes_Slides.pdf`, `slides/Week{1,2,3}_Slides.pdf` and `slides/QFT_QPE_Shor_TakeHome_Slide.pdf`. For visual remediation in week 1, see `setup/Offline_Interactive_Tools.md` (Quirk & QuVis).
 * **Runsheet and `pytest` invariants:** follow `Instructor_Runsheet_15Days.md` for coordination among the 4 people and run `pytest -v tests/` in weeks 2–3 to show the physical-invariant tests.
 * **Solutions and clean ZIP:** the verified answers are in `solutions/Solutions_Reference.md`; the projectable notebooks are in `solutions/notebooks/*_SOLVED.ipynb`. Build the student/instructor archives with `bash setup/make_release.sh` (or `make release`).

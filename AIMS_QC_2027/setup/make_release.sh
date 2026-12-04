@@ -48,7 +48,7 @@ STUDENT_EXCLUDED_EXACT = {
     "assessments/qis_prepost_template.csv",
     "assessments/analyze_learning_gains.py",
 }
-STUDENT_EXCLUDED_PREFIXES = ("solutions/",)
+STUDENT_EXCLUDED_PREFIXES = ("solutions/", "homeworks/")
 
 
 def iter_clean_files(exclude_instructor: bool):

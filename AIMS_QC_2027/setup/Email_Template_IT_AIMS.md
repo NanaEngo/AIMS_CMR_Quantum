@@ -1,6 +1,6 @@
 # Email Template — Software Requirements for AIMS-Cameroon IT & Academic Team
 
-> **Audience:** AIMS management / IT team · **Version:** 2027.1 · **Last updated:** 2026-12-02
+> **Audience:** AIMS management / IT team · **Version:** 2027.2 · **Last updated:** 2026-12-02
 > **Source of truth:** [`../FACTS.md`](../FACTS.md) · **Response requested before:** **15 December 2026**.
 
 ---

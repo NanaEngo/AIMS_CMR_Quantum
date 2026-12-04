@@ -1,7 +1,7 @@
 # FACTS.md — Canonical reference sheet · Course 4 (2027)
 
 > **Audience:** students, tutors, instructor
-> **Version:** 2027.1
+> **Version:** 2027.2
 > **Last updated:** 2026-12-03
 > **Owner:** Prof. Serge Guy Nana Engo
 > **Role:** single source of truth for dates, deadlines, weights, schedules, hardware and contacts.
@@ -65,15 +65,15 @@
 
 ## 4. Homework deadlines
 
-All homework is submitted **before 10:30** on the stated day (start of the studio). No Saturday deadline.
+All homework is submitted **by 10:30** on the stated day, half an hour before the studio starts at 11:00. No Saturday deadline.
 
 | Homework | Domain | Released | Due |
 |---|---|---|---|
 | HW1 | Energy — rural solar micro-grids | Tue 5 Jan | **Thu 7 Jan 10:30** |
-| HW2 | Telecom — Mobile Money security | Thu 7 Jan | **Mon 11 Jan 10:30** |
+| HW2 | Telecom — teleportation analogy (not a security protocol) | Thu 7 Jan | **Mon 11 Jan 10:30** |
 | HW3 | Agriculture — crop choice | Mon 11 Jan | **Wed 13 Jan 10:30** |
-| HW4 | Health — antimalarial fragment | Tue 12 Jan | **Fri 15 Jan 10:30** |
-| HW5 | Materials / water — Co/Mn/Ni cathode | Mon 18 Jan | **Wed 20 Jan 10:30** |
+| HW4 | Health — illustrative VQE toy Hamiltonian | Tue 12 Jan | **Fri 15 Jan 10:30** |
+| HW5 | Materials — toy Hamiltonian noise and ZNE | Mon 18 Jan | **Wed 20 Jan 10:30** |
 
 Late policy: see the *Policies* section of the syllabus (`Course4_Quantum_Computing_Programming.md`).
 

@@ -1,6 +1,6 @@
 # Offline & Browser Interactive Visualization Companions (Week 1–2)
 
-> **Audience:** students and tutors · **Version:** 2027.1 · **Last updated:** 2026-12-02
+> **Audience:** students and tutors · **Version:** 2027.2 · **Last updated:** 2026-12-02
 > **Source of truth:** [`../FACTS.md`](../FACTS.md)
 
 Our main studio visualization tools are the **3D Bloch vectors** in pure Python ([`utils/bloch_viz.py`](../utils/bloch_viz.py)) and the **Phase Disks** ([`utils/quantum_viz.py`](../utils/quantum_viz.py)). When a student gets stuck on relative phase, interference, or multi-qubit entanglement, the two educational tools below run immediately in a browser, **with no installation**.

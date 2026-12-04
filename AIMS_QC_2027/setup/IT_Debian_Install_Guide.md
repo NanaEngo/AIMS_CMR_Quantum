@@ -1,6 +1,6 @@
 # IT Installation Guide — Debian Laptops (AIMS-Cameroon, teaching 4–22 Jan 2027)
 
-> **Audience:** AIMS IT team and tutors · **Version:** 2027.1 · **Last updated:** 2026-12-03
+> **Audience:** AIMS IT team and tutors · **Version:** 2027.2 · **Last updated:** 2026-12-03
 > **Source of truth:** [`../FACTS.md`](../FACTS.md)
 
 **Course:** Course 4 — *Quantum Computing and Programming* (Review Block 3, teaching **4–22 January 2027**; Saturday 23 = departure/feedback buffer).  
