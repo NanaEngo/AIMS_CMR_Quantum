@@ -1,0 +1,9 @@
+# Course 4: Quantum Computing and Programming (AIMS-Cameroon, Jan 2027)
+# Minimal CPU-only stack for Debian laptops (No Qiskit, No GPU, No PyTorch/TensorFlow)
+# Python 3.12+ is the course baseline; use a venv or setup/environment-course4.yml.
+pennylane==0.45.1
+numpy>=2.0.0
+matplotlib>=3.8.0
+jupyterlab>=4.0.0
+ipykernel>=6.25.0
+pytest>=8.0.0
